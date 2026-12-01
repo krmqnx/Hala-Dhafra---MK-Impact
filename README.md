@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/mk-impact-logo.png" alt="MK Impact logo" width="160">
+<img src="assets/hala-dhafra-logo.png" alt="Hala Dhafra logo" width="420">
 
-# 🌴 Hala Dhafra · هلا ظفرة
+# Hala Dhafra · هلا ظفرة
 
 ### Turning seasonal sales into year-round income for Al Dhafra's small producers
 
@@ -151,6 +151,8 @@ A rectangular Apple Wallet pass that acts as the visitor's membership card:
 ---
 
 <div align="center">
+
+<img src="assets/mk-impact-logo.png" alt="MK Impact logo" width="120"><br>
 
 **Team MK Impact** · Moaz Ibrahim & Kareem Bahgat<br>
 📞 +971 50 780 3543 · ✉️ xxmoazxx2011@gmail.com

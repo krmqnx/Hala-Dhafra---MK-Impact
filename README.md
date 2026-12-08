@@ -120,12 +120,12 @@ flowchart LR
 
 ## 📊 Evidence
 
-Evidence is kept in the team's shared drive and will be added to `/evidence` (all personal names and phone numbers removed):
+All evidence is in [`/evidence`](evidence) (personal names and phone numbers removed):
 
-- Signed partnership letter with Arabiers Holidays + recorded first meeting
-- Courier quotes and invoices showing delivery from Al Dhafra is costly or not offered
-- Outreach messages to Al Dhafra stores and entities
-- Team meeting screenshots and recording (demo walkthroughs)
+- **Partner:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing)
+- **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered
+- **Outreach:** [messages to Al Dhafra stores](evidence/outreach)
+- **Team meetings:** [screenshots of demo walkthroughs](evidence/meetings)
 - User survey covering all Al Dhafra groups ([Google Form](https://forms.gle/esgNNEAt287JeagU8))
 
 ---
@@ -145,11 +145,17 @@ Evidence is kept in the team's shared drive and will be added to `/evidence` (al
 
 ---
 
+## 🔍 Existing Solutions
+
+See [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) for the solutions that already exist (Sougha, eZad, home-food apps and festival markets) and what makes Hala Dhafra different.
+
+---
+
 ## 📁 Repository structure
 
 ```
 assets/      logos and audio used in the demo
-docs/        business model, Qafila letter of interest, partnership letter
+docs/        business model, existing solutions, Qafila letter of interest, partnership letter
 evidence/    partner, shipping, outreach, meetings, survey (names removed)
 ```
 

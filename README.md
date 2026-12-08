@@ -112,7 +112,7 @@ flowchart LR
 
 | Partner | Status |
 |---|---|
-| **Arabian Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
+| **Arabiers Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
 | Courier companies | Quotes collected; letter of interest for Qafila shared with a courier partner |
 | Al Dhafra entities (youth council, Khalifa Fund, hotels and resorts, local date stores) | Contacted; follow-ups sent |
 
@@ -122,7 +122,7 @@ flowchart LR
 
 Evidence is kept in the team's shared drive and will be added to `/evidence` (all personal names and phone numbers removed):
 
-- Signed partnership letter with Arabian Holidays + recorded first meeting
+- Signed partnership letter with Arabiers Holidays + recorded first meeting
 - Courier quotes and invoices showing delivery from Al Dhafra is costly or not offered
 - Outreach messages to Al Dhafra stores and entities
 - Team meeting screenshots and recording (demo walkthroughs)
@@ -134,7 +134,7 @@ Evidence is kept in the team's shared drive and will be added to `/evidence` (al
 
 - [x] Problem and target groups defined
 - [x] Check-in 1 submitted
-- [x] Partner signed (Arabian Holidays)
+- [x] Partner signed (Arabiers Holidays)
 - [x] Business model finalised (85 / 15)
 - [x] First web version live on Netlify
 - [ ] Telegram voice bot connected to the live site

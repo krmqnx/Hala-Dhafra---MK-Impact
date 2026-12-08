@@ -9,6 +9,9 @@
 **Team MK Impact** · Moaz Ibrahim & Kareem Bahgat<br>
 Tatweer Hackathon – Edition 2 · Community Track
 
+🌐 **Live demo (first version):** [hala-dhafra.netlify.app](https://hala-dhafra.netlify.app)<br>
+<sub>The demo is being updated. Some features below (Telegram voice bot, 85/15 model, Thursday Qafila, monthly basket, experiences) are still being added to it.</sub>
+
 </div>
 
 ---
@@ -17,9 +20,9 @@ Tatweer Hackathon – Edition 2 · Community Track
 
 | | |
 |---|---|
-| **Place** | Liwa and the wider Al Dhafra Region, around seasonal events such as the Liwa Date Festival (July) and the Liwa International Festival (December). |
-| **People** | Small local producers: **elderly sellers, productive families (home-based producers) and handmade artisans** who sell dates, food, crafts and handmade products from festival booths, farms, homes and small studios. |
-| **Pain** | Their income is **seasonal and fragile**. A visitor buys once at a booth, then the connection is lost. Most producers, especially older ones, have no online store, no time or skills for social media, and find delivery from Liwa to Abu Dhabi or Dubai too expensive for small orders. |
+| **Place** | Liwa and the wider Al Dhafra Region (Madinat Zayed, Ruwais, Ghayathi, Mirfa), around seasonal events such as the Liwa Date Festival and the Liwa International Festival. |
+| **People** | **Elderly sellers, productive families (home-based producers) and handmade artisans** who sell dates, food and crafts from festival booths, farms, homes and small studios. |
+| **Pain** | Income is **seasonal and fragile**. Tourist trips to the region run mostly from September to April, a visitor buys once and the connection is lost. Most producers have no online store and no time or skills for social media, and couriers either charge a lot for single parcels from Al Dhafra or do not cover it at all. |
 
 > A producer with a great product and a real story earns well for a few days a year, and very little for the rest of it.
 
@@ -27,126 +30,128 @@ Tatweer Hackathon – Edition 2 · Community Track
 
 ## 💡 The Solution
 
-**Hala Dhafra** is an AI-powered platform that keeps visitors connected to Al Dhafra's producers all year long, **without the producer ever needing to touch technology**.
-
-### The loop
+**Hala Dhafra** is an AI-powered platform that keeps visitors connected to Al Dhafra's producers all year long, **without the producer needing to learn any new technology**. Sellers work through a Telegram bot by voice note, young people from Al Dhafra act as the link, and a weekly consolidated delivery ("Qafila") makes small orders affordable.
 
 ```mermaid
 flowchart LR
-    H[🏨 Hotel] --> Y[🧑‍🤝‍🧑 Youth organise trips]
-    Y --> P[🌴 Producer sells<br/>farm · home · studio]
-    P --> V[👤 Visitor earns points<br/>in Apple Wallet]
-    V --> R[🎁 Points redeemed<br/>only in Al Dhafra]
-    R --> H
-    V -.->|Reorders all year| P
+    S[🌴 Producer sends photo + voice note<br/>on Telegram] --> A[🤖 AI agent drafts listing<br/>and reads it back by voice]
+    A --> P[✅ Producer approves by voice]
+    P --> M[🛒 Product live on Hala Dhafra]
+    M --> V[👤 Visitor buys, earns points]
+    V --> Q[🚚 Qafila ships every Thursday]
+    V -.->|Reorders all year| M
 ```
 
 ---
 
-## 🧩 Core Features
+## 🧩 Features
 
-### 1. QR Story Store
-- Every booth, farm or studio gets a QR code.
-- Scanning opens the producer's store and plays a **welcome in the producer's own voice and dialect**, with their story.
-- Visitors can buy on the spot, or reorder after the festival.
+### 1. Shop + QR Story Store
+- Every producer has a store page with their story and a **welcome in their own voice and dialect**.
+- Each booth, farm or product label has a QR code that opens the store, so visitors can reorder after the festival.
+- Seasonal and chilled products are clearly tagged.
 
-### 2. WhatsApp AI Agent for Producers
-- The producer sends a **photo or a voice note** on WhatsApp. The agent builds the listing: title, description, price suggestion and translation.
-- When an order arrives, the producer just taps **"Ready"**. The rest is automatic.
-- No app to download and no forms to fill.
+### 2. Sell on Telegram (AI seller agent)
+- The producer sends a **photo and a voice note** to the «الظفرة» Telegram bot.
+- The agent reads the photo, transcribes the Emirati-dialect voice note, drafts the listing (title, description, story, price check against similar products) in Arabic and English, then **reads a summary back by voice**.
+- Nothing is published without the seller's approval ("إيه، انشره" is understood as yes, and the approval is logged).
+- Published products get a QR, and a youth helper is notified to take real photos.
 
-### 3. Dhafra Membership Card (Apple Wallet)
-A rectangular Apple Wallet pass that acts as the visitor's membership card:
+### 3. Forsatak (فرصتك) – funding guide
+- The assistant matches each seller's profile to real government support programmes and offers a youth helper to apply.
 
-| Element on the card | Details |
-|---|---|
-| **Points balance** | Updates live after every purchase |
-| **Member name & tier** | e.g. Visitor → Friend of Dhafra → Dhafra Ambassador |
-| **Member QR / barcode** | Scanned at the till to earn or redeem points |
-| **Seasonal design** | The card's look changes with the season (Rutab in July, Liwa Festival in December) |
+### 4. My Card – Dhafra membership card
+- A digital membership card (Apple Wallet style) with name, tier and points.
+- **5 points per AED** spent with participating producers, shops and hotels in Al Dhafra.
+- **Return Ticket:** points ×3 if the visitor comes back within 90 days.
+- Visitors can **donate points** to the Al Dhafra Youth Fund.
+- **«وحشتنا» (We miss you) box:** a re-engagement offer for visitors who have not ordered for a while.
+- Points are spent **only inside Al Dhafra**, so visitor spending stays in the region.
 
-**Earning points**
-- Points are earned on **any purchase inside Al Dhafra** from participating producers, shops, cafés, restaurants and hotels.
-- Two ways to credit points:
-  1. **Show the card:** the cashier scans the Wallet QR after payment.
-  2. **Phone number:** the customer gives their phone number at checkout and points are credited automatically.
-- **×2 points** on purchases from elderly sellers, productive families and artisans, and on visits outside the peak season.
+### 5. Qafila (القافلة) – consolidated delivery
+- Orders from many homes are collected at one point in Al Dhafra and shipped together **every Thursday** to Abu Dhabi and Dubai.
+- Average delivery cost for the buyer: **about 15 AED** per order, much lower than single-parcel courier prices from the region.
+- Chilled vehicle for food; a countdown shows the next Qafila.
+- Delivery itself is done by a licensed courier partner.
 
-**Spending points**
-- Points can be spent **only inside Al Dhafra**: hotel stays, products, food, souvenirs and experiences.
-- This brings visitors back and keeps the money in the region.
+### 6. Monthly Household Basket
+- A recurring basket: the customer picks **any products and quantities** from Al Dhafra producers.
+- **Free delivery above 299 AED**, priority on seasonal products.
+- **AI forecasts next month's orders**, so families know how much to prepare.
 
-### 4. Dhafra Monthly Box
-- A monthly subscription box of fresh products (dates, food, sweets, spices, crafts) from selected farms, families and artisans.
-- Delivered through **"Qafila" (Caravan) Smart Shipping**: the AI groups orders from several producers by route and day, so one shipment carries many orders and shipping becomes much cheaper. Delivery itself is done by a licensed courier.
+### 7. Experiences & Stays
+- Visits to farms, family kitchens and artisan studios, hosted by local families and youth.
+- Hotels and resorts in Al Dhafra are listed so they receive bookings, and partner companies earn a share of the sales they bring.
 
-### 5. Smart Notifications
-- **Harvest reminders:** "Abu Ali's farm has fresh Rutab now 🌴", sent at the right moment of the real season.
-- **"Dhafra Nostalgia":** "A year ago today you bought Khalas dates from Abu Ali. Order again?", with a one-tap order button.
-- Capped frequency (e.g. once a week) and the user can turn them off.
+### 8. Dhafra Youth (شباب الظفرة)
+- Young people from Al Dhafra are the **link** between producers, visitors, hotels and companies: they collect orders for Qafila, help elderly sellers with photos and listings, and organise visits.
+- They earn a share of sales and are supported by the Youth Fund.
 
-### 6. Dhafra Youth
-- **Creative support:** young people with editing, photography, design and web skills produce story videos, product photos and store pages for producers, and earn a share of sales.
-- **Connectors:** youth organise trips and workshops between hotels and farms, homes and studios. Guided tourism commentary is delivered by a licensed guide or licensed tour operator.
-
-### 7. Hotels as Gateways
-| Role | How it works |
-|---|---|
-| **Welcome pass at check-in** | Guests get the Dhafra Wallet card at check-in with **welcome points** |
-| **"Dhafra Shelf" in rooms & lobby** | A curated display of producers' products, each with a QR story, available to buy |
-| **Producer pop-up market** | Weekend mini-market in the hotel hosting local producers and artisans |
-| **Experiences desk** | Concierge books youth-organised trips to farms, family kitchens and artisan studios |
-| **Local menu** | The hotel restaurant features dishes made with producers' ingredients, earning points |
-| **Welcome gifts** | Room amenities sourced from local producers |
-| **Redeem points** | Points discount the next stay, so guests return |
-| **Pick-up point** | Orders and monthly boxes can be collected at the hotel |
+### 9. Impact dashboard
+- Anonymised numbers: income generated, off-season orders, reorders and shipping savings.
 
 ---
 
-## 🚀 What Makes It Innovative
+## 💰 Business Model
 
-| Innovation | Why it matters |
+| Where each 100 AED goes | Share |
 |---|---|
-| **Location-aware Wallet card** | The card appears on the lock screen **when the visitor is near a participating farm or booth**, with no app open |
-| **Producer's voice in every language** | The elderly seller speaks in their own dialect; the AI **dubs the story** into English and other languages in a similar voice |
-| **"Made in Al Dhafra" verified QR** | Each product's QR proves its origin (farm or home, producer, harvest date), protecting authentic products from imitations |
-| **AI demand forecasting** | Before a festival, the agent tells the producer how much to prepare ("prepare 40 boxes"), based on past orders and season |
-| **Voice-first, zero-tech producers** | Everything a producer needs works through a WhatsApp voice note |
-| **Points locked to Al Dhafra** | A local loyalty economy that keeps visitor spending inside the region |
+| **Al Dhafra people** (producer / host family) | **85%** |
+| Platform commission | **15%** |
+| ↳ Operator (runs the platform, payments, support) | 8% |
+| ↳ Partner company that brought the sale | 5% *(goes to the operator if there is no partner)* |
+| ↳ Al Dhafra Youth Fund | 2% *(+ donations, donated points and funding)* |
+
+- **Qafila:** about 15 AED per order on average, paid by the buyer, never by the producer.
+- **Monthly basket:** free delivery above 299 AED.
+- Long-term: adoption by a local government entity or social enterprise as the operator.
 
 ---
 
-## 💰 Sustainability
+## 🤝 Partners & Outreach
 
-**Revenue streams**
-- A small commission on orders. The producer keeps about **90–95%** of the product price.
-- Monthly box subscriptions.
-- A share of hotel bookings made through the platform.
-
-**Where the money goes**
-- Most of it goes to Al Dhafra's people: producers, youth and hotels.
-- Shipping is paid by the buyer, never by the producer, and Qafila grouping keeps it low.
-
-**Who runs it:** Team MK Impact as a startup at first, with a path to adoption by a local government entity or a social enterprise. An anonymised impact dashboard (popular products, off-season visits, income generated) supports that.
+| Partner | Status |
+|---|---|
+| **Arabian Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
+| Courier companies | Quotes collected; letter of interest for Qafila shared with a courier partner |
+| Al Dhafra entities (youth council, Khalifa Fund, hotels and resorts, local date stores) | Contacted; follow-ups sent |
 
 ---
 
-## 📊 Proof Plan
+## 📊 Evidence
 
-- Real users from Al Dhafra (a producer, a young creator, a visitor) test the app, with screen recordings and short feedback.
-- Before / after survey with partners.
-- In-app metrics: store setup time, orders and reorders, shipping cost before vs. after Qafila, points earned and redeemed, notification open rate, tasks completed by the AI agent.
-- Written consent from every participant; names are anonymised.
+Evidence is kept in the team's shared drive and will be added to `/evidence` (all personal names and phone numbers removed):
+
+- Signed partnership letter with Arabian Holidays + recorded first meeting
+- Courier quotes and invoices showing delivery from Al Dhafra is costly or not offered
+- Outreach messages to Al Dhafra stores and entities
+- Team meeting screenshots and recording (demo walkthroughs)
+- User survey covering all Al Dhafra groups ([Google Form](https://forms.gle/esgNNEAt287JeagU8))
 
 ---
 
 ## 🗺️ Roadmap
 
-- [x] Problem and target group defined
-- [ ] MVP: QR Story Store, WhatsApp agent, Wallet card and points
-- [ ] Pilot with a hotel and local producers in Al Dhafra
-- [ ] Monthly box and Qafila shipping
-- [ ] Future: UAE PASS integration, shared storage for producers
+- [x] Problem and target groups defined
+- [x] Check-in 1 submitted
+- [x] Partner signed (Arabian Holidays)
+- [x] Business model finalised (85 / 15)
+- [x] First web version live on Netlify
+- [ ] Telegram voice bot connected to the live site
+- [ ] Testing with 2+ real users from the target groups
+- [ ] Survey to 15–20 responses
+- [ ] A partner based inside Al Dhafra
+- [ ] Future: UAE PASS sign-in, shared storage points for producers
+
+---
+
+## 📁 Repository structure
+
+```
+assets/      logos and audio used in the demo
+docs/        business model, Qafila letter of interest, partnership letter
+evidence/    partner, shipping, outreach, meetings, survey (names removed)
+```
 
 ---
 
@@ -155,6 +160,7 @@ A rectangular Apple Wallet pass that acts as the visitor's membership card:
 <img src="assets/mk-impact-logo.png" alt="MK Impact logo" width="120"><br>
 
 **Team MK Impact** · Moaz Ibrahim & Kareem Bahgat<br>
+Al Falah Academy – Mohamed Bin Zayed City, Abu Dhabi<br>
 📞 +971 50 780 3543 · ✉️ xxmoazxx2011@gmail.com
 
 </div>

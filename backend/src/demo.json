@@ -1,0 +1,511 @@
+{
+  "products": [
+    {
+      "id": "sidr",
+      "d": [
+        "Raw Sidr honey from the Sidr trees around Bayah Farms. Thick, dark amber and naturally rich, harvested once a season.",
+        "عسل سدر خام من أشجار السدر حول مزارع بياح. كثيف، كهرماني داكن، غني بطبعه، يُجنى مرة واحدة في الموسم."
+      ],
+      "ty": "partner",
+      "since": "2026",
+      "en": "Sidr Honey · 500 g",
+      "ar": "عسل سدر · 500 غ",
+      "by": [
+        "Al Dhafra Honey",
+        "عسل الظفرة"
+      ],
+      "img": "p-sidr.webp",
+      "price": 132,
+      "cat": "honey",
+      "story": "story-honey.mp3",
+      "season": 1,
+      "partner": 1,
+      "place": [
+        "Al Sila', Al Dhafra",
+        "السلع، الظفرة"
+      ]
+    },
+    {
+      "id": "samar",
+      "d": [
+        "Samar honey from desert acacia blossoms. Strong, earthy flavour, prized across the UAE.",
+        "عسل سمر من أزهار السمر الصحراوية. نكهة قوية وترابية، ومن أغلى أنواع العسل في الإمارات."
+      ],
+      "ty": "partner",
+      "since": "2026",
+      "en": "Samar Honey · 1 kg",
+      "ar": "عسل سمر · 1 كغ",
+      "by": [
+        "Al Dhafra Honey",
+        "عسل الظفرة"
+      ],
+      "img": "p-sidr.webp",
+      "price": 330,
+      "cat": "honey",
+      "story": "story-honey.mp3",
+      "partner": 1,
+      "place": [
+        "Al Sila', Al Dhafra",
+        "السلع، الظفرة"
+      ]
+    },
+    {
+      "id": "khalas",
+      "d": [
+        "Khalas dates from a family farm in Liwa, picked and packed by Abu Saeed's family.",
+        "تمر خلاص من مزرعة عائلية في ليوا، تجنيه وتعبّئه أسرة أبو سعيد."
+      ],
+      "ty": "elder",
+      "since": "1987",
+      "en": "Khalas Dates · 1 kg",
+      "ar": "تمر خلاص · 1 كغ",
+      "by": [
+        "Abu Saeed's farm",
+        "مزرعة أبو سعيد"
+      ],
+      "img": "khalas.webp",
+      "price": 45,
+      "cat": "dates",
+      "story": "story-abu-saeed.mp3",
+      "elder": 1,
+      "place": [
+        "Liwa",
+        "ليوا"
+      ]
+    },
+    {
+      "id": "rutab",
+      "d": [
+        "Fresh rutab picked the same week. Delivered in the Chilled Qafila to stay soft and sweet.",
+        "رطب طازج يُجنى في الأسبوع نفسه، ويصل بالقافلة المبرّدة ليبقى طريًا وحلوًا."
+      ],
+      "ty": "elder",
+      "since": "1987",
+      "en": "Fresh Rutab · 1 kg",
+      "ar": "رطب طازج · 1 كغ",
+      "by": [
+        "Abu Saeed's farm",
+        "مزرعة أبو سعيد"
+      ],
+      "img": "farm.webp",
+      "price": 55,
+      "cat": "dates",
+      "story": "story-abu-saeed.mp3",
+      "season": 1,
+      "cold": 1,
+      "elder": 1,
+      "place": [
+        "Liwa",
+        "ليوا"
+      ]
+    },
+    {
+      "id": "paste",
+      "d": [
+        "Smooth date paste made at home from Liwa dates, no added sugar. For maamoul, sweets and breakfast.",
+        "معجون تمر ناعم يُصنع في البيت من تمور ليوا، بلا سكر مضاف. للمعمول والحلويات والفطور."
+      ],
+      "ty": "family",
+      "since": "2019",
+      "en": "Date Paste · 800 g",
+      "ar": "معجون التمر · 800 غ",
+      "by": [
+        "Umm Salem's kitchen",
+        "مطبخ أم سالم"
+      ],
+      "img": "p-date-paste.webp",
+      "price": 30,
+      "cat": "food",
+      "story": "story-umm-salem.mp3",
+      "family": 1,
+      "place": [
+        "Madinat Zayed",
+        "مدينة زايد"
+      ]
+    },
+    {
+      "id": "maamoul",
+      "d": [
+        "Soft date maamoul baked fresh at home. Ships in the Chilled Qafila.",
+        "معمول بالتمر طري يُخبز طازجًا في البيت، ويصل بالقافلة المبرّدة."
+      ],
+      "ty": "family",
+      "since": "2019",
+      "en": "Date Maamoul · 20 pcs",
+      "ar": "معمول التمر · 20 حبة",
+      "by": [
+        "Umm Salem's kitchen",
+        "مطبخ أم سالم"
+      ],
+      "img": "p-maamoul.webp",
+      "price": 60,
+      "cat": "food",
+      "story": "story-umm-salem.mp3",
+      "cold": 1,
+      "family": 1,
+      "place": [
+        "Madinat Zayed",
+        "مدينة زايد"
+      ]
+    },
+    {
+      "id": "sadu",
+      "d": [
+        "A cushion handwoven on a Sadu loom in traditional colours. Each piece takes about a week.",
+        "وسادة منسوجة يدويًا على نول السدو بالألوان التقليدية، وتستغرق القطعة نحو أسبوع."
+      ],
+      "ty": "family",
+      "since": "2008",
+      "en": "Handwoven Sadu Cushion",
+      "ar": "وسادة سدو منسوجة يدويًا",
+      "by": [
+        "Sadu artisan, Ghayathi",
+        "حرفية السدو، غياثي"
+      ],
+      "img": "p-sadu-cushion.webp",
+      "price": 180,
+      "cat": "crafts",
+      "story": "story-sadu.mp3",
+      "family": 1,
+      "place": [
+        "Ghayathi",
+        "غياثي"
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "apiary",
+      "en": "Apiary visit & honey tasting",
+      "ar": "زيارة المنحل وتذوّق العسل",
+      "host": [
+        "Al Dhafra Honey · Bayah Farms, Al Sila'",
+        "عسل الظفرة · مزارع بياح، السلع"
+      ],
+      "img": "exp-apiary.webp",
+      "price": 90,
+      "kid": 45,
+      "dur": [
+        "2 hours",
+        "ساعتان"
+      ],
+      "times": [
+        "9:00",
+        "16:00"
+      ],
+      "tag": [
+        "New partner",
+        "شريك جديد"
+      ],
+      "d": [
+        "Walk through the apiary with the beekeeper, learn how Sidr and Samar honey are harvested, then taste fresh honey with Emirati coffee and dates.",
+        "جولة في المنحل مع النحّال، تتعرّف فيها على طريقة جني عسل السدر والسمر، ثم تتذوّق العسل الطازج مع القهوة العربية والتمر."
+      ],
+      "inc": [
+        [
+          "Guided apiary walk",
+          "جولة في المنحل"
+        ],
+        [
+          "Tasting of 4 honeys",
+          "تذوّق 4 أنواع عسل"
+        ],
+        [
+          "Emirati coffee & dates",
+          "قهوة عربية وتمر"
+        ],
+        [
+          "Protective suit",
+          "لباس الحماية"
+        ]
+      ]
+    },
+    {
+      "id": "farm",
+      "en": "Date-farm morning in Liwa",
+      "ar": "صباح في مزرعة نخيل بليوا",
+      "host": [
+        "Abu Saeed's family farm",
+        "مزرعة أبو سعيد العائلية"
+      ],
+      "img": "exp-farm.webp",
+      "price": 120,
+      "kid": 60,
+      "dur": [
+        "3 hours",
+        "3 ساعات"
+      ],
+      "times": [
+        "7:30",
+        "15:30"
+      ],
+      "d": [
+        "Pick dates with the family, hear the farm's story from Abu Saeed himself and enjoy a farm breakfast under the palms.",
+        "اجنِ التمر مع الأسرة، واسمع قصة المزرعة من أبو سعيد نفسه، واستمتع بفطور المزرعة تحت النخيل."
+      ],
+      "inc": [
+        [
+          "Date picking",
+          "جني التمر"
+        ],
+        [
+          "Farm breakfast",
+          "فطور المزرعة"
+        ],
+        [
+          "1 kg of dates to take home",
+          "كيلو تمر هدية"
+        ],
+        [
+          "Dhafra Youth host",
+          "مستضيف من شباب الظفرة"
+        ]
+      ]
+    },
+    {
+      "id": "kitchen",
+      "en": "Emirati breakfast with a local family",
+      "ar": "فطور إماراتي مع أسرة محلية",
+      "host": [
+        "Umm Salem's kitchen, Madinat Zayed",
+        "مطبخ أم سالم، مدينة زايد"
+      ],
+      "img": "exp-breakfast.webp",
+      "price": 80,
+      "kid": 40,
+      "dur": [
+        "2 hours",
+        "ساعتان"
+      ],
+      "times": [
+        "8:00",
+        "10:30"
+      ],
+      "d": [
+        "Cook and taste balaleet, chebab and maamoul with Umm Salem, a productive family that sells all year on Hala Dhafra.",
+        "حضّر وتذوّق البلاليط والجباب والمعمول مع أم سالم، وهي من الأسر المنتجة التي تبيع طوال العام عبر هلا ظفرة."
+      ],
+      "inc": [
+        [
+          "Cooking session",
+          "جلسة طبخ"
+        ],
+        [
+          "Full breakfast",
+          "فطور كامل"
+        ],
+        [
+          "Recipe card",
+          "بطاقة الوصفات"
+        ]
+      ]
+    },
+    {
+      "id": "desert",
+      "en": "Liwa dunes trip with a farm stop",
+      "ar": "رحلة كثبان ليوا مع زيارة مزرعة",
+      "host": [
+        "Arabiers Holidays (licensed tour operator)",
+        "أرابيرز هوليدايز (شركة رحلات مرخّصة)"
+      ],
+      "img": "exp-desert.webp",
+      "price": 360,
+      "kid": 250,
+      "dur": [
+        "Half day",
+        "نصف يوم"
+      ],
+      "times": [
+        "14:00"
+      ],
+      "tag": [
+        "Partner trip",
+        "رحلة شريك"
+      ],
+      "d": [
+        "A licensed half-day trip to the Liwa dunes near Tal Moreeb, with a stop at a family farm and the Hala Dhafra shelf.",
+        "رحلة مرخّصة لنصف يوم إلى كثبان ليوا قرب تل مرعب، مع زيارة مزرعة عائلية ورف هلا ظفرة."
+      ],
+      "inc": [
+        [
+          "4x4 with licensed guide",
+          "سيارة دفع رباعي ومرشد مرخّص"
+        ],
+        [
+          "Farm stop",
+          "زيارة مزرعة"
+        ],
+        [
+          "Sunset photos",
+          "تصوير الغروب"
+        ],
+        [
+          "Hotel pick-up",
+          "التوصيل من الفندق"
+        ]
+      ]
+    }
+  ],
+  "activities": [
+    [
+      "apiary",
+      "Apiary & honey tasting",
+      "المنحل وتذوّق العسل",
+      90,
+      120,
+      "exp-apiary.webp",
+      "Al Dhafra Honey, Al Sila'",
+      "عسل الظفرة، السلع"
+    ],
+    [
+      "farm",
+      "Date picking on a family farm",
+      "جني التمر في مزرعة عائلية",
+      120,
+      150,
+      "exp-farm.webp",
+      "Abu Saeed's farm, Liwa",
+      "مزرعة أبو سعيد، ليوا"
+    ],
+    [
+      "breakfast",
+      "Emirati breakfast with a family",
+      "فطور إماراتي مع أسرة",
+      80,
+      90,
+      "exp-breakfast.webp",
+      "Umm Salem's kitchen",
+      "مطبخ أم سالم"
+    ],
+    [
+      "sadu",
+      "Sadu weaving workshop",
+      "ورشة نسج السدو",
+      70,
+      90,
+      "p-sadu-cushion.webp",
+      "Sadu artisan, Ghayathi",
+      "حرفية السدو، غياثي"
+    ],
+    [
+      "dunes",
+      "Liwa dunes & sunset (licensed)",
+      "كثبان ليوا والغروب (مرخّصة)",
+      360,
+      240,
+      "exp-desert.webp",
+      "Arabiers Holidays",
+      "أرابيرز هوليدايز"
+    ],
+    [
+      "tasting",
+      "Honey & dates tasting majlis",
+      "مجلس تذوّق العسل والتمر",
+      60,
+      60,
+      "exp-tasting.webp",
+      "Dhafra Youth host",
+      "مستضيف من شباب الظفرة"
+    ]
+  ],
+  "funds": [
+    {
+      "k": "kf",
+      "n": [
+        "Khalifa Fund for Enterprise Development",
+        "صندوق خليفة لتطوير المشاريع"
+      ],
+      "d": [
+        "Support and financing programmes for Emirati entrepreneurs and small businesses in Abu Dhabi.",
+        "برامج دعم وتمويل لروّاد الأعمال الإماراتيين والمشاريع الصغيرة في أبوظبي."
+      ],
+      "url": "https://www.khalifafund.ae/"
+    },
+    {
+      "k": "edb",
+      "n": [
+        "Emirates Development Bank",
+        "مصرف الإمارات للتنمية"
+      ],
+      "d": [
+        "Financing for small and medium businesses in priority sectors, including food and agriculture.",
+        "تمويل للمشاريع الصغيرة والمتوسطة في القطاعات ذات الأولوية، ومنها الغذاء والزراعة."
+      ],
+      "url": "https://www.edb.gov.ae/"
+    },
+    {
+      "k": "adafsa",
+      "n": [
+        "ADAFSA farmer support services",
+        "خدمات دعم المزارعين – هيئة أبوظبي للزراعة والسلامة الغذائية"
+      ],
+      "d": [
+        "Advice and support services for farmers and livestock owners in Abu Dhabi.",
+        "خدمات إرشاد ودعم للمزارعين ومربّي الثروة الحيوانية في أبوظبي."
+      ],
+      "url": "https://www.adafsa.gov.ae/"
+    },
+    {
+      "k": "innov",
+      "n": [
+        "«Al Dhafra Innovates» (Al Dhafra Youth Council)",
+        "«الظفرة تبتكر» (مجلس الظفرة للشباب)"
+      ],
+      "d": [
+        "A training bootcamp for young Emiratis. Useful before applying for funding.",
+        "معسكر تدريبي للشباب الإماراتي، ومفيد قبل التقدّم لأي تمويل."
+      ]
+    }
+  ],
+  "answers": [
+    [
+      "gift|هدي",
+      [
+        "For about AED 180: Sidr honey 500 g + Khalas dates 1 kg, gift-wrapped, with a voice note from the producer.",
+        "بحوالي 180 درهمًا: عسل سدر 500 غ + تمر خلاص 1 كغ، مغلّفة هدية مع رسالة صوتية من المنتج."
+      ]
+    ],
+    [
+      "kid|child|اطفال|أطفال|طفل",
+      [
+        "The date-farm morning: kids pick dates and take 1 kg home (AED 60 per child).",
+        "صباح مزرعة النخيل: يجني الأطفال التمر ويأخذون كيلو للبيت (60 درهمًا للطفل)."
+      ]
+    ],
+    [
+      "plan|weekend|خط|عطل|زيار",
+      [
+        "Open “Design your own experience”: pick what you love and I build a timed plan with real hosts.",
+        "افتح «صمّم تجربتك»: اختر ما تحب وأبني لك خطة بالمواعيد ومستضيفين حقيقيين."
+      ]
+    ],
+    [
+      "deliver|qafila|توصيل|قافل|شحن",
+      [
+        "The Qafila leaves every Thursday. Order by Wednesday 8 pm. Fresh food travels chilled automatically.",
+        "القافلة تنطلق كل خميس، فاطلب قبل الأربعاء 8 مساءً، والأكل الطازج يُشحن مبرّدًا تلقائيًا."
+      ]
+    ],
+    [
+      "fund|تمويل|دعم مالي",
+      [
+        "Sellers can use the AI funding match on the Family dashboard to see programmes that may fit.",
+        "يمكن للبائع استخدام مطابقة التمويل في لوحة الأسرة ليرى البرامج التي قد تناسبه."
+      ]
+    ],
+    [
+      "youth|شباب|join|انضم|تطوع",
+      [
+        "Dhafra Youth has 12 roles. Tap “Join Dhafra Youth” and I will suggest the best start for you.",
+        "لدى شباب الظفرة 12 دورًا. اضغط «انضمّ إلى شباب الظفرة» وسأقترح عليك أفضل بداية."
+      ]
+    ],
+    [
+      "point|نقاط|نقطة",
+      [
+        "5 points per AED, ×2 from elderly sellers and families, ×3 if you return within 90 days. Spend them only in Al Dhafra.",
+        "5 نقاط لكل درهم، و×2 من كبار السن والأسر، و×3 إذا عدت خلال 90 يومًا، وتُصرف في الظفرة فقط."
+      ]
+    ]
+  ]
+}

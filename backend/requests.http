@@ -1,0 +1,99 @@
+@base = http://localhost:3000/api/v1
+@date = 2027-02-12
+
+### Readiness
+GET http://localhost:3000/health
+
+### UAE PASS demo (HTTP client retains the cookie)
+POST {{base}}/auth/uaepass/mock
+Content-Type: application/json
+
+{"lang":"en"}
+
+### Demo OTP start (replace challenge UUID below)
+POST {{base}}/auth/otp/start
+Content-Type: application/json
+
+{"via":"email","email":"demo@example.test"}
+
+### Demo OTP verify
+POST {{base}}/auth/otp/verify
+Content-Type: application/json
+
+{"challenge_id":"00000000-0000-4000-8000-000000000000","code":"1234"}
+
+### Profile
+PUT {{base}}/me/profile
+Content-Type: application/json
+
+{"name":"Demo Visitor","lang":"en","interests":["food"],"group_type":"family"}
+
+### Catalog
+GET {{base}}/products
+
+###
+GET {{base}}/products/sidr
+
+###
+GET {{base}}/experiences
+
+### Itinerary
+POST {{base}}/plans/build
+Content-Type: application/json
+
+{"acts":["apiary","breakfast"],"date":"{{date}}","length":"half","adults":2,"children":1,"budget":500,"lang":"en"}
+
+### Book
+POST {{base}}/bookings
+Content-Type: application/json
+
+{"experience_id":"apiary","date":"{{date}}","time":"9:00","adults":2,"children":1,"pickup":"hotel"}
+
+###
+GET {{base}}/bookings/mine
+
+### Checkout
+POST {{base}}/orders
+Content-Type: application/json
+Idempotency-Key: 9ad944fb-c730-42b8-ac33-9c09b3754d55
+
+{"items":[{"id":"rutab","quantity":1},{"id":"sidr","quantity":1}],"ship":"hotel","pay_method":"cash","points_used":1000}
+
+###
+GET {{base}}/orders/mine
+
+###
+GET {{base}}/points/balance
+
+###
+POST {{base}}/points/donate
+Content-Type: application/json
+
+{"points":100}
+
+###
+POST {{base}}/points/redeem
+Content-Type: application/json
+
+{"reward":0}
+
+### Minor application
+POST {{base}}/youth/applications
+Content-Type: application/json
+
+{"name":"Demo Applicant","age":17,"phone":"+971500000000","area":"Liwa","roles":["Creators"],"langs":["ar"],"guardian_name":"Demo Guardian","guardian_phone":"+971500000001","consent":true}
+
+###
+POST {{base}}/funding/match
+Content-Type: application/json
+
+{"who":"farm","need":"cold","stage":"shop","emirati":true}
+
+###
+GET {{base}}/dashboards/impact
+
+###
+POST {{base}}/ai/ask
+Content-Type: application/json
+
+{"message":"When does the Qafila leave?","lang":"en"}

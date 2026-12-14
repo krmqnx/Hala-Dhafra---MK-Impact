@@ -127,7 +127,11 @@ test('password, seller linking and administrator HTTP contracts', {skip:!databas
     const minted=await demoCode.json();
     assert.equal(minted.demo,true);
     const demoChat=String(BigInt('0x'+randomUUID().slice(0,8))+9n);
+    // A chat that was linked to another store moves to the store that is open on the site.
+    const otherStore=(await pool.query("SELECT id FROM producers WHERE id<>$1 AND telegram_chat_id IS NULL LIMIT 1",[judgeStore])).rows[0].id;
+    await pool.query('UPDATE producers SET telegram_chat_id=$1 WHERE id=$2',[demoChat,otherStore]);
     const demoLink=await call('/bot/link/code','POST',{code:minted.code,telegram_user_id:demoChat,chat_id:demoChat,telegram_name:'Judge'},'',true);
+    assert.equal((await pool.query('SELECT telegram_chat_id FROM producers WHERE id=$1',[otherStore])).rows[0].telegram_chat_id,null);
     assert.equal((await demoLink.json()).demo,true);
     assert.equal((await pool.query('SELECT telegram_chat_id::text FROM producers WHERE id=$1',[judgeStore])).rows[0].telegram_chat_id,realChat);
     assert.equal((await (await call('/seller/workspace','GET',undefined,judgeCookie)).json()).telegram_linked,true);

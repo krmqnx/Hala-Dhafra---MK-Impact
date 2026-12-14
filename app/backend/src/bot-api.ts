@@ -52,6 +52,7 @@ async function linkedSeller(db: DB, chat: string): Promise<LinkedSeller> {
 async function assignChat(db: DB, producer: string, chat: string) {
   await db.query('UPDATE producers SET telegram_chat_id=NULL WHERE telegram_chat_id=$1 AND id<>$2', [chat,producer]);
   await db.query('UPDATE producers SET telegram_chat_id=$1 WHERE id=$2', [chat,producer]);
+  await db.query('DELETE FROM telegram_demo_links WHERE chat_id=$1', [chat]);
 }
 const linkLock = (db: DB) => db.query("SELECT pg_advisory_xact_lock(hashtext('hala-bot-linking'))");
 
@@ -220,9 +221,8 @@ botRouter.post('/link/code',async(req,res)=>{
         [telegramDigest(input.code)]);
       if(demo){
         const {rows:[producer]}=await db.query('SELECT id,name_ar,name_en FROM producers WHERE id=$1',[demo.producer_id]);
-        // A chat that is really linked to a store keeps that link; otherwise it joins the demo store in its sandbox.
-        const {rows:[real]}=await db.query('SELECT id,name_ar,name_en FROM producers WHERE telegram_chat_id=$1',[input.chat_id]);
-        if(real) return {status:'linked',producer:real};
+        // The chat follows the account that is open on the site: any earlier link of this chat is replaced.
+        await db.query('UPDATE producers SET telegram_chat_id=NULL WHERE telegram_chat_id=$1',[input.chat_id]);
         await db.query(`INSERT INTO telegram_demo_links(chat_id,producer_id,sandbox_user) VALUES($1,$2,$3)
           ON CONFLICT(chat_id) DO UPDATE SET producer_id=excluded.producer_id,sandbox_user=excluded.sandbox_user,linked_at=now()`,
           [input.chat_id,demo.producer_id,demo.sandbox_user]);

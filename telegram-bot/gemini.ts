@@ -189,11 +189,13 @@ export async function speak(text: string): Promise<Uint8Array> {
 }
 export const isArabic = (t: string) => /[\u0600-\u06FF]/.test(t);
 async function speakInner(text: string): Promise<Uint8Array> {
-  const prompt = (isArabic(text)
-    ? "Read this aloud in a warm, calm, respectful Emirati Gulf Arabic accent, " +
-      "like a kind young man from Liwa speaking to an elderly person. Speak clearly and not fast:\n"
-    : "Read this aloud in clear, simple English with a warm, calm voice and a light Gulf Arabic accent, " +
-      "like a kind young man from Liwa helping an older seller. Speak clearly and not fast:\n") + text;
+  // Structured prompt: the newer TTS models read a plain "Read this aloud in..." line out loud.
+  const arabic = isArabic(text);
+  const prompt = "# AUDIO PROFILE: kind young Emirati man from Liwa\n### DIRECTOR'S NOTES\n" +
+    (arabic
+      ? "Style: warm, calm, respectful, talking to an elderly person. Language: Arabic, word for word as written, Emirati Gulf accent. Pace: clear, not fast.\n"
+      : "Style: warm, calm, helping an older seller. Language: English only, word for word as written, with a light Gulf Arabic accent. Pace: clear, not fast.\n") +
+    "Only perform the transcript below. Never read these notes.\n#### TRANSCRIPT\n" + text;
   const body = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
@@ -226,6 +228,9 @@ async function speakInner(text: string): Promise<Uint8Array> {
       off += 8 + size;
     }
   }
+  // Safety net: if the model also read the notes aloud, the audio is far too long for the text. Use the next voice.
+  const seconds = bytes.length / 2 / rate;
+  if (seconds > 4 + text.length / 8) throw new Error(`TTS audio too long (${seconds.toFixed(1)} s for ${text.length} chars)`);
   return pcmToMp3(bytes, rate);
 }
 

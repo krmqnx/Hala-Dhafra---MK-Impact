@@ -1,6 +1,6 @@
 # Hala Dhafra store: source code
 
-This folder is the full source of the live store **https://hala-dhafra-store.netlify.app** (frontend on Netlify, backend on Render, PostgreSQL database). It is copied here so judges can read the code; the live site is deployed from our private deployment repository.
+This folder is the full source of the live store **[hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app)** (frontend on Netlify, backend on Render, PostgreSQL database). It is copied here so judges can read the code; the live site is deployed from our private deployment repository.
 
 - `frontend/`: the website (HTML, CSS, JavaScript, English and Arabic).
 - `backend/`: Express + TypeScript API, database migrations, tests, and the Bot API used by the Telegram seller bot.

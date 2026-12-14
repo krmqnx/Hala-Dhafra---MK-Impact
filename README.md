@@ -26,8 +26,8 @@ Tatweer Hackathon – Edition 2 · Community Track
 
 | | |
 |---|---|
-| **Demo page for judges** | **https://hala-dhafra-store.netlify.app/judges** |
-| Live store | https://hala-dhafra-store.netlify.app |
+| **Demo page for judges** | [**hala-dhafra-store.netlify.app/judges**](https://hala-dhafra-store.netlify.app/judges) |
+| Live store | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) |
 | Store source code | [`app/`](app/) |
 | Telegram seller bot source code | [`telegram-bot/`](telegram-bot/) |
 | Bot test report (41 tests, all passing) | [`evidence/bot-test-2026-12-12/`](evidence/bot-test-2026-12-12/) · [PDF](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf) |

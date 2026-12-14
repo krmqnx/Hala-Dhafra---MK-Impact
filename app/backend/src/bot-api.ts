@@ -38,11 +38,16 @@ async function usersByPhone(db: DB, phone: string) {
     CROSS JOIN LATERAL (SELECT regexp_replace(btrim(users.phone),'[ ()-]','','g') AS clean) p
     WHERE NOT demo AND (${phoneMatch})=$1 FOR UPDATE OF users`, [phone])).rows;
 }
-async function linkedSeller(db: DB, chat: string) {
-  const {rows:[producer]} = await db.query(`SELECT id,name_ar,name_en,type,area FROM producers
+type LinkedSeller = {id:string;name_ar:string;name_en:string;type:string;area:string;sandbox:string|null};
+async function linkedSeller(db: DB, chat: string): Promise<LinkedSeller> {
+  const {rows:[producer]} = await db.query(`SELECT id,name_ar,name_en,type,area,NULL::uuid AS sandbox FROM producers
     WHERE telegram_chat_id=$1 FOR SHARE`, [chat]);
-  if (!producer) throw new ApiError(404, 'Telegram chat is not linked', 'NOT_LINKED');
-  return producer as {id:string;name_ar:string;name_en:string;type:string;area:string};
+  if (producer) return producer;
+  // Judge / demo chats: linked to a store in a private sandbox (see 013_demo_telegram.sql).
+  const {rows:[demo]} = await db.query(`SELECT p.id,p.name_ar,p.name_en,p.type,p.area,d.sandbox_user AS sandbox
+    FROM telegram_demo_links d JOIN producers p ON p.id=d.producer_id WHERE d.chat_id=$1`, [chat]);
+  if (!demo) throw new ApiError(404, 'Telegram chat is not linked', 'NOT_LINKED');
+  return demo;
 }
 async function assignChat(db: DB, producer: string, chat: string) {
   await db.query('UPDATE producers SET telegram_chat_id=NULL WHERE telegram_chat_id=$1 AND id<>$2', [chat,producer]);
@@ -176,6 +181,24 @@ export async function mintTelegramCode(producer: string) {
     throw new ApiError(503,'Could not generate a Telegram code','CODE_UNAVAILABLE');
   });
 }
+export async function mintDemoTelegramCode(producer: string, sandboxUser: string) {
+  await pool.query('DELETE FROM telegram_demo_codes WHERE expires_at<=now() OR sandbox_user=$1',[sandboxUser]);
+  for(let attempt=0;attempt<10;attempt++){
+    const code=String(randomInt(1_000_000)).padStart(6,'0');
+    const result=await pool.query("INSERT INTO telegram_demo_codes VALUES($1,$2,$3,now()+interval '15 minutes') ON CONFLICT DO NOTHING",
+      [telegramDigest(code),producer,sandboxUser]);
+    if(result.rowCount&&!(await pool.query('SELECT 1 FROM seller_telegram_codes WHERE digest=$1',[telegramDigest(code)])).rowCount)
+      return {code,expires_in:900,deep_link:'https://t.me/HalaBilDhafrabot?start='+code,demo:true};
+  }
+  throw new ApiError(503,'Could not generate a Telegram code','CODE_UNAVAILABLE');
+}
+export async function unlinkDemoTelegram(sandboxUser: string) {
+  await pool.query('DELETE FROM telegram_demo_links WHERE sandbox_user=$1',[sandboxUser]);
+  await pool.query('DELETE FROM telegram_demo_codes WHERE sandbox_user=$1',[sandboxUser]);
+}
+export async function demoTelegramLinked(sandboxUser: string) {
+  return Boolean((await pool.query('SELECT 1 FROM telegram_demo_links WHERE sandbox_user=$1',[sandboxUser])).rowCount);
+}
 export async function unlinkSellerTelegram(producer: string) {
   await transaction(async db=>{
     await linkLock(db);
@@ -193,6 +216,18 @@ botRouter.post('/link/code',async(req,res)=>{
     const {rows:[link]}=await db.query("DELETE FROM seller_telegram_codes WHERE digest=$1 AND expires_at>now() RETURNING producer_id",
       [telegramDigest(input.code)]);
     if(!link){
+      const {rows:[demo]}=await db.query("DELETE FROM telegram_demo_codes WHERE digest=$1 AND expires_at>now() RETURNING producer_id,sandbox_user",
+        [telegramDigest(input.code)]);
+      if(demo){
+        const {rows:[producer]}=await db.query('SELECT id,name_ar,name_en FROM producers WHERE id=$1',[demo.producer_id]);
+        // A chat that is really linked to a store keeps that link; otherwise it joins the demo store in its sandbox.
+        const {rows:[real]}=await db.query('SELECT id,name_ar,name_en FROM producers WHERE telegram_chat_id=$1',[input.chat_id]);
+        if(real) return {status:'linked',producer:real};
+        await db.query(`INSERT INTO telegram_demo_links(chat_id,producer_id,sandbox_user) VALUES($1,$2,$3)
+          ON CONFLICT(chat_id) DO UPDATE SET producer_id=excluded.producer_id,sandbox_user=excluded.sandbox_user,linked_at=now()`,
+          [input.chat_id,demo.producer_id,demo.sandbox_user]);
+        return {status:'linked',producer,demo:true};
+      }
       await db.query(`INSERT INTO seller_telegram_attempts VALUES($1,1,now()+interval '15 minutes')
         ON CONFLICT(telegram_user_id) DO UPDATE SET failures=CASE WHEN seller_telegram_attempts.expires_at<=now() THEN 1 ELSE seller_telegram_attempts.failures+1 END,
         expires_at=CASE WHEN seller_telegram_attempts.expires_at<=now() THEN excluded.expires_at ELSE seller_telegram_attempts.expires_at END`,[input.telegram_user_id]);
@@ -211,8 +246,9 @@ botRouter.post('/unlink', async (req,res) => {
   const {telegram_chat_id} = sellerInput.parse(req.body);
   await transaction(async db => {
     await linkLock(db);
+    const {rowCount:demo} = await db.query('DELETE FROM telegram_demo_links WHERE chat_id=$1',[telegram_chat_id]);
     const {rowCount} = await db.query('UPDATE producers SET telegram_chat_id=NULL WHERE telegram_chat_id=$1',[telegram_chat_id]);
-    if (!rowCount) throw new ApiError(404,'Telegram chat is not linked','NOT_LINKED');
+    if (!rowCount && !demo) throw new ApiError(404,'Telegram chat is not linked','NOT_LINKED');
     await db.query("UPDATE telegram_link_requests SET status='superseded' WHERE telegram_chat_id=$1 AND status='pending'",[telegram_chat_id]);
   });
   res.json({status:'unlinked'});
@@ -253,7 +289,7 @@ botRouter.get('/products', async (req,res) => {
   const products = await transaction(async db => {
     const seller = await linkedSeller(db,telegram_chat_id);
     return (await db.query(`SELECT ${productFields} FROM products
-      WHERE producer_id=$1 AND manager_user_id IS NULL ORDER BY id`,[seller.id])).rows;
+      WHERE producer_id=$1 AND (manager_user_id IS NULL OR manager_user_id=$2::uuid) ORDER BY id`,[seller.id,seller.sandbox])).rows;
   });
   res.json({products:products.map(p=>productView(req,p))});
 });
@@ -263,9 +299,9 @@ botRouter.post('/products', async (req,res) => {
     const seller = await linkedSeller(db,p.telegram_chat_id);
     const id = 'tg-' + randomUUID();
     await db.query(`INSERT INTO products(id,producer_id,name_ar,name_en,desc_ar,desc_en,category,price_aed,
-      unit_ar,unit_en,stock,chilled,in_season,image_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+      unit_ar,unit_en,stock,chilled,in_season,image_url,manager_user_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [id,seller.id,p.name_ar,p.name_en,p.desc_ar,p.desc_en,p.category,p.price_aed,p.unit_ar??null,p.unit_en??null,
-        p.stock??null,p.chilled??false,p.in_season??false,`assets/${id}.png`]);
+        p.stock??null,p.chilled??false,p.in_season??false,`assets/${id}.png`,seller.sandbox]);
     await db.query('INSERT INTO bot_product_images VALUES($1,$2,$3)',[id,type,bytes]);
     await db.query('INSERT INTO product_approvals VALUES($1,$2,$3,$4)',
       [id,p.approval.text,p.approval.voice_file_id??null,p.approval.approved_at]);
@@ -280,8 +316,8 @@ botRouter.patch('/products/:id', async (req,res) => {
     const seller = await linkedSeller(db,p.telegram_chat_id);
     const {rows:[updated]} = await db.query(`UPDATE products SET price_aed=coalesce($3,price_aed),
       stock=coalesce($4,stock),archived=coalesce($5,archived)
-      WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NULL RETURNING ${productFields}`,
-      [id,seller.id,p.price_aed??null,p.stock??null,p.archived??null]);
+      WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NOT DISTINCT FROM $6::uuid RETURNING ${productFields}`,
+      [id,seller.id,p.price_aed??null,p.stock??null,p.archived??null,seller.sandbox]);
     if (!updated) throw new ApiError(404,'Product not found','NOT_FOUND');
     return updated;
   });
@@ -380,7 +416,7 @@ botRouter.use(((error,_req,res,_next) => {
 
 export const botImages = Router();
 botImages.get(/^\/assets\/(tg-[a-z0-9-]+)\.png$/, async (req,res) => {
-  const {rows:[image]} = await pool.query('SELECT i.content_type,i.bytes FROM bot_product_images i JOIN products p ON p.id=i.product_id WHERE i.product_id=$1 AND p.manager_user_id IS NULL',[req.params[0].replace(/^tg-listing-/,'listing-')]);
+  const {rows:[image]} = await pool.query('SELECT i.content_type,i.bytes FROM bot_product_images i JOIN products p ON p.id=i.product_id WHERE i.product_id=$1',[req.params[0].replace(/^tg-listing-/,'listing-')]);
   if (!image) { res.sendStatus(404); return; }
   res.set({'Content-Type':image.content_type,'X-Content-Type-Options':'nosniff',
     'Cache-Control':'public,no-cache'}).send(image.bytes);

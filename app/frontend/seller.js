@@ -279,21 +279,23 @@ function reviewSeller(id,decision,button){
 
 function telegramPanel(){
   const data=sellerState.data;
-  if(!data||data.demo)return '';
-  if(data.sandbox)return `<section class="seller-panel"><div class="row between wrapf">
-    <span class="small">${t('Telegram: the shared judge account cannot change the Telegram link. See the bot on the judges page.','تيليجرام: لا يمكن لحساب المحكّمين المشترك تغيير ربط تيليجرام. شاهد المساعد في صفحة المحكّمين.')}</span>
-    <a class="btn line sm" href="judges.html#bot">${t('Judges page','صفحة المحكّمين')}</a>
-  </div></section>`;
+  if(!data)return '';
+  const trial=data.telegram_demo;
+  const note=trial?`<p class="small">${t('Demo mode: anything you add from Telegram stays private to this demo account and never reaches the public shop.','وضع التجربة: أي منتج تضيفه من تيليجرام يبقى خاصًا بحساب التجربة هذا ولا يظهر في المتجر العام.')}</p>`:'';
   if(data.telegram_linked)return `<section class="seller-panel"><div class="row between wrapf">
     <strong>${t('Telegram: linked','تيليجرام: مرتبط')}</strong>
-    <button class="btn line sm" onclick="unlinkTelegram()">${t('Unlink','إلغاء الربط')}</button>
-  </div></section>`;
+    <span class="row gap">${trial?`<a class="btn gold sm" href="https://t.me/HalaBilDhafrabot" target="_blank" rel="noopener">${t('Open the assistant','افتح المساعد')}</a>`:''}
+    <button class="btn line sm" onclick="unlinkTelegram()">${t('Unlink','إلغاء الربط')}</button></span>
+  </div>${note}</section>`;
   const link=sellerState.telegram;
   return `<section class="seller-panel">
-    <button class="btn gold" onclick="linkTelegram()">${t('Link my Telegram','اربط حسابي على تيليجرام')}</button>
+    ${trial?`<strong>${t('Try the Telegram assistant','جرّب مساعد تيليجرام')}</strong>
+    <p class="small">${t('Press the button, then Start in Telegram. Send a voice note or text like “add 2 kg of dates for 60 dirhams” or “how are my sales?”.','اضغط الزر ثم «ابدأ» في تيليجرام. أرسل رسالة صوتية أو نصًا مثل «أضف تمرًا ٢ كيلو بـ٦٠ درهمًا» أو «كيف مبيعاتي؟».')}</p>`:''}
+    <button class="btn gold" onclick="linkTelegram()">${trial?t('Try on Telegram','جرّب على تيليجرام'):t('Link my Telegram','اربط حسابي على تيليجرام')}</button>
     ${link?`<p class="small">${t('Press Start in Telegram, or use this backup code within 15 minutes.','اضغط «ابدأ» في تيليجرام، أو استخدم الرمز الاحتياطي خلال ١٥ دقيقة.')}
       <bdi><strong>${htmlText(link.code)}</strong></bdi></p>
       <a class="btn line sm" href="${htmlText(link.deep_link)}" target="_blank" rel="noopener">${t('Open Telegram','افتح تيليجرام')}</a>`:''}
+    ${note}
   </section>`;
 }
 function linkTelegram(){

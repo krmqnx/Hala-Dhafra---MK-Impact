@@ -117,6 +117,31 @@ test('password, seller linking and administrator HTTP contracts', {skip:!databas
     const {products}=await catalogue.json();
     assert.equal(products.filter((p:{producer_id:string;image_url:string})=>
       ['judge-honey','judge-sadu'].includes(p.producer_id)&&p.image_url?.startsWith('assets/')).length,5);
+    // Judge accounts try Telegram in a sandbox: the store's real chat link is never moved.
+    const judgeCookie=judge.headers.get('set-cookie')!.split(';')[0];
+    const {rows:[{org:judgeStore}]}=await pool.query("SELECT org FROM users WHERE email='seller@haladhafra.demo'");
+    const realChat=String(BigInt('0x'+randomUUID().slice(0,8))+7n);
+    await pool.query('UPDATE producers SET telegram_chat_id=$1 WHERE id=$2',[realChat,judgeStore]);
+    const demoCode=await call('/seller/telegram-code','POST',{},judgeCookie);
+    assert.equal(demoCode.status,200);
+    const minted=await demoCode.json();
+    assert.equal(minted.demo,true);
+    const demoChat=String(BigInt('0x'+randomUUID().slice(0,8))+9n);
+    const demoLink=await call('/bot/link/code','POST',{code:minted.code,telegram_user_id:demoChat,chat_id:demoChat,telegram_name:'Judge'},'',true);
+    assert.equal((await demoLink.json()).demo,true);
+    assert.equal((await pool.query('SELECT telegram_chat_id::text FROM producers WHERE id=$1',[judgeStore])).rows[0].telegram_chat_id,realChat);
+    assert.equal((await (await call('/seller/workspace','GET',undefined,judgeCookie)).json()).telegram_linked,true);
+    const image='data:image/png;base64,'+Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000'+'1f15c4890000000a49444154789c6300010000050001'+'0d0a2db40000000049454e44ae426082','hex').toString('base64');
+    const added=await call('/bot/products','POST',{telegram_chat_id:demoChat,name_ar:'تجربة',name_en:'Trial',desc_ar:'وصف',desc_en:'Desc',category:'honey',price_aed:10,image,approval:{text:'نعم',approved_at:new Date().toISOString()}},'',true);
+    const addedBody=await added.json();
+    assert.equal(added.status,201,JSON.stringify(addedBody));
+    const {rows:[stored]}=await pool.query('SELECT manager_user_id FROM products WHERE id=$1',[addedBody.product_id]);
+    assert.ok(stored.manager_user_id,'demo product stays private');
+    const publicList=await (await call('/products')).json();
+    assert.ok(!publicList.products.some((p:{id:string})=>p.id===(addedBody.product_id)));
+    assert.equal((await call('/seller/telegram-link','DELETE',undefined,judgeCookie)).status,204);
+    assert.equal((await pool.query('SELECT 1 FROM telegram_demo_links WHERE chat_id=$1',[demoChat])).rowCount,0);
+    assert.equal((await pool.query('SELECT telegram_chat_id::text FROM producers WHERE id=$1',[judgeStore])).rows[0].telegram_chat_id,realChat);
   } finally {
     await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
     await pool.end();

@@ -125,7 +125,15 @@ async function siteApi(method: string, path: string, body?: unknown) {
 // ================================================================ data helpers
 async function producerOf(chat: number) {
   const { data } = await db.from("producers").select("*").eq("telegram_chat_id", chat).maybeSingle();
-  return data;
+  if (data) return data;
+  // Judge / demo accounts: the chat is linked to a store in a private sandbox (telegram_demo_links).
+  const { data: demo } = await db.from("telegram_demo_links").select("sandbox_user, producers(*)").eq("chat_id", String(chat)).maybeSingle();
+  if (!demo?.producers) return null;
+  return { ...(demo.producers as any), sandbox_user: demo.sandbox_user, demo: true };
+}
+/** Public products, plus a demo account's own private products. */
+function scoped(q: any, p: any) {
+  return p?.sandbox_user ? q.or(`manager_user_id.is.null,manager_user_id.eq.${p.sandbox_user}`) : q.is("manager_user_id", null);
 }
 async function getState(chat: number) {
   const { data } = await db.from("telegram_state").select("*").eq("chat_id", chat).maybeSingle();
@@ -206,6 +214,10 @@ async function linkFromSite(chat: number, msg: any, c: string) {
 }
 
 async function welcomeLinked(chat: number, p: any) {
+  if (p?.demo) return say(chat,
+    `هلا والله وحياك الله. هذي نسخة تجريبية من مساعد هلا ظفرة، وأنت الحين داخل باسم متجر ${p?.name_ar ?? ""}. ` +
+      "جرّب تصوّر أي منتج وترسل الصورة وبعدها فويس عنه، أو اسألني كيف البيع، أو اضغط على الأمر تست أوردر عشان يجيك طلب تجريبي. وأي منتج تضيفه هنا يبقى خاص بحساب التجربة وما يطلع في المتجر العام.",
+    `🧪 <b>وضع التجربة</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد (خاص بالتجربة)\n🎙️ «كيف البيع؟» = تقرير\n/testorder = طلب تجريبي يوصلك`);
   return say(chat,
     `هلا والله يا ${p?.name_ar ?? ""}. تم ربط حسابك في هلا ظفرة. الحين إذا تبى تبيع شي، صوّره وأرسل لي الصورة وبعدها فويس عنه. ` +
       "وأي طلب يجيك بقولك عنه، وكل أسبوع برسل لك تقرير بيعك.",
@@ -366,7 +378,7 @@ async function prepareReport(chat: number, p: any) {
 }
 
 async function productsReport(chat: number, p: any) {
-  const { data } = await db.from("products").select("name_ar, price_aed").eq("producer_id", p.id).eq("archived", false).is("manager_user_id", null);
+  const { data } = await scoped(db.from("products").select("name_ar, price_aed").eq("producer_id", p.id).eq("archived", false), p);
   const list = data ?? [];
   const spoken = list.length
     ? `عندك ${count(list.length, "منتج واحد", "منتجين", "منتجات")} على الموقع: ${list.map((x: any) => `${shortName(x.name_ar)} بـ ${aed(Number(x.price_aed))} درهم`).join("، و")}.`
@@ -425,7 +437,7 @@ async function tick() {
 }
 
 async function testOrder(chat: number, p: any) {
-  const { data: ps } = await db.from("products").select("id, price_aed, chilled").eq("producer_id", p.id).eq("archived", false).is("manager_user_id", null);
+  const { data: ps } = await scoped(db.from("products").select("id, price_aed, chilled").eq("producer_id", p.id).eq("archived", false), p);
   if (!ps?.length) return say(chat, "ما عندك منتجات على الموقع للحين. أضف منتج أول وبعدين نجرب طلب.");
   let { data: buyer } = await db.from("users").select("id").eq("via", "demo").eq("name", "Telegram test buyer").maybeSingle();
   if (!buyer) {
@@ -442,6 +454,8 @@ async function testOrder(chat: number, p: any) {
   }).select("id, ref").single();
   if (error) throw error;
   await db.from("order_events").insert({ order_id: order.id, stage: "placed" });
+  // A demo chat is not the store's real chat: tell it directly instead of through the store's outbox.
+  if (p.demo) return notifyOrder(chat, p, order.id);
   await db.from("telegram_outbox").insert({ producer_id: p.id, kind: "order", ref: order.ref, body: { id: order.id, ref: order.ref, test: true } });
   await tick();
 }
@@ -466,8 +480,8 @@ async function sellerFacts(p: any) {
   };
   const recent = await salesLines(p.id, 60);
   const names = await productNames([...new Set(recent.map((l) => l.product_id))]);
-  const { data: products } = await db.from("products").select("id, name_ar, price_aed, stock, archived")
-    .eq("producer_id", p.id).is("manager_user_id", null);
+  const { data: products } = await scoped(db.from("products").select("id, name_ar, price_aed, stock, archived")
+    .eq("producer_id", p.id), p);
   return {
     seller: { name: p.name_ar, area: p.area }, next_qafila: nextThursday(),
     products: (products ?? []).map((x: any) => ({ id: x.id, name: x.name_ar, price_aed: Number(x.price_aed), stock: x.stock, on_sale: !x.archived })),
@@ -558,11 +572,14 @@ const CHANGE_WORDS: Record<string, string> = { remove: "نشيل", restore: "ن�
 async function askProductChange(chat: number, p: any, it: any) {
   const action = it.change_action || "";
   const { data: prod } = it.product_id
-    ? await db.from("products").select("id, name_ar, price_aed, stock, archived").eq("id", it.product_id).eq("producer_id", p.id).is("manager_user_id", null).maybeSingle()
+    ? await db.from("products").select("id, name_ar, price_aed, stock, archived").eq("id", it.product_id).eq("producer_id", p.id).filter("manager_user_id", p.sandbox_user ? "eq" : "is", p.sandbox_user ?? null).maybeSingle()
     : { data: null };
   const value = Number(it.new_value);
   const needsValue = action === "price" || action === "stock";
   const okValue = !needsValue || (Number.isFinite(value) && (action === "price" ? value >= 1 && value <= 100000 : value >= 0 && value <= 100000 && Number.isInteger(value)));
+  if (!prod && p.demo && CHANGE_WORDS[action]) {
+    return say(chat, "في وضع التجربة تقدر تغيّر بس المنتجات اللي أضفتها أنت هنا، والمنتجات الحقيقية ما تنلمس. أضف منتج جديد وجرّب عليه.");
+  }
   if (!prod || !CHANGE_WORDS[action] || !okValue) {
     return say(chat, it.spoken_ar || "أي منتج تقصد؟ قول لي اسمه وشو تبى أغير فيه.");
   }

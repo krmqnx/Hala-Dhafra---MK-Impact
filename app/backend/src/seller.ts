@@ -1,4 +1,4 @@
-import { mintTelegramCode, unlinkSellerTelegram, decodeImage } from './bot-api.js';
+import { mintTelegramCode, unlinkSellerTelegram, decodeImage, mintDemoTelegramCode, unlinkDemoTelegram, demoTelegramLinked } from './bot-api.js';
 import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
@@ -33,17 +33,18 @@ async function readOnlyCheck(id:string,producer:string,judge:boolean){
 }
 export const sellerRouter=Router();
 sellerRouter.post('/seller/telegram-code',async(req,res)=>{
-  const {producer,user,judge}=await sellerScope(req);
-  if(user.demo||req.get('Authorization'))throw new ApiError(403,'Real seller session required','FORBIDDEN');
-  // The shared judge accounts must not move or remove the team's Telegram link (it is shown in the judges page instead).
-  if(judge)throw new ApiError(403,'Judge accounts are read-only','DEMO_READ_ONLY');
+  const {producer,user,sandbox}=await sellerScope(req);
+  // Judge and demo accounts get a sandbox link: the store's real Telegram link is never moved or removed.
+  if(sandbox){res.set('Cache-Control','no-store').json(await mintDemoTelegramCode(producer,sandbox));return;}
+  if(req.get('Authorization'))throw new ApiError(403,'Real seller session required','FORBIDDEN');
+  if(user.demo)throw new ApiError(403,'Real seller session required','FORBIDDEN');
   res.set('Cache-Control','no-store').json(await mintTelegramCode(producer));
 });
 sellerRouter.delete('/seller/telegram-link',async(req,res)=>{
-  const {producer,user,judge}=await sellerScope(req);
-  if(user.demo||req.get('Authorization'))throw new ApiError(403,'Real seller session required','FORBIDDEN');
-  // The shared judge accounts must not move or remove the team's Telegram link (it is shown in the judges page instead).
-  if(judge)throw new ApiError(403,'Judge accounts are read-only','DEMO_READ_ONLY');
+  const {producer,user,sandbox}=await sellerScope(req);
+  if(sandbox){await unlinkDemoTelegram(sandbox);res.status(204).end();return;}
+  if(req.get('Authorization'))throw new ApiError(403,'Real seller session required','FORBIDDEN');
+  if(user.demo)throw new ApiError(403,'Real seller session required','FORBIDDEN');
   await unlinkSellerTelegram(producer);
   res.status(204).end();
 });
@@ -79,7 +80,8 @@ sellerRouter.get('/seller/workspace',async(req,res)=>{
     WHERE item->>'producer_id'=$1 AND buyer.demo=$2 AND p.manager_user_id IS NOT DISTINCT FROM $3::uuid
     GROUP BY o.id ORDER BY o.created_at DESC LIMIT 20`,parameters);
   const {rows:[store]}=await pool.query('SELECT telegram_chat_id IS NOT NULL AS linked FROM producers WHERE id=$1',[producer]);
-  res.json({products,orders,sales:sales.rows[0],demo:user.demo,sandbox:Boolean(sandbox&&!user.demo),telegram_linked:!user.demo&&store?.linked===true});
+  res.json({products,orders,sales:sales.rows[0],demo:user.demo,sandbox:Boolean(sandbox&&!user.demo),telegram_demo:Boolean(sandbox),
+    telegram_linked:sandbox?await demoTelegramLinked(sandbox):store?.linked===true});
 });
 sellerRouter.post('/seller/products',async(req,res)=>{
   const {producer,sandbox:manager}=await sellerScope(req);

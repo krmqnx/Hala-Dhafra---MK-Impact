@@ -9,10 +9,37 @@
 **Team MK Impact** · Moaz Ibrahim & Kareem Bahgat<br>
 Tatweer Hackathon – Edition 2 · Community Track
 
-🌐 **Live demo (first version):** [hala-dhafra.netlify.app](https://hala-dhafra.netlify.app)<br>
-<sub>The demo is being updated. Some features below (Telegram voice bot, 85/15 model, Thursday Qafila, monthly basket, experiences) are still being added to it.</sub>
+🛒 **Live store (real version):** [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app)<br>
+🤖 **Telegram seller bot:** [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot)<br>
+<br>
+
+### 👉 [**Judges: click here for the 3-minute demo page**](https://hala-dhafra-store.netlify.app/judges) 👈
+
+<sub>Sign-in accounts, a guided tour, the Telegram bot, test results and a feedback form, in English and Arabic.</sub><br>
+<sub>First demo: [hala-dhafra.netlify.app](https://hala-dhafra.netlify.app)</sub>
 
 </div>
+
+---
+
+## ⚡ Quick links for judges
+
+| | |
+|---|---|
+| **Demo page for judges** | **https://hala-dhafra-store.netlify.app/judges** |
+| Live store | https://hala-dhafra-store.netlify.app |
+| Store source code | [`app/`](app/) |
+| Telegram seller bot source code | [`telegram-bot/`](telegram-bot/) |
+| Bot test report (41 tests, all passing) | [`evidence/bot-test-2026-12-12/`](evidence/bot-test-2026-12-12/) · [PDF](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf) |
+| Partners | [`evidence/partner/`](evidence/partner/) |
+| User testing (Milestone 3): videos and feedback | [`evidence/user-testing/`](evidence/user-testing/) |
+| All evidence | [`evidence/`](evidence/) |
+| Existing solutions and what is new | [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) |
+| AI tools used | [`docs/AI-TOOLS.md`](docs/AI-TOOLS.md) |
+
+| Home | Shop: QR story store |
+|---|---|
+| ![Home page](docs/screenshots/01-home.png) | ![Shop](docs/screenshots/02-shop.png) |
 
 ---
 
@@ -113,6 +140,8 @@ flowchart LR
 | Partner | Status |
 |---|---|
 | **Arabiers Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
+| **Al Dhafra Honey** (عسل الظفرة) | Local Al Dhafra producer on the store (proof being added) |
+| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Youth as the link between producers and visitors; replied on 13 Dec 2026, testing with council youth planned for 14–15 Dec (proof being added) |
 | Courier companies | Quotes collected; letter of interest for Qafila shared with a courier partner |
 | Al Dhafra entities (youth council, Khalifa Fund, hotels and resorts, local date stores) | Contacted; follow-ups sent |
 
@@ -126,6 +155,8 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered
 - **Outreach:** [messages to Al Dhafra stores](evidence/outreach)
 - **Team meetings:** [screenshots of demo walkthroughs](evidence/meetings)
+- **Telegram bot testing:** [41 end-to-end tests on the live bot and store, all passing](evidence/bot-test-2026-12-12/) (median reply 13.3 s, every reply delivered as a voice note), with conversation images, charts, raw data and a [PDF report](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf)
+- **User testing (Milestone 3):** [testers, session videos, written feedback and changes](evidence/user-testing/)
 - User survey covering all Al Dhafra groups ([Google Form](https://forms.gle/esgNNEAt287JeagU8))
 
 ---
@@ -137,7 +168,10 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [x] Partner signed (Arabiers Holidays)
 - [x] Business model finalised (85 / 15)
 - [x] First web version live on Netlify
-- [ ] Telegram voice bot connected to the live site
+- [x] Real store live: accounts, seller approval, products, orders
+- [x] Telegram voice bot connected to the live store and tested (41 tests)
+- [x] Bot answers in Arabic or English, following the seller's language
+- [x] Demo page for judges with tester feedback form
 - [ ] Testing with 2+ real users from the target groups
 - [ ] Survey to 15–20 responses
 - [ ] A partner based inside Al Dhafra
@@ -154,9 +188,11 @@ See [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) for the solutions
 ## 📁 Repository structure
 
 ```
-assets/      logos and audio used in the demo
-docs/        business model, existing solutions, Qafila letter of interest, partnership letter
-evidence/    partner, shipping, outreach, meetings, survey (names removed)
+app/           source code of the live store (frontend + backend + database migrations)
+telegram-bot/  source code of the Telegram seller bot
+assets/        logos
+docs/          business model, existing solutions, Qafila letter of interest, partnership letter template, AI tools, screenshots
+evidence/      partners, bot testing, user testing, shipping, outreach, meetings (names removed)
 ```
 
 ---

@@ -1,0 +1,36 @@
+.hala-task{max-width:880px;margin:0 auto;padding:12px 0 48px}
+.hala-task-head{display:flex;align-items:flex-start;gap:20px;padding:clamp(22px,5vw,40px);border-radius:24px;background:var(--deep);color:#fff;margin-bottom:20px}
+.hala-task-head .ico,.hala-chat-head .ico{flex:none;background:rgba(255,255,255,.13);color:#f0cc80}
+.hala-task-head h1{color:#fff;margin:3px 0 8px;font-size:clamp(27px,4.8vw,46px);line-height:1.17}
+.hala-task-head .kick{color:#f0cc80}
+.hala-task-head p{margin:0;max-width:58ch;color:#e2efea}
+.hala-task .support-form,.hala-task .volunteer-form,.volunteer-receipt{padding:clamp(18px,4vw,32px)}
+.hala-task fieldset{border:0;padding:0;margin:0 0 22px;min-inline-size:0}
+.hala-task legend{font-weight:800;margin:0 0 9px;padding:0}
+.choice-grid{display:flex;flex-wrap:wrap;gap:8px}
+.choice-grid label{position:relative;cursor:pointer}
+.choice-grid input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+.choice-grid span{display:block;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px;line-height:1.4}
+.choice-grid input:checked+span{background:#e2f3ea;border-color:var(--teal);color:var(--deep);box-shadow:inset 0 0 0 1px var(--teal)}
+.choice-grid input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+.support-results-head{margin:24px 0 12px}.support-results-head p{color:var(--muted)}
+.support-results-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:0 0 14px}
+.support-result h3{margin:12px 0 6px}.support-result p{font-size:.91rem;margin:8px 0}.support-result b{display:block}
+#support-results{scroll-margin-top:100px}.hala-copy{width:100%;min-height:55vh}
+.hala-back{display:inline-block;color:var(--teal);margin:0 0 12px;text-decoration:none;font-weight:700}
+.volunteer-form .grid label,.vol-skill{display:block;color:var(--deep);font-weight:700}
+.volunteer-form input:not([type=checkbox]),.volunteer-form select{display:block;margin-top:5px}
+.vol-skill{margin-top:12px}.vol-check{display:flex;align-items:flex-start;gap:8px;margin:10px 0;font-size:.9rem}.vol-check input{width:auto;margin-top:.32em;flex:none}
+.volunteer-form>.btn{margin-top:10px}.volunteer-receipt .btn{margin:4px}
+.hala-chat{display:flex;flex-direction:column;background:#fbfaf6}
+.hala-chat-head{display:flex;align-items:center;gap:12px;padding:16px 19px;background:var(--deep);color:#fff}
+.hala-chat-head h2{font-size:20px;margin:0;color:#fff}.hala-chat-head p{font-size:13px;color:#d3e5de;margin:1px 0 0}
+.hala-chat-head .x{margin-inline-start:auto;background:#fff;color:var(--deep);flex:none}
+.hala-chat-log{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:140px;max-height:min(48vh,430px);padding:15px 17px}
+.hala-message{padding:11px 13px;border-radius:15px;max-width:90%;overflow-wrap:anywhere;white-space:pre-wrap}
+.hala-bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-start-start-radius:4px}.hala-user{align-self:flex-end;background:#ddefe5;color:var(--deep);border-start-end-radius:4px}
+.hala-chat-tools{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}
+.hala-message .hala-chat-tools{padding:8px 0 0}.hala-message>.btn{display:flex;width:fit-content;margin-top:8px}
+.hala-chat-input{display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--line);background:#fff}.hala-chat-input input{min-width:0}
+@media(max-width:520px){.hala-task-head{gap:10px}.hala-task-head .ico{width:36px;height:36px}.hala-message{max-width:96%}}
+.application-checklist{display:grid;gap:4px;margin-block:14px}.application-checklist label{margin:0;padding:10px;background:#f6f2e7;border-radius:10px}.funding-application .btn{margin-top:10px}.volunteer-form textarea{display:block;width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);margin-top:6px}

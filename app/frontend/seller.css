@@ -1,0 +1,59 @@
+.seller-workspace{display:grid;grid-template-columns:minmax(178px,.22fr) minmax(0,1fr);gap:18px;align-items:start;color:#213730}
+.seller-navigation,.seller-panel,.seller-kpi{background:#fff;border:1px solid var(--line);border-radius:14px}
+.seller-navigation{position:sticky;top:88px;padding:12px;display:grid;gap:3px}
+.seller-identity{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px}
+.seller-identity .ico{width:35px;height:35px;flex:none}
+.seller-identity small{display:block;color:var(--muted);font-size:11px}
+.seller-navigation a{display:flex;gap:8px;align-items:center;text-decoration:none;padding:9px 7px;border-radius:8px;font-size:14px}
+.seller-navigation a:hover,.seller-navigation a:focus-visible{background:#edf3e9}
+.seller-navigation .btn{margin-top:7px}
+.seller-main{min-width:0}
+.seller-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.seller-heading h1{font-size:clamp(28px,4vw,37px);margin-bottom:2px}
+.seller-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seller-section-title h2{font-size:20px;margin:0}
+.seller-main section{scroll-margin-top:90px}
+.seller-overview{margin-bottom:15px}
+.seller-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.seller-kpi{padding:12px;min-width:0}
+.seller-kpi span{display:block;color:var(--muted);font-size:13px}
+.seller-kpi strong{display:block;font-size:clamp(17px,2.3vw,23px);color:#123f36;overflow-wrap:anywhere}
+.seller-panel{padding:15px;margin-bottom:14px}
+.seller-panel .dashboard-funding-guide{margin:0;border:none;padding:0;box-shadow:none}
+.seller-insights-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}
+.seller-bars{display:grid;gap:8px;font-size:13px}
+.seller-bar{height:10px;background:#eeece4;border-radius:10px;overflow:hidden;margin-top:5px}
+.seller-bar i{display:block;background:#35745d;height:100%;border-radius:10px}
+.seller-bars>div:nth-child(2) .seller-bar i{background:#bc9858}
+.seller-hala{border-radius:11px;padding:12px;background:#eaf3ec;color:#173d33}
+.seller-hala>div{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.seller-hala img{width:32px;height:32px;border-radius:9px}
+.seller-hala p{margin-bottom:5px}.seller-hala a{font-size:13px}
+.seller-table-wrap{overflow-x:auto}
+.seller-table{border-collapse:collapse;width:100%;font-size:13px;text-align:start}
+.seller-table th,.seller-table td{padding:9px 7px;text-align:start;border-bottom:1px solid #ebe8df;vertical-align:middle}
+.seller-table th{color:var(--muted);white-space:nowrap;background:#f9f7ef}
+.seller-row-actions{display:flex;flex-wrap:wrap;gap:5px}
+.seller-row-actions .btn{padding:4px 9px;font-size:12px;justify-content:center}
+.seller-form{background:#f7f5ed;border:1px solid #e5dfcd;border-radius:10px;padding:12px;margin-bottom:12px}
+.seller-form label{display:block;font-size:13px}
+.seller-form textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px}
+.seller-form .grid{gap:8px;margin-bottom:10px}
+.seller-empty{color:var(--muted);margin:4px 0}
+.dashboard-detail-open>header{padding:13px 17px}
+.dashboard-detail-open>header h2{font-size:18px;margin:0 0 4px}
+.dashboard-detail-open>header p{margin:0}
+@media(max-width:760px){
+  .seller-workspace{grid-template-columns:1fr;gap:12px}
+  .seller-navigation{position:static;display:flex;flex-wrap:wrap}
+  .seller-identity{width:100%}
+  .seller-navigation a{padding:6px}
+  .seller-navigation .btn{margin:0}
+  .seller-kpis,.seller-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){.seller-insights-grid{grid-template-columns:1fr}.seller-panel{padding:12px}}
+.hala-page-tip{display:flex;align-items:center;gap:11px;margin:12px 0 18px;padding:11px 13px;border:1px solid #d8e4d6;border-radius:13px;background:#f0f5ed;color:#224538}
+.hala-page-tip img{width:43px;height:43px;border-radius:11px;flex:none}
+.hala-page-tip p{font-size:13px;margin:0}
+.hala-page-tip .btn{margin-inline-start:auto;flex:none;justify-content:center}
+@media(max-width:560px){.hala-page-tip{flex-wrap:wrap}.hala-page-tip>div{flex:1;min-width:170px}}

@@ -1,0 +1,83 @@
+@base = http://localhost:3000/api/v1
+
+### Create a demo session. Keep the returned cookie for authenticated requests.
+POST {{base}}/auth/uaepass/mock
+
+### Create a visitor account (local example)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Local Visitor","email":"local@example.test","password":"local-example-only","confirm_password":"local-example-only"}
+
+### Sign in
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"local@example.test","password":"local-example-only"}
+
+### Set the profile
+PUT {{base}}/me/profile
+Content-Type: application/json
+
+{"interests":["honey","dates"],"group_type":"family"}
+
+### Catalogue
+GET {{base}}/products
+
+### Experiences
+GET {{base}}/experiences
+
+### Build a plan, updating the date as needed
+POST {{base}}/plans/build
+Content-Type: application/json
+
+{"acts":["apiary","farm"],"date":"2026-12-18","length":"half","adults":2,"children":1,"budget":550,"lang":"en"}
+
+### Book a catalogue experience
+POST {{base}}/bookings
+Content-Type: application/json
+
+{"experience_id":"apiary","date":"2026-12-18","time":"9:00","adults":2,"children":1,"pickup":"self","request_id":"7b91a6cc-4fae-4b75-80ef-ec3072d7b430"}
+
+### Place a simulated order
+POST {{base}}/orders
+Content-Type: application/json
+
+{"items":[["sidr",1],["rutab",1]],"ship":"qafila","pay_method":"cash","points_used":0,"request_id":"3aaf3cdc-e877-42ca-a5ab-7bc95e629cdb"}
+
+### Track order events
+GET {{base}}/orders/mine
+
+### Review balance
+GET {{base}}/points/balance
+
+### Donate points
+POST {{base}}/points/donate
+Content-Type: application/json
+
+{"points":100,"request_id":"89fd823e-2e79-47df-967f-04208a797c9b"}
+
+### Find support programmes
+POST {{base}}/funding/match
+Content-Type: application/json
+
+{"who":"farm","need":"cold","stage":"shop","emirati":true,"lang":"ar"}
+
+### Ask Hala AI
+POST {{base}}/ai/ask
+Content-Type: application/json
+
+{"question":"Can I find support for my farm?","lang":"en"}
+
+### Register a volunteer under 18 with fictional contacts
+# @name volunteer
+POST {{base}}/youth/applications
+Content-Type: application/json
+
+{"name":"Demo Volunteer","emirates_id":"784000000000000","email":"volunteer@example.com","age":17,"phone":"+971500000001","area":"Liwa","roles":["Creators"],"langs":["ar"],"days":["Sat"],"hours_per_week":6,"guardian_name":"Demo Guardian","guardian_phone":"+971500000002","consent":true}
+
+### Look up the application
+GET {{base}}/youth/{{volunteer.response.body.application.id}}/profile
+
+### Public aggregate dashboard
+GET {{base}}/dashboards/impact

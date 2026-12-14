@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+attachments/
+work/
+
+frontend/_redirects
+
+generated_images/
+
+/netlify-publish/

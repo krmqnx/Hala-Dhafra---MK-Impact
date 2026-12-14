@@ -1,0 +1,41 @@
+/* Section colors sit over the shared cream background and brand chrome. */
+[data-section-color="home"]{--section-ink:#165343;--section-tint:#e3eee3;--section-line:#a9c7b2}
+[data-section-color="market"]{--section-ink:#754412;--section-tint:#f9e9ce;--section-line:#ddbc83}
+[data-section-color="experiences"]{--section-ink:#963d27;--section-tint:#f9e4da;--section-line:#e6ac96}
+[data-section-color="delivery"]{--section-ink:#175669;--section-tint:#e0eef0;--section-line:#9fc5cc}
+[data-section-color="youth"]{--section-ink:#78451e;--section-tint:#f4e7d5;--section-line:#dcb591}
+[data-section-color="funding"]{--section-ink:#87452f;--section-tint:#f6e5db;--section-line:#dda990}
+[data-section-color="account"]{--section-ink:#303f74;--section-tint:#e8eaf5;--section-line:#aab5d6}
+
+[data-section-color] header.top{border-bottom-color:var(--section-line)}
+[data-section-color] nav.links a.on{background:var(--section-ink);color:#fff}
+[data-section-color] .tabbar a.on{background:var(--section-tint);color:var(--section-ink)}
+[data-section-color] #app .price,
+[data-section-color] #app .kick:not(.photo-header *),
+[data-section-color] #app .btn.line:not(.photo-header *,.card.dark *),
+[data-section-color] #app .hala-back{color:var(--section-ink)}
+[data-section-color] #app .kick:not(.photo-header *)::before{background:var(--section-line)}
+[data-section-color] #app .ico:not(.photo-header *,.card.dark *),
+[data-section-color] #app .explain .i{background:var(--section-tint);color:var(--section-ink)}
+[data-section-color] #app .explain{border-inline-start-color:var(--section-line)}
+[data-section-color] #app .chip.on{background:var(--section-ink);border-color:var(--section-ink);color:white}
+[data-section-color] #app .choice-grid input:checked+span{background:var(--section-tint);color:var(--section-ink);border-color:var(--section-ink);box-shadow:inset 0 0 0 1px var(--section-ink)}
+[data-section-color] #app .photo-header{
+  border:1px solid color-mix(in srgb,var(--section-line) 50%,var(--header-end));
+  background:linear-gradient(125deg,var(--header-base),color-mix(in srgb,var(--header-end) 88%,var(--section-line)));
+}
+[data-section-color="account"] #app .dashboard-hero{
+  --header-base:#23314e;--header-end:color-mix(in srgb,#354566 72%,var(--dash,#577099));
+  --header-ink:#fffaf2;--header-secondary:#e5e9f5;--header-accent:#d4dcf5;
+}
+[data-section-color="account"] #app .dashboard-hero .btn.line{background:#ffffff15}
+[data-section-color="experiences"] #app .card.dark,
+[data-section-color="delivery"] #app .card.dark{
+  background:linear-gradient(125deg,var(--section-ink),color-mix(in srgb,var(--section-ink) 78%,#251b20));
+}
+[data-section-color="experiences"] #app .card.dark .muted,
+[data-section-color="delivery"] #app .card.dark .muted{color:#f4edf0}
+[data-section-color] #app .hala-task-head:not(.photo-header){
+  background:var(--section-tint);color:var(--section-ink);border:1px solid var(--section-line)
+}
+[data-section-color] #app .hala-task-head:not(.photo-header) :is(h1,p,.kick){color:var(--section-ink)}

@@ -1,0 +1,3 @@
+[build]
+  publish = "netlify-publish"
+  command = "node backend/scripts/netlify-proxy.mjs"

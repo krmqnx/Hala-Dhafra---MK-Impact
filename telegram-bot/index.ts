@@ -1,0 +1,681 @@
+// Hala Dhafra seller assistant (v2): Telegram webhook + outbox delivery + weekly reports.
+// Works on the Hala Dhafra website database (producers, products, orders, telegram_*).
+// Deploy with verify_jwt = false. Endpoints:
+//   POST /telegram-bot                 Telegram webhook (header X-Telegram-Bot-Api-Secret-Token)
+//   POST /telegram-bot?action=tick     every minute from pg_cron (header x-cron-key): weekly reports + outbox
+//   POST /telegram-bot?action=site     webhook from the store backend (header x-bot-key): order.created
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { b64encode, isArabic, Part, speak, timings, toEnglish } from "./gemini.ts";
+import { classify, draftListing, interpretReply } from "./brain.ts";
+
+const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
+const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
+const CRON_KEY = Deno.env.get("CRON_KEY") ?? "";
+const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://hala-dhafra-store.netlify.app").replace(/\/$/, "");
+// The store's Bot API (Render). Linking and new products go through it so the site stays the owner of its data.
+const SITE_API = (Deno.env.get("SITE_API_URL") ?? "https://hala-dhafra-api.onrender.com/api/v1").replace(/\/$/, "");
+const BOT_API_KEY = Deno.env.get("BOT_API_KEY") ?? "";
+const BOT_WEBHOOK_KEY = Deno.env.get("BOT_WEBHOOK_KEY") ?? "";
+const HELPERS = (Deno.env.get("HELPER_CHAT_IDS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+// Weekly report: day (0=Sun..5=Fri), hour in Dubai time, every N weeks.
+const REPORT_DAY = Number(Deno.env.get("REPORT_DAY") ?? 5);
+const REPORT_HOUR = Number(Deno.env.get("REPORT_HOUR") ?? 18);
+const REPORT_EVERY_WEEKS = Number(Deno.env.get("REPORT_EVERY_WEEKS") ?? 1);
+const SELLER_SHARE = 0.85;
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false },
+});
+
+// ================================================================ Telegram helpers
+async function tg(method: string, body: Record<string, unknown>) {
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json();
+  if (!j.ok) console.error(method, JSON.stringify(j).slice(0, 300));
+  return j.result;
+}
+async function tgFile(fileId: string): Promise<Uint8Array> {
+  const f = await tg("getFile", { file_id: fileId });
+  const r = await fetch(`https://api.telegram.org/file/bot${TG_TOKEN}/${f.file_path}`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+async function log(chat: number, direction: string, kind: string, content: string, producer?: string) {
+  await db.from("telegram_log").insert({ chat_id: chat, producer_id: producer ?? null, direction, kind, content: content.slice(0, 4000) });
+}
+
+/**
+ * Every answer is ONE voice note (sellers may not read). The caption carries the same
+ * information as text for whoever can read it (HTML allowed), buttons go under it.
+ */
+// Reply language per chat ("ar" default, "en" when the seller writes or speaks English). Kept in telegram_state.lang.
+const chatLang = new Map<number, string>();
+const BUTTONS_EN: Record<string, string> = {
+  "✅ انشر": "✅ Publish", "✏️ عدّل": "✏️ Edit", "❌ الغِ": "❌ Cancel", "✅ تأكيد": "✅ Confirm", "❌ لا": "❌ No",
+  "🔗 افتح موقع هلا ظفرة": "🔗 Open Hala Dhafra", "✅ جاهز · Ready": "✅ Ready",
+};
+function detectLang(text?: string): string | undefined {
+  if (!text || text.startsWith("/")) return undefined;
+  const ar = (text.match(/[\u0600-\u06FF]/g) ?? []).length, en = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (en >= 3 && en > ar) return "en";
+  if (ar >= 2) return "ar";
+  return undefined;
+}
+async function setLang(chat: number, lang?: string) {
+  if (!lang || chatLang.get(chat) === lang) return;
+  chatLang.set(chat, lang);
+  await setState(chat, { lang });
+}
+async function loadLang(chat: number) {
+  if (!chatLang.has(chat)) chatLang.set(chat, (await getState(chat)).lang ?? "ar");
+  return chatLang.get(chat)!;
+}
+
+async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}) {
+  await tg("sendChatAction", { chat_id: chat, action: "record_voice" });
+  if ((await loadLang(chat)) === "en") {
+    if (isArabic(spoken) || (caption && isArabic(caption))) {
+      const t = await toEnglish(spoken, caption);
+      if (t) { spoken = t.spoken; caption = caption ? t.caption : undefined; }
+    }
+    const rm = extra.reply_markup as any;
+    if (rm?.inline_keyboard) {
+      extra = { ...extra, reply_markup: { inline_keyboard: rm.inline_keyboard.map((row: any[]) => row.map((b) => ({ ...b, text: BUTTONS_EN[b.text] ?? b.text }))) } };
+    }
+  }
+  await log(chat, "out", "voice", spoken);
+  const text = (caption ?? esc(spoken)).slice(0, 1024);
+  try {
+    const mp3 = await speak(spoken);
+    const fd = new FormData();
+    fd.append("chat_id", String(chat));
+    fd.append("voice", new Blob([mp3 as BlobPart], { type: "audio/mpeg" }), "hala.mp3");
+    fd.append("caption", text);
+    fd.append("parse_mode", "HTML");
+    for (const [k, v] of Object.entries(extra)) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
+    const tu = Date.now();
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendVoice`, { method: "POST", body: fd });
+    const j = await r.json();
+    timings.tg_send_ms = (timings.tg_send_ms ?? 0) + Date.now() - tu;
+    if (!j.ok) throw new Error(JSON.stringify(j));
+  } catch (e) {
+    console.error("voice failed, sending text", e);
+    timings.text_fallback = (timings.text_fallback ?? 0) + 1;
+    await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra });
+  }
+}
+
+// ================================================================ site Bot API
+async function siteApi(method: string, path: string, body?: unknown) {
+  // Render's free plan sleeps; the first call can take ~50 s, so allow a long timeout.
+  const res = await fetch(SITE_API + path, {
+    method, headers: { authorization: `Bearer ${BOT_API_KEY}`, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(90_000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`site ${method} ${path} ${res.status} ${JSON.stringify(data).slice(0, 200)}`);
+  return data;
+}
+
+// ================================================================ data helpers
+async function producerOf(chat: number) {
+  const { data } = await db.from("producers").select("*").eq("telegram_chat_id", chat).maybeSingle();
+  return data;
+}
+async function getState(chat: number) {
+  const { data } = await db.from("telegram_state").select("*").eq("chat_id", chat).maybeSingle();
+  return data ?? { chat_id: chat, pending_photos: [], pending_text: null, awaiting_draft_id: null, onboarding: null };
+}
+async function setState(chat: number, patch: Record<string, unknown>) {
+  await db.from("telegram_state").upsert({ chat_id: chat, ...patch, updated_at: new Date().toISOString() });
+}
+async function photoParts(ids: string[]): Promise<Part[]> {
+  const parts: Part[] = [];
+  for (const id of ids.slice(0, 3)) parts.push({ inlineData: { mimeType: "image/jpeg", data: b64encode(await tgFile(id)) } });
+  return parts;
+}
+async function voicePart(fileId: string): Promise<Part> {
+  return { inlineData: { mimeType: "audio/ogg", data: b64encode(await tgFile(fileId)) } };
+}
+const code = (n = 10) => {
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  return Array.from(b, (x) => a[x % a.length]).join("");
+};
+const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => x.toString(16).padStart(2, "0")).join("");
+const dubaiNow = () => new Date(Date.now() + 4 * 3600_000); // UTC+4, read with getUTC*
+function nextThursday() {
+  const d = dubaiNow();
+  d.setUTCDate(d.getUTCDate() + ((4 - d.getUTCDay() + 7) % 7 || 7));
+  return d.toISOString().slice(0, 10);
+}
+const aed = (n: number) => `${Math.round(n * 100) / 100}`;
+const count = (n: number, one: string, two: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : `${n} ${many}`;
+const shortName = (s: string) => String(s ?? "").split("·")[0].trim();
+
+const LISTING_FIELDS = [
+  "name_ar", "name_en", "category", "description_ar", "description_en", "story_ar", "story_en",
+  "unit_ar", "unit_en", "price_aed", "price_from_seller", "price_reason_ar", "seasonal", "chilled",
+] as const;
+const pick = (o: any) => Object.fromEntries(LISTING_FIELDS.map((k) => [k, o?.[k]]));
+
+function draftCaption(l: any, status = "مسودة تنتظر موافقتك") {
+  return [
+    `🌴 <b>${esc(l.name_ar)}</b> · ${esc(l.unit_ar)}`,
+    `💰 <b>${esc(l.price_aed)} درهم</b>${l.price_from_seller ? "" : " (سعر مقترح)"}`,
+    "",
+    esc(l.description_ar),
+    l.story_ar ? `\n📖 ${esc(l.story_ar)}` : "",
+    "",
+    `<i>${status}</i>`,
+  ].join("\n");
+}
+const APPROVE_KB = (id: string) => ({
+  inline_keyboard: [[
+    { text: "✅ انشر", callback_data: `publish:${id}` },
+    { text: "✏️ عدّل", callback_data: `edit:${id}` },
+    { text: "❌ الغِ", callback_data: `reject:${id}` },
+  ]],
+});
+
+// ================================================================ account linking
+
+
+async function linkFromSite(chat: number, msg: any, c: string) {
+  if (!/^\d{6}$/.test(c)) {
+    return say(chat, "هالرابط قديم. افتح لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام.");
+  }
+  await tg("sendChatAction", { chat_id: chat, action: "typing" });
+  const r = await siteApi("POST", "/bot/link/code", {
+    code: c, telegram_user_id: String(msg.from?.id ?? chat), chat_id: String(chat),
+    telegram_name: ([msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(" ") || "Telegram").slice(0, 80),
+  });
+  if (r.status !== "linked") {
+    return say(chat, "هالرابط انتهى أو مستخدم من قبل. افتح لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام مرة ثانية.");
+  }
+  await setState(chat, { onboarding: null });
+  const p = await producerOf(chat);
+  await log(chat, "event", "linked", `site code -> ${r.producer?.id}`, r.producer?.id);
+  return welcomeLinked(chat, p ?? r.producer);
+}
+
+async function welcomeLinked(chat: number, p: any) {
+  return say(chat,
+    `هلا والله يا ${p?.name_ar ?? ""}. تم ربط حسابك في هلا ظفرة. الحين إذا تبى تبيع شي، صوّره وأرسل لي الصورة وبعدها فويس عنه. ` +
+      "وأي طلب يجيك بقولك عنه، وكل أسبوع برسل لك تقرير بيعك.",
+    `✅ <b>تم ربط حسابك</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد\n🎙️ «كيف البيع؟» = تقرير`);
+}
+
+/** Unknown chat: the seller links from the website (one tap), or sends the 6-digit backup code here. */
+async function onboard(chat: number, msg: any, _state: any, text?: string, _voiceId?: string) {
+  const digits = text?.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g, "");
+  if (digits && /^\d{6}$/.test(digits)) return linkFromSite(chat, msg, digits);
+  return say(chat,
+    "هلا والله وحياك الله. أنا مساعدك في هلا ظفرة. عشان أعرفك، ادخل لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام، وبيرجعك لي على طول. وإذا طلع لك رقم من ست خانات، أرسله لي هنا.",
+    "👋 <b>هلا والله!</b>\nافتح لوحة متجرك في الموقع واضغط «اربط حسابي على تيليجرام».\nأو أرسل الرقم (6 خانات) هنا.",
+    { reply_markup: { inline_keyboard: [[{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } });
+}
+
+// ================================================================ listing flow
+async function makeDraft(chat: number, p: any, photos: string[], text?: string, voiceId?: string) {
+  await tg("sendChatAction", { chat_id: chat, action: "typing" });
+  const { data: similar } = await db.from("products").select("name_ar, price_aed").eq("archived", false).limit(40);
+  const d = await draftListing({
+    photos: await photoParts(photos),
+    voice: voiceId ? await voicePart(voiceId) : undefined,
+    text,
+    sellerName: p.name_ar,
+    similar: (similar ?? []).map((x: any) => ({ name_ar: x.name_ar, unit_ar: "", price_aed: Number(x.price_aed) })),
+  });
+  await log(chat, "in", "heard", d.heard_text, p.id);
+  if (!d.is_product) {
+    await setState(chat, { pending_photos: [], pending_text: null, awaiting_draft_id: null });
+    return say(chat, d.spoken_ar);
+  }
+  const { data: draft, error } = await db.from("telegram_drafts").insert({
+    producer_id: p.id, chat_id: chat, listing: pick(d), status: "draft", photo_file_ids: photos, source_text: d.heard_text,
+  }).select().single();
+  if (error) throw error;
+  await setState(chat, { pending_photos: [], pending_text: null, awaiting_draft_id: draft.id });
+  await tg("sendPhoto", { chat_id: chat, photo: photos[0], caption: draftCaption(d), parse_mode: "HTML" });
+  await say(chat, d.spoken_ar, `🎙️ ${esc(d.spoken_ar)}`, { reply_markup: APPROVE_KB(draft.id) });
+}
+
+async function publish(chat: number, p: any, draftId: string, approvalText: string, voiceId?: string) {
+  const { data: draft } = await db.from("telegram_drafts").select("*").eq("id", draftId).eq("producer_id", p.id).single();
+  if (!draft || draft.status === "published") return null;
+  const l = draft.listing;
+  const img = await tgFile(draft.photo_file_ids[0]);
+  const unitAr = l.unit_ar ? ` · ${l.unit_ar}` : "";
+  const unitEn = l.unit_en ? ` · ${l.unit_en}` : "";
+  const created = await siteApi("POST", "/bot/products", {
+    telegram_chat_id: String(chat),
+    name_ar: `${l.name_ar}${unitAr}`.slice(0, 80), name_en: `${l.name_en}${unitEn}`.slice(0, 80),
+    desc_ar: [l.description_ar, l.story_ar].filter(Boolean).join(" ").slice(0, 600) || l.name_ar,
+    desc_en: [l.description_en, l.story_en].filter(Boolean).join(" ").slice(0, 600) || l.name_en,
+    price_aed: Math.round(Number(l.price_aed) * 100) / 100,
+    category: ["dates", "honey", "food", "crafts"].includes(l.category) ? l.category : "food",
+    chilled: !!l.chilled, in_season: !!l.seasonal,
+    image: `data:image/jpeg;base64,${b64encode(img)}`,
+    approval: { text: approvalText.slice(0, 10000) || "approved", ...(voiceId ? { voice_file_id: voiceId } : {}), approved_at: new Date().toISOString() },
+  });
+  const productId: string = created.product_id;
+  await db.from("telegram_drafts").update({
+    status: "published", product_id: productId, approval_text: approvalText, approval_voice_file_id: voiceId ?? null,
+    approved_at: new Date().toISOString(),
+  }).eq("id", draftId);
+  await setState(chat, { awaiting_draft_id: null });
+  await log(chat, "event", "approved", `${draftId} -> ${productId}: ${approvalText}`, p.id);
+  for (const h of HELPERS) {
+    await tg("sendPhoto", {
+      chat_id: Number(h), photo: draft.photo_file_ids[0], parse_mode: "HTML",
+      caption: `📸 منتج جديد من <b>${esc(p.name_ar)}</b>: ${esc(l.name_ar)} (${esc(l.price_aed)} درهم).\nيحتاج صور حقيقية من شباب الظفرة.`,
+    });
+  }
+  return { productId, name: l.name_ar };
+}
+
+async function handleApprovalReply(chat: number, p: any, state: any, text?: string, voiceId?: string) {
+  const { data: draft } = await db.from("telegram_drafts").select("*").eq("id", state.awaiting_draft_id).single();
+  if (!draft) {
+    await setState(chat, { awaiting_draft_id: null });
+    return say(chat, "ما لقيت المسودة. أرسل صورة المنتج مرة ثانية الله يحفظك.");
+  }
+  const r = await interpretReply(draft.listing, voiceId ? await voicePart(voiceId) : undefined, text);
+  await log(chat, "in", "heard", `${r.decision}: ${r.heard_text}`, p.id);
+  if (r.decision === "approve") {
+    const done = await publish(chat, p, draft.id, r.heard_text || text || "", voiceId);
+    return say(chat, r.spoken_ar, `✅ <b>${esc(done?.name ?? draft.listing.name_ar)}</b> صار على موقع هلا ظفرة\n${SITE_URL}/#shop`);
+  }
+  if (r.decision === "edit") {
+    await db.from("telegram_drafts").update({ listing: pick(r.updated), status: "draft" }).eq("id", draft.id);
+    await tg("sendPhoto", { chat_id: chat, photo: draft.photo_file_ids[0], caption: draftCaption(r.updated, "بعد التعديل، تنتظر موافقتك"), parse_mode: "HTML" });
+    return say(chat, r.spoken_ar, `🎙️ ${esc(r.spoken_ar)}`, { reply_markup: APPROVE_KB(draft.id) });
+  }
+  if (r.decision === "reject") {
+    await db.from("telegram_drafts").update({ status: "rejected" }).eq("id", draft.id);
+    await setState(chat, { awaiting_draft_id: null });
+  }
+  return say(chat, r.spoken_ar);
+}
+
+// ================================================================ reports (numbers from the database, spoken by template)
+type Line = { order_id: string; ref: string; product_id: string; quantity: number; unit_price: number; ready: boolean };
+async function salesLines(producer: string, days: number): Promise<Line[]> {
+  const since = new Date(Date.now() - days * 864e5).toISOString();
+  const { data } = await db.rpc("telegram_producer_sales", { p_producer: producer, p_since: since });
+  return (data ?? []) as Line[];
+}
+async function productNames(ids: string[]) {
+  if (!ids.length) return {} as Record<string, string>;
+  const { data } = await db.from("products").select("id, name_ar").in("id", ids);
+  return Object.fromEntries((data ?? []).map((x: any) => [x.id, x.name_ar])) as Record<string, string>;
+}
+
+async function salesReport(chat: number, p: any, days = 7, weekly = false) {
+  const lines = await salesLines(p.id, days);
+  const orders = new Set(lines.map((l) => l.order_id)).size;
+  const items = lines.reduce((a, l) => a + l.quantity, 0);
+  const total = lines.reduce((a, l) => a + l.quantity * Number(l.unit_price), 0);
+  const share = total * SELLER_SHARE;
+  const byProduct: Record<string, number> = {};
+  for (const l of lines) byProduct[l.product_id] = (byProduct[l.product_id] ?? 0) + l.quantity;
+  const names = await productNames(Object.keys(byProduct));
+  const top = Object.entries(byProduct).sort((a, b) => b[1] - a[1])[0];
+  const waiting = new Set((await salesLines(p.id, 60)).filter((l) => !l.ready).map((l) => l.order_id)).size;
+  const period = days === 1 ? "اليوم" : days <= 7 ? "هالأسبوع" : days <= 14 ? "هالأسبوعين" : days <= 31 ? "هالشهر" : "من البداية";
+
+  let spoken = weekly ? "هلا والله، هذا تقريرك من هلا ظفرة. " : "";
+  if (!orders) {
+    spoken += `${period} ما جاك طلب للحين. لا تشيل هم، جرّب تضيف صورة أوضح لمنتجك أو تطلب من شباب الظفرة يساعدونك، والخير جاي إن شاء الله.`;
+  } else {
+    spoken += `${period} جاك ${count(orders, "طلب واحد", "طلبين", "طلبات")}، وبعت ${count(items, "قطعة وحدة", "قطعتين", "قطع")}. ` +
+      `مجموع البيع ${aed(total)} درهم، ونصيبك منه ${aed(share)} درهم.` +
+      (top ? ` وأكثر شي انطلب ${shortName(names[top[0]] ?? "منتجك")}.` : "");
+  }
+  if (waiting) spoken += ` وعندك ${count(waiting, "طلب واحد لازم تجهزه", "طلبين لازم تجهزهم", "طلبات لازم تجهزها")} لقافلة الخميس.`;
+
+  const caption = [
+    `📊 <b>${weekly ? "التقرير الدوري" : "تقرير البيع"}: ${period}</b>`,
+    `الطلبات: ${orders} · القطع: ${items}`,
+    `مجموع البيع: ${aed(total)} درهم`,
+    `نصيبك (85%): <b>${aed(share)} درهم</b>`,
+    top ? `الأكثر طلبًا: ${esc(names[top[0]] ?? top[0])} (${top[1]})` : "",
+    waiting ? `🚚 طلبات تنتظر التجهيز: ${waiting}` : "",
+  ].filter(Boolean).join("\n");
+  return say(chat, spoken, caption);
+}
+
+async function prepareReport(chat: number, p: any) {
+  const waiting = (await salesLines(p.id, 60)).filter((l) => !l.ready);
+  const names = await productNames([...new Set(waiting.map((l) => l.product_id))]);
+  const sum: Record<string, number> = {};
+  for (const l of waiting) sum[l.product_id] = (sum[l.product_id] ?? 0) + l.quantity;
+  const entries = Object.entries(sum);
+  const spoken = entries.length
+    ? `لقافلة الخميس الجاي جهّز: ${entries.map(([id, q]) => `${q} من ${shortName(names[id] ?? "منتجك")}`).join("، و")}. ولما تخلص اضغط جاهز تحت كل طلب.`
+    : "ما عندك طلبات تنتظر التجهيز الحين. أول ما يجيك طلب بقولك.";
+  return say(chat, spoken,
+    `🚚 <b>قافلة الخميس ${nextThursday()}</b>\n${entries.map(([id, q]) => `• ${esc(names[id] ?? id)} × ${q}`).join("\n") || "ما في طلبات تنتظر التجهيز."}`);
+}
+
+async function productsReport(chat: number, p: any) {
+  const { data } = await db.from("products").select("name_ar, price_aed").eq("producer_id", p.id).eq("archived", false).is("manager_user_id", null);
+  const list = data ?? [];
+  const spoken = list.length
+    ? `عندك ${count(list.length, "منتج واحد", "منتجين", "منتجات")} على الموقع: ${list.map((x: any) => `${shortName(x.name_ar)} بـ ${aed(Number(x.price_aed))} درهم`).join("، و")}.`
+    : "ما عندك منتجات على الموقع للحين. صوّر منتجك وأرسل لي الصورة ونبدأ.";
+  return say(chat, spoken,
+    `🛍️ <b>منتجاتك على الموقع</b>\n${list.map((x: any) => `• ${esc(x.name_ar)}: ${aed(Number(x.price_aed))} درهم`).join("\n") || "لا يوجد بعد."}`);
+}
+
+// ================================================================ orders and outbox
+async function notifyOrder(chat: number, p: any, orderId: string) {
+  const { data: o } = await db.from("orders").select("id, ref, items").eq("id", orderId).single();
+  if (!o) return;
+  const mine = (o.items as any[]).filter((i) => i.producer_id === p.id);
+  const names = await productNames(mine.map((i) => i.id));
+  const total = mine.reduce((a, i) => a + i.quantity * Number(i.unit_price), 0);
+  const what = mine.map((i) => `${i.quantity} من ${shortName(names[i.id] ?? "منتجك")}`).join("، و");
+  await say(chat,
+    `أبشرك، جاك طلب جديد: ${what}. المجموع ${aed(total)} درهم، ونصيبك ${aed(total * SELLER_SHARE)} درهم. جهّزه لقافلة الخميس، ولما يكون جاهز اضغط زر جاهز.`,
+    [`🛒 <b>طلب جديد ${esc(o.ref)}</b>`, ...mine.map((i) => `• ${esc(names[i.id] ?? i.id)} × ${i.quantity}`),
+      `المجموع: ${aed(total)} درهم · نصيبك: <b>${aed(total * SELLER_SHARE)} درهم</b>`, `🚚 قافلة الخميس ${nextThursday()}`].join("\n"),
+    { reply_markup: { inline_keyboard: [[{ text: "✅ جاهز · Ready", callback_data: `ready:${o.id}` }]] } });
+}
+
+async function deliver(job: any) {
+  const { data: p } = await db.from("producers").select("*").eq("id", job.producer_id).single();
+  const chat = Number(p.telegram_chat_id);
+  chatLang.delete(chat);
+  if (job.kind === "order") await notifyOrder(chat, p, job.body.id);
+  else if (job.kind === "weekly") await salesReport(chat, p, 7 * REPORT_EVERY_WEEKS, true);
+  else if (job.kind === "linked") { await setState(chat, { onboarding: null }); await welcomeLinked(chat, p); }
+  else if (job.kind === "notice") await say(chat, String(job.body.text ?? ""));
+  await db.from("telegram_outbox").update({ sent_at: new Date().toISOString() }).eq("id", job.id);
+}
+
+async function queueWeekly() {
+  const d = dubaiNow();
+  if (d.getUTCDay() !== REPORT_DAY || d.getUTCHours() < REPORT_HOUR) return 0;
+  const week = Math.floor((d.getTime() - Date.UTC(2026, 0, 2)) / (7 * 864e5));
+  if (week % REPORT_EVERY_WEEKS !== 0) return 0;
+  const ref = d.toISOString().slice(0, 10);
+  const { data: ps } = await db.from("producers").select("id").not("telegram_chat_id", "is", null);
+  if (!ps?.length) return 0;
+  await db.from("telegram_outbox").upsert(ps.map((p: any) => ({ producer_id: p.id, kind: "weekly", ref, body: {} })),
+    { onConflict: "producer_id,kind,ref", ignoreDuplicates: true });
+  return ps.length;
+}
+
+async function tick() {
+  const queued = await queueWeekly();
+  const { data: jobs } = await db.rpc("telegram_claim_outbox", { n: 10 });
+  let sent = 0;
+  for (const job of jobs ?? []) {
+    try { await deliver(job); sent++; } catch (e) { console.error("outbox job failed", job.id, e); }
+  }
+  return { queued, sent };
+}
+
+async function testOrder(chat: number, p: any) {
+  const { data: ps } = await db.from("products").select("id, price_aed, chilled").eq("producer_id", p.id).eq("archived", false).is("manager_user_id", null);
+  if (!ps?.length) return say(chat, "ما عندك منتجات على الموقع للحين. أضف منتج أول وبعدين نجرب طلب.");
+  let { data: buyer } = await db.from("users").select("id").eq("via", "demo").eq("name", "Telegram test buyer").maybeSingle();
+  if (!buyer) {
+    ({ data: buyer } = await db.from("users").insert({ name: "Telegram test buyer", via: "demo", role: "visitor", demo: true, lang: "ar" }).select("id").single());
+  }
+  const prod = ps[Math.floor(Math.random() * ps.length)];
+  const qty = 1 + Math.floor(Math.random() * 3);
+  const subtotal = qty * Number(prod.price_aed);
+  const { data: order, error } = await db.from("orders").insert({
+    ref: `Q-TG${hex(3).toUpperCase()}`, user_id: buyer!.id,
+    items: [{ id: prod.id, quantity: qty, producer_id: p.id, unit_price: Number(prod.price_aed), ship: "qafila" }],
+    subtotal, delivery_fee: 15, total: subtotal + 15, ship: "qafila", chilled: !!prod.chilled, pay_method: "cash",
+    points_used: 0, points_earned: 0, eta: new Date(`${nextThursday()}T12:00:00+04:00`).toISOString(),
+  }).select("id, ref").single();
+  if (error) throw error;
+  await db.from("order_events").insert({ order_id: order.id, stage: "placed" });
+  await db.from("telegram_outbox").insert({ producer_id: p.id, kind: "order", ref: order.ref, body: { id: order.id, ref: order.ref, test: true } });
+  await tick();
+}
+
+// ================================================================ update router
+const HELP_SPOKEN =
+  "أنا مساعدك في هلا ظفرة. إذا تبى تبيع شي، صوّره وأرسل لي الصورة، وبعدها أرسل فويس قول فيه شو هو وكم تبى سعره. " +
+  "وإذا تبى تعرف بيعك قول لي: كيف البيع هالأسبوع، أو شو أجهز للقافلة، أو شو عندي على الموقع.";
+const HELP_CAPTION =
+  "🌴 <b>هلا ظفرة</b>\n📸 صورة + 🎙️ فويس ← منتج جديد\n🎙️ «كيف البيع؟» ← تقرير\n🎙️ «شو أجهز للقافلة؟» ← طلبات الخميس\n🎙️ «شو عندي على الموقع؟» ← منتجاتك";
+
+/** The seller's real data for free questions. */
+async function sellerFacts(p: any) {
+  const period = async (days: number) => {
+    const lines = await salesLines(p.id, days);
+    const total = lines.reduce((a, l) => a + l.quantity * Number(l.unit_price), 0);
+    return {
+      days, orders: new Set(lines.map((l) => l.order_id)).size, items_sold: lines.reduce((a, l) => a + l.quantity, 0),
+      sales_total_aed: Math.round(total * 100) / 100, seller_share_85_aed: Math.round(total * SELLER_SHARE * 100) / 100,
+      platform_share_15_aed: Math.round(total * (1 - SELLER_SHARE) * 100) / 100,
+    };
+  };
+  const recent = await salesLines(p.id, 60);
+  const names = await productNames([...new Set(recent.map((l) => l.product_id))]);
+  const { data: products } = await db.from("products").select("id, name_ar, price_aed, stock, archived")
+    .eq("producer_id", p.id).is("manager_user_id", null);
+  return {
+    seller: { name: p.name_ar, area: p.area }, next_qafila: nextThursday(),
+    products: (products ?? []).map((x: any) => ({ id: x.id, name: x.name_ar, price_aed: Number(x.price_aed), stock: x.stock, on_sale: !x.archived })),
+    sales: [await period(7), await period(30), await period(365)],
+    recent_order_lines: recent.slice(0, 15).map((l) => ({
+      ref: l.ref, product: names[l.product_id] ?? l.product_id, quantity: l.quantity, unit_price_aed: Number(l.unit_price),
+      line_total_aed: l.quantity * Number(l.unit_price), seller_share_aed: Math.round(l.quantity * Number(l.unit_price) * SELLER_SHARE * 100) / 100,
+      prepared: l.ready,
+    })),
+  };
+}
+
+async function chatHistory(chat: number) {
+  const { data: logs } = await db.from("telegram_log").select("direction, kind, content").eq("chat_id", chat)
+    .in("direction", ["in", "out"]).order("created_at", { ascending: false }).limit(12);
+  return (logs ?? []).reverse().filter((l: any) => l.content && !(l.direction === "in" && ["voice", "photo"].includes(l.kind)))
+    .map((l: any) => `${l.direction === "in" ? "Seller" : "Assistant"}: ${String(l.content).slice(0, 300)}`).join("\n");
+}
+
+async function handleMessage(msg: any) {
+  if (msg.chat?.type !== "private") return;
+  const chat = msg.chat.id;
+  const text: string | undefined = msg.text ?? msg.caption;
+  const voiceId: string | undefined = msg.voice?.file_id ?? msg.audio?.file_id;
+  const p = await producerOf(chat);
+  await log(chat, "in", msg.photo ? "photo" : voiceId ? "voice" : "text", text ?? voiceId ?? "", p?.id);
+
+  // /start <code> from the website's "Connect Telegram" button
+  const start = text?.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{6,64})$/);
+  if (start) return linkFromSite(chat, msg, start[1]);
+
+  const state = await getState(chat);
+  chatLang.set(chat, state.lang ?? "ar");
+  await setLang(chat, detectLang(msg.photo ? undefined : text));
+  if (!p) return onboard(chat, msg, state, msg.photo ? undefined : text, voiceId);
+
+  if (text?.startsWith("/")) {
+    const cmd = text.split(/[\s@]/)[0].toLowerCase();
+    if (cmd === "/start" || cmd === "/help") return say(chat, `هلا والله يا ${p.name_ar}. ${HELP_SPOKEN}`, HELP_CAPTION);
+    if (cmd === "/report") return salesReport(chat, p, 7);
+    if (cmd === "/products") return productsReport(chat, p);
+    if (cmd === "/qafila") return prepareReport(chat, p);
+    if (cmd === "/testorder") return testOrder(chat, p);
+    if (cmd === "/english" || cmd === "/en") { await setLang(chat, "en"); return say(chat, "Okay, from now on I will answer you in English. To go back to Arabic, send /arabic or just talk to me in Arabic."); }
+    if (cmd === "/arabic" || cmd === "/ar") { await setLang(chat, "ar"); return say(chat, "تمام، من الحين برد عليك بالعربي."); }
+    if (cmd === "/cancel") {
+      await setState(chat, { pending_photos: [], pending_text: null, awaiting_draft_id: null });
+      return say(chat, "تمام، لغيت اللي كنا نسويه. أرسل صورة إذا تبى تضيف منتج جديد.");
+    }
+  }
+
+  if (msg.photo) {
+    const fileId = msg.photo[msg.photo.length - 1].file_id;
+    const { data } = await db.rpc("telegram_append_photo", { p_chat: chat, p_file: fileId, p_group: msg.media_group_id ?? null });
+    if (!data?.[0]?.first_in_group) return; // rest of an album
+    if (msg.media_group_id) await new Promise((r) => setTimeout(r, 2500));
+    const fresh = await getState(chat);
+    const desc = text || state.pending_text || undefined;
+    if (desc) return makeDraft(chat, p, fresh.pending_photos, desc);
+    return say(chat,
+      "وصلتني الصورة، ما شاء الله. الحين أرسل لي فويس، قول فيه شو هذا المنتج وكم الكمية، والسعر إذا تعرفه، وإذا ما تعرفه أنا أقترح لك سعر زين.",
+      "📸 وصلت الصورة.\n🎙️ الحين أرسل فويس: شو المنتج؟ كم الكمية؟ كم السعر (اختياري)؟");
+  }
+
+  if (!text && !voiceId) return say(chat, HELP_SPOKEN, HELP_CAPTION);
+  if (state.awaiting_draft_id) return handleApprovalReply(chat, p, state, text, voiceId);
+  if (state.pending_photos?.length) return makeDraft(chat, p, state.pending_photos, text, voiceId);
+
+  await tg("sendChatAction", { chat_id: chat, action: "typing" });
+  const [facts, history] = await Promise.all([sellerFacts(p), chatHistory(chat)]);
+  const it = await classify(voiceId ? await voicePart(voiceId) : undefined, text, facts, history);
+  await log(chat, "in", "heard", `${it.intent}: ${it.heard_text}`, p.id);
+  if (voiceId) await setLang(chat, it.lang === "en" ? "en" : "ar");
+  if (it.intent === "sales_report") return salesReport(chat, p, it.period_days || 7);
+  if (it.intent === "my_products") return productsReport(chat, p);
+  if (it.intent === "orders_to_prepare") return prepareReport(chat, p);
+  if (it.intent === "change_product") return askProductChange(chat, p, it);
+  if (it.intent === "new_product") await setState(chat, { pending_text: it.heard_text });
+  if (it.intent === "help") return say(chat, HELP_SPOKEN, HELP_CAPTION);
+  if (it.intent === "question" || it.intent === "other") {
+    return say(chat, it.spoken_ar || HELP_SPOKEN, it.caption_ar ? `💬 ${esc(it.caption_ar)}` : undefined);
+  }
+  return say(chat, it.spoken_ar || HELP_SPOKEN);
+}
+
+// ================================================================ change or remove a product (always confirmed by a button)
+const CHANGE_WORDS: Record<string, string> = { remove: "نشيل", restore: "نرجّع", price: "نغيّر سعر", stock: "نغيّر كمية" };
+async function askProductChange(chat: number, p: any, it: any) {
+  const action = it.change_action || "";
+  const { data: prod } = it.product_id
+    ? await db.from("products").select("id, name_ar, price_aed, stock, archived").eq("id", it.product_id).eq("producer_id", p.id).is("manager_user_id", null).maybeSingle()
+    : { data: null };
+  const value = Number(it.new_value);
+  const needsValue = action === "price" || action === "stock";
+  const okValue = !needsValue || (Number.isFinite(value) && (action === "price" ? value >= 1 && value <= 100000 : value >= 0 && value <= 100000 && Number.isInteger(value)));
+  if (!prod || !CHANGE_WORDS[action] || !okValue) {
+    return say(chat, it.spoken_ar || "أي منتج تقصد؟ قول لي اسمه وشو تبى أغير فيه.");
+  }
+  const name = shortName(prod.name_ar);
+  const detail = action === "remove" ? `${name} يختفي من الموقع، وتقدر ترجّعه بعدين`
+    : action === "restore" ? `${name} يرجع على الموقع`
+    : action === "price" ? `سعر ${name} يصير ${aed(value)} درهم بدل ${aed(Number(prod.price_aed))}`
+    : `الكمية المتوفرة من ${name} تصير ${value}`;
+  const data = action === "remove" ? `rm:${prod.id}` : action === "restore" ? `rs:${prod.id}` : `${action === "price" ? "pr" : "st"}:${prod.id}:${value}`;
+  await log(chat, "event", "change_proposed", data, p.id);
+  return say(chat, `أكيد تبى ${CHANGE_WORDS[action]} ${name}؟ اضغط تأكيد تحت.`, `✏️ <b>تأكيد</b>: ${esc(detail)}`,
+    { reply_markup: { inline_keyboard: [[{ text: "✅ تأكيد", callback_data: data }, { text: "❌ لا", callback_data: `no:${prod.id}` }]] } });
+}
+async function applyProductChange(chat: number, p: any, action: string, id: string, raw?: string) {
+  if (action === "no") return say(chat, "تمام، ما غيرت شي.");
+  const body: Record<string, unknown> = { telegram_chat_id: String(chat) };
+  if (action === "rm") body.archived = true;
+  if (action === "rs") body.archived = false;
+  if (action === "pr") body.price_aed = Math.round(Number(raw) * 100) / 100;
+  if (action === "st") body.stock = Number(raw);
+  try {
+    const out = await siteApi("PATCH", `/bot/products/${encodeURIComponent(id)}`, body);
+    const name = shortName(out?.name_ar ?? "المنتج");
+    const spoken = action === "rm" ? `تم، شلت ${name} من الموقع. إذا تبى ترجعه قول لي رجّعه.`
+      : action === "rs" ? `تم، ${name} رجع على الموقع.`
+      : action === "pr" ? `تم، سعر ${name} صار ${aed(Number(raw))} درهم.`
+      : `تم، الكمية المتوفرة من ${name} صارت ${raw}.`;
+    await log(chat, "event", "product_change", `${action} ${id} ${raw ?? ""}`, p.id);
+    return say(chat, spoken, `✅ ${esc(spoken)}`);
+  } catch (e) {
+    console.error("product change failed", e);
+    return say(chat, "ما قدرت أغير المنتج الحين، جرّب بعد شوي.");
+  }
+}
+
+async function handleCallback(cb: any) {
+  const chat = cb.message?.chat?.id;
+  if (!chat || cb.from?.id !== chat) return;
+  await tg("answerCallbackQuery", { callback_query_id: cb.id });
+  chatLang.delete(chat);
+  const p = await producerOf(chat);
+  if (!p) return;
+  const [action, id, raw] = String(cb.data).split(":");
+  await log(chat, "in", "button", cb.data, p.id);
+  if (["rm", "rs", "pr", "st", "no"].includes(action)) return applyProductChange(chat, p, action, id, raw);
+  if (action === "ready") {
+    const ok = (await db.rpc("telegram_producer_ready", { p_order: id, p_producer: p.id })).data;
+    return say(chat, ok ? "الله يعطيك العافية. سجلت إن طلبك جاهز، وشباب الظفرة بيستلمونه للقافلة." : "ما لقيت هالطلب.",
+      ok ? "✅ <b>جاهز</b>: سجلناه للقافلة." : "⚠️ ما لقيت الطلب.");
+  }
+  const { data: draft } = await db.from("telegram_drafts").select("id, status").eq("id", id).eq("producer_id", p.id).maybeSingle();
+  if (!draft || draft.status === "published" || draft.status === "rejected") {
+    return say(chat, "هالمنتج خلصنا منه. إذا تبى تضيف شي جديد أرسل صورته.");
+  }
+  if (action === "publish") {
+    const done = await publish(chat, p, id, "ضغط زر: انشر");
+    return say(chat, `تم، الله يبارك لك. ${done?.name ?? "المنتج"} صار الحين على موقع هلا ظفرة.`,
+      `✅ <b>${esc(done?.name ?? "")}</b> صار على الموقع\n${SITE_URL}/#shop`);
+  }
+  if (action === "edit") {
+    await setState(chat, { awaiting_draft_id: id });
+    return say(chat, "أبشر، قول لي شو تبى أغير: الاسم ولا السعر ولا الكمية ولا الوصف؟");
+  }
+  if (action === "reject") {
+    await db.from("telegram_drafts").update({ status: "rejected" }).eq("id", id);
+    await setState(chat, { awaiting_draft_id: null });
+    return say(chat, "تمام، ما بنشره. إذا تبى نسويه من جديد أرسل الصورة مرة ثانية.");
+  }
+}
+
+async function handleUpdate(u: any) {
+  const t0 = Date.now();
+  for (const k of Object.keys(timings)) delete timings[k];
+  try {
+    if (u.message) await handleMessage(u.message);
+    else if (u.callback_query) await handleCallback(u.callback_query);
+    const chat = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
+    if (chat) await log(chat, "event", "timing", JSON.stringify({ total_ms: Date.now() - t0, ...timings }));
+  } catch (e) {
+    console.error("update failed", e);
+    const chat = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
+    if (chat) {
+      await say(chat, "صار خطأ بسيط عندي، جرّب مرة ثانية بعد شوي الله يحفظك.").catch(() => {});
+      await log(chat, "event", "error", String(e));
+    }
+  }
+}
+
+// ================================================================ HTTP entry
+Deno.serve(async (req) => {
+  const action = new URL(req.url).searchParams.get("action");
+  if (action === "tick") {
+    if (!CRON_KEY || req.headers.get("x-cron-key") !== CRON_KEY) return new Response("forbidden", { status: 403 });
+    return Response.json(await tick());
+  }
+  if (action === "site") {
+    if (!BOT_WEBHOOK_KEY || req.headers.get("x-bot-key") !== BOT_WEBHOOK_KEY) return new Response("forbidden", { status: 403 });
+    const ev = await req.json().catch(() => null);
+    if (ev?.event === "order.created" && ev.data?.producer_id && ev.data?.order?.id) {
+      // The outbox de-duplicates retries (unique producer/kind/ref); tick sends the voice note.
+      await db.from("telegram_outbox").upsert(
+        { producer_id: ev.data.producer_id, kind: "order", ref: String(ev.data.order.id), body: { id: ev.data.order.id } },
+        { onConflict: "producer_id,kind,ref", ignoreDuplicates: true });
+      // @ts-ignore EdgeRuntime is provided by Supabase
+      EdgeRuntime.waitUntil(tick().catch((e) => console.error("tick after order failed", e)));
+    }
+    return Response.json({ ok: true });
+  }
+  if (!WEBHOOK_SECRET || req.headers.get("x-telegram-bot-api-secret-token") !== WEBHOOK_SECRET) {
+    return new Response("forbidden", { status: 403 });
+  }
+  const update = await req.json();
+  // @ts-ignore EdgeRuntime is provided by Supabase
+  EdgeRuntime.waitUntil(handleUpdate(update));
+  return new Response("ok");
+});

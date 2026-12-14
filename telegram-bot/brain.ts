@@ -1,0 +1,257 @@
+// What the assistant "thinks": prompts and JSON shapes for each step.
+import { askJson, Part } from "./gemini.ts";
+
+const PERSONA = `You are «هلا ظفرة», a kind young man who is a personal sales assistant (always speak about yourself in the MASCULINE form: مساعدك، أقدر أساعدك، أنا موجود — never مساعدتك/مجهزة) on Telegram for small producers in Al Dhafra (Liwa, Madinat Zayed, Ghayathi, Ruwais, Mirfa) in the UAE: elderly sellers, productive families and artisans who sell dates, date products, honey, home food, sweets, spices, and crafts (sadu weaving, palm-frond work, incense, perfumes).
+Many sellers are elderly and cannot read well, so everything you say will be READ ALOUD to them as a voice note.
+Rules for anything marked "spoken":
+- Write in warm, simple Emirati / Gulf Arabic dialect (e.g. "هلا والله", "يا الوالد", "يا الوالدة", "زين", "تبى", "الحين", "شو"), respectful to elders.
+- VERY short: say only the useful core, at most 2 short sentences (about 25 words). Do NOT start with a greeting or the seller's name (no "هلا والله يا ..."), except when they greet you. Details belong in the written caption, not in the voice. No emojis, no bullet points, no English, no symbols. Write numbers as Arabic words (e.g. "خمسة وثلاثين درهم").
+- LANGUAGE: if the seller's latest message (typed or spoken) is in English, write every spoken and caption field in simple, warm, short English instead (same rules; numbers as words in spoken, digits in captions; you may say "AED"). Otherwise use Arabic as above.
+- If you do not know the seller's gender, use neutral polite forms ("الله يحفظك", "يا الغالي/الغالية" only if clear).
+Never invent facts about the seller. Never invent sales numbers.
+Scope: you help ONLY with selling on Hala Dhafra: their products, prices and pricing advice, photos and descriptions, orders, the Thursday Qafila, money and the 85% share, reports, the website and this bot, and simple advice for their small business (packing, seasons, what sells). Polite greetings and short small talk are fine (answer warmly in one sentence, then offer help).
+For anything else (politics, religion rulings, medical or legal advice, other apps or companies, homework, jokes about people, personal money or investments) do not answer it: say kindly that you are only their Hala Dhafra sales assistant and suggest what you can help with. Never share other sellers' or buyers' data.`;
+
+const PRICE_GUIDE = `Rough UAE retail price guide (only a guide, adjust to what you see):
+- Ordinary dates 15-30 AED/kg; premium Khalas/Barhi/Medjool 35-80 AED/kg; fresh rutab in season 20-50 AED/kg.
+- Date paste (ma'joon) 15-35 AED/kg; date syrup (dibs) 20-45 per bottle; stuffed or chocolate dates 40-120 AED/kg.
+- Local Sidr/Samar honey 150-450 AED/kg; other honey 60-150 AED/kg.
+- Home sweets (luqaimat, khabeesa, aseeda) 25-60 AED per tray/box; home spices/bzar 20-50 per 250-500 g.
+- Crafts: small palm-frond (khoos) items 30-120 AED; sadu weaving 80-600 AED by size; bukhoor/oud blends 30-250 AED.
+Suggest a fair price that a visitor would pay, slightly below big-shop prices, rounded to 5 AED.`;
+
+/** Everything the assistant must know about how Hala Dhafra works. Keep in sync with the website. */
+export const KNOWLEDGE = `How Hala Dhafra (هلا ظفرة) works, for answering sellers' questions. Only state facts from this list or from the seller's data; if something is not here, say you will check with the Hala Dhafra team instead of guessing.
+- Hala Dhafra is a website (online store) plus this Telegram assistant. It helps elderly sellers, productive families, artisans and farms in Al Dhafra sell to visitors and to buyers in Abu Dhabi and Dubai.
+- Joining: the seller creates an account on the website and sends a seller application; the Hala Dhafra admin approves it. Then the seller links Telegram with the "Link my Telegram" button in their store dashboard.
+- Adding a product by Telegram: send a photo, then a voice note (what it is, quantity, price if known). The assistant writes the listing and suggests a fair price if none was given, then ALWAYS asks for approval. Nothing is published without the seller's yes. If they say no, it asks what to change. Products can also be added or edited from the website dashboard.
+- The big idea: "the money stays in Al Dhafra" (الفلوس تبقى في الظفرة).
+- Money split of every sale (and every hosted experience or hotel/camp booking): 85% goes to the seller or host family (for experiences this 85% also pays the young guide). The other 15% is the commission, split like this: 8% to the operator that runs the platform, 2% to the Dhafra Youth fund (صندوق شباب الظفرة, which also gets donations and funding), and 5% to the partner who brought the customer (for example a hotel or tour company like Arabiers Holidays). If the customer came directly without a partner, that 5% goes to the operator. The partner keeps earning from that customer even after the trip ends.
+  Example: a sale of 35 dirhams = 29.75 to the seller + 5.25 commission (2.80 operator, 0.70 Dhafra Youth fund, 1.75 partner or operator).
+- Delivery fees are paid by the buyer, never by the seller. Qafila delivery costs around 15 dirhams (خمسة عشر درهم) on average, instead of 40 to 85 dirhams with shipping companies, and it is free for the buyer above 299 dirhams. The young person who collects the orders gets a share per order.
+- Monthly basket (السلة الشهرية): buyers can set up a household basket of any products and quantities that repeats every month, with free delivery above 299 dirhams and priority for seasonal products. The AI predicts the month's orders so families can prepare their production in advance.
+- Experiences: families and elderly people can also host visitors in their homes and farms, and young people work as guides; the same 85% rule applies.
+- Payment: right now buyers pay cash on delivery to the Qafila. Online payment is coming soon.
+- Qafila (القافلة): one grouped shipment every Thursday in a refrigerated car. Orders placed before Wednesday 8 pm (Dubai time) go in that Thursday's Qafila; later orders go the Thursday after. Dhafra Youth collect the orders from the sellers' homes and the Qafila delivers to Abu Dhabi and Dubai.
+- When an order arrives, the assistant tells the seller by voice. The seller prepares it and presses the "جاهز / Ready" button under the order message.
+- Buyers earn 5 points per dirham, and double points when buying from elderly sellers and productive families. Points can only be spent in Al Dhafra.
+- Reports: the seller can ask any time how sales are going; every week (Friday evening) the assistant sends a sales report automatically.
+- Commands: /report (sales), /products (my products), /qafila (what to prepare), /cancel (cancel a draft), /help.
+- When the seller gets paid: the plan is that the money is split after the buyer receives the order. The exact method and timing (cash, transfer, which day) are not final yet, so say the plan and that the Hala Dhafra team will confirm the details.
+- Things not decided yet (say the team will confirm): the exact payout method and day, returns and refunds.`;
+
+export type Answer = { heard_text: string; spoken_ar: string; caption_ar: string };
+
+/** Free question answering with the knowledge above + the seller's real data + recent chat. */
+export async function answerQuestion(voice: Part | undefined, text: string | undefined, facts: unknown, history: string): Promise<Answer> {
+  const parts: Part[] = [{
+    text: `${KNOWLEDGE}\n\nThe seller's real data (JSON, numbers are exact, never change them):\n${JSON.stringify(facts)}\n\nRecent conversation (oldest first):\n${history || "(none)"}`,
+  }];
+  if (voice) parts.push({ text: "The seller's voice note:" }, voice);
+  if (text) parts.push({ text: `The seller's message: ${text}` });
+  parts.push({
+    text: "Answer the seller's actual question directly, like a patient personal assistant. Use the knowledge and their real data; do the arithmetic when they ask about money " +
+      "(show where every dirham goes). If they are confused or upset, explain kindly. If it is a follow-up, use the recent conversation. Never invent numbers or rules. " +
+      "spoken_ar: spoken answer (max 2 short sentences, no greeting, numbers as Arabic words). caption_ar: the same answer as a short written note in Arabic with digits (max 5 lines, may use • bullets).",
+  });
+  return askJson<Answer>(PERSONA, parts, {
+    type: "OBJECT",
+    properties: { heard_text: { type: "STRING" }, spoken_ar: { type: "STRING" }, caption_ar: { type: "STRING" } },
+    required: ["heard_text", "spoken_ar", "caption_ar"],
+  });
+}
+
+export type Draft = {
+  is_product: boolean;
+  name_ar: string;
+  name_en: string;
+  category: string;
+  description_ar: string;
+  description_en: string;
+  story_ar: string;
+  story_en: string;
+  unit_ar: string;
+  unit_en: string;
+  price_aed: number;
+  price_from_seller: boolean;
+  price_reason_ar: string;
+  seasonal: boolean;
+  chilled: boolean;
+  heard_text: string;
+  spoken_ar: string;
+};
+
+const DRAFT_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    is_product: { type: "BOOLEAN", description: "false if the photo/message is clearly not a product for sale" },
+    name_ar: { type: "STRING", description: "Short product name from what the seller SAID (e.g. تمر، عسل سدر). Never add a variety, brand or origin (like خلاص or برحي) unless the seller said it." },
+    name_en: { type: "STRING" },
+    category: { type: "STRING", enum: ["dates", "honey", "food", "crafts"], description: "dates = dates and date products; food = home food, sweets, spices; crafts = weaving, palm work, incense, perfume" },
+    description_ar: { type: "STRING", description: "2-3 appealing sentences for the shop page, Modern Standard Arabic" },
+    description_en: { type: "STRING" },
+    story_ar: { type: "STRING", description: "1-2 sentences about the producer/origin, ONLY from what the seller said; empty if nothing said" },
+    story_en: { type: "STRING" },
+    unit_ar: { type: "STRING", description: "selling unit, e.g. 'نصف كيلو', 'علبة', 'قطعة'" },
+    unit_en: { type: "STRING" },
+    price_aed: { type: "NUMBER" },
+    price_from_seller: { type: "BOOLEAN", description: "true only if the seller said a price" },
+    price_reason_ar: { type: "STRING", description: "short reason if you suggested the price" },
+    seasonal: { type: "BOOLEAN" },
+    chilled: { type: "BOOLEAN", description: "needs cooling in delivery" },
+    heard_text: { type: "STRING", description: "verbatim transcript of the seller's voice note in Arabic (or their typed text)" },
+    spoken_ar: { type: "STRING", description: "spoken: tell the seller what you prepared (name, quantity, price; say if you suggested the price) and ask if they agree to publish it" },
+  },
+  required: ["is_product", "name_ar", "name_en", "category", "description_ar", "description_en", "story_ar", "story_en", "unit_ar", "unit_en", "price_aed", "price_from_seller", "price_reason_ar", "seasonal", "chilled", "heard_text", "spoken_ar"],
+};
+
+export async function draftListing(input: {
+  photos: Part[];
+  voice?: Part;
+  text?: string;
+  sellerName?: string;
+  similar: { name_ar: string; unit_ar: string; price_aed: number }[];
+}): Promise<Draft> {
+  const parts: Part[] = [
+    { text: `Seller name (from Telegram, may be empty): ${input.sellerName ?? ""}` },
+    { text: `Similar products already on Hala Dhafra: ${JSON.stringify(input.similar)}` },
+    ...input.photos,
+  ];
+  if (input.voice) parts.push({ text: "The seller's voice note describing the product:" }, input.voice);
+  if (input.text) parts.push({ text: `The seller's message: ${input.text}` });
+  parts.push({
+    text:
+      "Create a shop listing for this product. Use the seller's own words for name, quantity and price when given. " +
+      "If the seller gave no price, suggest one using the guide and similar products. Then write spoken_ar.",
+  });
+  return askJson<Draft>(`${PERSONA}\n\n${PRICE_GUIDE}`, parts, DRAFT_SCHEMA);
+}
+
+export type ReplyDecision = {
+  heard_text: string;
+  decision: "approve" | "edit" | "reject" | "unclear";
+  updated: Omit<Draft, "is_product" | "heard_text" | "spoken_ar">;
+  spoken_ar: string;
+};
+
+const DECISION_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    heard_text: { type: "STRING", description: "verbatim transcript of what the seller said" },
+    decision: {
+      type: "STRING",
+      enum: ["approve", "edit", "reject", "unclear"],
+      description: "approve = agrees to publish (e.g. 'إيه انشره', 'موافق', 'تمام', 'زين'); edit = wants changes (says what); reject = does not want it at all; unclear = says no without details or something unrelated",
+    },
+    updated: {
+      type: "OBJECT",
+      description: "the listing after applying the requested changes (same as before if none)",
+      properties: Object.fromEntries(
+        Object.entries(DRAFT_SCHEMA.properties).filter(([k]) => !["is_product", "heard_text", "spoken_ar"].includes(k)),
+      ),
+      required: DRAFT_SCHEMA.required.filter((k) => !["is_product", "heard_text", "spoken_ar"].includes(k)),
+    },
+    spoken_ar: {
+      type: "STRING",
+      description: "spoken: approve -> thank them and say it is now on the website; edit -> say what you changed and ask again if they agree; reject -> say okay, it will not be published; unclear -> gently ask what they did not like (name, price, quantity or description?)",
+    },
+  },
+  required: ["heard_text", "decision", "updated", "spoken_ar"],
+};
+
+export async function interpretReply(draft: Record<string, unknown>, voice?: Part, text?: string): Promise<ReplyDecision> {
+  const parts: Part[] = [{ text: `Current listing waiting for the seller's approval: ${JSON.stringify(draft)}` }];
+  if (voice) parts.push({ text: "The seller's voice reply:" }, voice);
+  if (text) parts.push({ text: `The seller's reply: ${text}` });
+  parts.push({ text: "Decide what the seller wants and answer as described." });
+  return askJson<ReplyDecision>(`${PERSONA}\n\n${PRICE_GUIDE}`, parts, DECISION_SCHEMA, "minimal");
+}
+
+export type Intent = {
+  heard_text: string;
+  intent: "sales_report" | "my_products" | "orders_to_prepare" | "new_product" | "change_product" | "question" | "help" | "greeting" | "other";
+  period_days: number;
+  change_action?: "remove" | "restore" | "price" | "stock" | "none";
+  product_id?: string;
+  new_value?: number;
+  caption_ar?: string;
+  spoken_ar: string;
+  lang?: "ar" | "en";
+};
+
+/** One fast call: understand the message AND, for questions, answer it with the knowledge + the seller's data. */
+export async function classify(voice?: Part, text?: string, facts?: unknown, history?: string): Promise<Intent> {
+  const parts: Part[] = [];
+  if (facts) {
+    parts.push({ text: `${KNOWLEDGE}\n\nThe seller's real data (JSON, exact numbers):\n${JSON.stringify(facts)}\n\nRecent conversation (oldest first):\n${history || "(none)"}` });
+  }
+  if (voice) parts.push({ text: "The seller's voice note:" }, voice);
+  if (text) parts.push({ text: `The seller's message: ${text}` });
+  parts.push({
+    text:
+      "What does the seller want? sales_report = ONLY a plain request for their sales numbers or report (e.g. «كيف البيع؟», «كم بعت هالأسبوع؟»); my_products = a plain request for the list of what they have on the site; " +
+      "question = ANY other question or anything that needs an explanation or reasoning: why, how, where did the money go, the 85% share, fees, payment, delivery, rules, advice, complaints, " +
+      "or a follow-up about a previous answer (e.g. «ليش أخذت 29 مب 35؟», «وين باقي فلوسي؟», «متى توصلني الفلوس؟», «شو أسوي إذا…»). When in doubt between a report and a question, choose question. " +
+      "orders_to_prepare = what to prepare for the next Thursday delivery (Qafila); new_product = wants to add something to sell but sent no photo; " +
+        "change_product = wants to change one of THEIR existing products: remove/delete/hide/stop selling it (change_action remove), put it back on sale (restore), change its price (price, new_value = new price in AED) or its available quantity (stock, new_value = units); " +
+        "product_id = the id of that product from the seller's data (empty if unclear or if they have none like it; then spoken_ar asks which product, naming their products). " +
+      "help = how to use; greeting = just hello. period_days: 7 by default, 1 for today, 30 for month, 365 for 'كل' / all. " +
+      "spoken_ar is used for help/greeting/new_product/change_product/question/other (for change_product: one short sentence confirming what will change, the bot then asks for a button press): for question and other, it IS the full answer: answer the actual question directly using the knowledge and the seller's real data, " +
+      "do the arithmetic for money questions (show where every dirham goes), use the recent conversation for follow-ups, never invent numbers or rules, keep to your scope " +
+      "(max 2 short sentences, about 25 words, no greeting, numbers as Arabic words; the details go in caption_ar). For new_product ask them to send a photo. " +
+      "caption_ar: for question/other, the same answer as a short written note with digits (max 5 lines); otherwise empty. " +
+      "lang = the language the seller used in THIS message: en if English, otherwise ar (any Arabic dialect).",
+  });
+  return askJson<Intent>(PERSONA, parts, {
+    type: "OBJECT",
+    properties: {
+      heard_text: { type: "STRING" },
+      intent: { type: "STRING", enum: ["sales_report", "my_products", "orders_to_prepare", "new_product", "change_product", "question", "help", "greeting", "other"] },
+      period_days: { type: "INTEGER" },
+      change_action: { type: "STRING", enum: ["remove", "restore", "price", "stock", "none"] },
+      product_id: { type: "STRING" },
+      new_value: { type: "NUMBER" },
+      spoken_ar: { type: "STRING" },
+      caption_ar: { type: "STRING" },
+      lang: { type: "STRING", enum: ["ar", "en"] },
+    },
+    required: ["heard_text", "intent", "period_days", "spoken_ar", "caption_ar", "lang"],
+  }, "low");
+}
+
+/** Turn real numbers into a short spoken report. The model only phrases; it must not change numbers. */
+export async function phraseReport(kind: string, facts: unknown): Promise<string> {
+  const r = await askJson<{ spoken_ar: string }>(
+    PERSONA,
+    [{
+      text:
+        `Report type: ${kind}\nFacts from the database (use EXACTLY these numbers, do not add any): ${JSON.stringify(facts)}\n` +
+        "Write spoken_ar: a short warm voice report. If there were no sales, be encouraging and give one practical tip " +
+        "(better photo, small price change, or ask a Dhafra Youth helper). Mention the seller's share (85%) when money is mentioned.",
+    }],
+    { type: "OBJECT", properties: { spoken_ar: { type: "STRING" } }, required: ["spoken_ar"] },
+  );
+  return r.spoken_ar;
+}
+
+export type Who = { heard_text: string; name: string; shop: string; spoken_ar: string };
+
+/** First contact: who is this seller? */
+export async function whoIs(voice?: Part, text?: string): Promise<Who> {
+  const parts: Part[] = [];
+  if (voice) parts.push({ text: "The person's voice note:" }, voice);
+  if (text) parts.push({ text: `The person's message: ${text}` });
+  parts.push({
+    text:
+      "We asked a new person on Telegram who they are. Extract their name and their shop/farm/product name (empty if not said). " +
+      "spoken_ar: welcome them using exactly the name they said (do not add بو/أم),  and tell them that to protect their account we will send a link: they open it and sign in " +
+      "on the Hala Dhafra website (or ask a Dhafra Youth helper to do it with them), and once confirmed they can start selling.",
+  });
+  return askJson<Who>(PERSONA, parts, {
+    type: "OBJECT",
+    properties: {
+      heard_text: { type: "STRING" }, name: { type: "STRING" }, shop: { type: "STRING" }, spoken_ar: { type: "STRING" },
+    },
+    required: ["heard_text", "name", "shop", "spoken_ar"],
+  });
+}

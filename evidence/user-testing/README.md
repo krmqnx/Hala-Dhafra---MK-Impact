@@ -9,15 +9,15 @@ Milestone 3 needs at least 2 real people who tried Hala Dhafra themselves, a sho
 
 ## Testers
 
-| # | Tester (role, no full names) | How | What they tested | Feedback |
+| # | Tester | How | What they tested | Feedback |
 |---|---|---|---|---|
 | 1 | AI Coordinator, Al Falah Academy | Live link on her phone (WhatsApp) | Website and voice selling | Written feedback on the [judges page](https://hala-dhafra-store.netlify.app/judges#testing) |
-| 2 | Arabic teacher | Live link on own device | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Arabic-Teacher-1-signed-redacted.pdf) |
-| 3 | Arabic teacher | Live link on own device | Browsed the website and products | [Signed sheet](feedback/Tester-Arabic-Teacher-2-signed-redacted.pdf) |
-| 4 | Mathematics teacher | Video call | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Mathematics-Teacher-signed-redacted.pdf) |
-| 5 | Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Pharmacist-signed-redacted.pdf) |
+| 2 | Khaled Mostafa, Arabic teacher | Live link on own device | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Arabic-Teacher-1-signed.pdf) |
+| 3 | Maha Fathy, Arabic teacher | Live link on own device | Browsed the website and products | [Signed sheet](feedback/Tester-Arabic-Teacher-2-signed.pdf) |
+| 4 | Aya, Mathematics teacher | Video call | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Mathematics-Teacher-signed.pdf) |
+| 5 | Neama Atta, Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Pharmacist-signed.pdf) |
 
-Names and signatures are hidden in these public copies, as the testers asked; the team keeps the signed originals. A summary of what we learned is on the [judges page](https://hala-dhafra-store.netlify.app/judges#testing).
+Each tester agreed to their name and signed sheet being published. A summary of what we learned is on the [judges page](https://hala-dhafra-store.netlify.app/judges#testing).
 
 Testers and judges can also leave feedback on the live judges page: [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges#feedback) (shown after the team checks it).
 

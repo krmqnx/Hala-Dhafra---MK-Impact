@@ -15,6 +15,23 @@ Tatweer Hackathon – Edition 2 · Community Track
 
 ### 👉 [**Judges: click here for the 3-minute demo page**](https://hala-dhafra-store.netlify.app/judges) 👈
 
+## ▶ Live test video and real testers (Milestone 3)
+
+[![Watch the live test on YouTube](https://img.youtube.com/vi/TpJrsq1IEYg/hqdefault.jpg)](https://youtu.be/TpJrsq1IEYg)
+
+**[▶ Watch on YouTube (1:51)](https://youtu.be/TpJrsq1IEYg)**: Umm Salem sends one voice note to our Telegram assistant and her listing goes live on the store. Real screen recording, 15 Dec 2026; the seller voice is an AI-generated Emirati sample and waiting time is sped up.
+
+| Tester | How | What they tried | What they said | Signed sheet |
+|---|---|---|---|---|
+| AI Coordinator, Al Falah Academy | Live link on her phone | Website + voice selling | "Selling by voice through Telegram is what I liked most." | WhatsApp messages |
+| Khaled Mostafa, Arabic teacher | Live link | Browsed products, placed a test order | "Ease of the website." | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-1-signed.pdf) |
+| Maha Fathy, Arabic teacher | Live link | Browsed the website and products | — | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-2-signed.pdf) |
+| Aya, Mathematics teacher | Video call | Browsed products, placed a test order | "User-friendly interface, well-organized layout, and innovative use of technology." | [PDF](evidence/user-testing/feedback/Tester-Mathematics-Teacher-signed.pdf) |
+| Neama Atta, Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | Suggestions on the sheet | [PDF](evidence/user-testing/feedback/Tester-Pharmacist-signed.pdf) |
+
+More: [evidence/user-testing/](evidence/user-testing/)
+
+
 <sub>Sign-in accounts, a guided tour, the Telegram bot, test results and a feedback form, in English and Arabic.</sub><br>
 <sub>First demo: [hala-dhafra.netlify.app](https://hala-dhafra.netlify.app)</sub>
 

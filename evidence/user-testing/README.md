@@ -11,7 +11,7 @@ Milestone 3 needs at least 2 real people who tried Hala Dhafra themselves, a sho
 
 | # | Tester | How | What they tested | Feedback |
 |---|---|---|---|---|
-| 1 | AI Coordinator, Al Falah Academy | Live link on her phone (WhatsApp) | Website and voice selling | Written feedback on the [judges page](https://hala-dhafra-store.netlify.app/judges#testing) |
+| 1 | AI Coordinator, Al Falah Academy | Live link on her phone (WhatsApp) | Website and voice selling | [Written feedback + WhatsApp screenshots](feedback/Feedback-AI-Coordinator.pdf) |
 | 2 | Khaled Mostafa, Arabic teacher | Live link on own device | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Arabic-Teacher-1-signed.pdf) |
 | 3 | Maha Fathy, Arabic teacher | Live link on own device | Browsed the website and products | [Signed sheet](feedback/Tester-Arabic-Teacher-2-signed.pdf) |
 | 4 | Aya, Mathematics teacher | Video call | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Mathematics-Teacher-signed.pdf) |

@@ -49,7 +49,7 @@ More: [evidence/user-testing/](evidence/user-testing/)
 | Telegram seller bot source code | [`telegram-bot/`](telegram-bot/) |
 | Bot test report (41 tests, all passing) | [`evidence/bot-test-2026-12-12/`](evidence/bot-test-2026-12-12/) · [PDF](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf) |
 | Partners | [`evidence/partner/`](evidence/partner/) |
-| User testing (Milestone 3): videos and feedback | [`evidence/user-testing/`](evidence/user-testing/) |
+| User testing (Milestone 3): feedback and bot video | [`evidence/user-testing/`](evidence/user-testing/) |
 | All evidence | [`evidence/`](evidence/) |
 | Existing solutions and what is new | [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) |
 | AI tools used | [`docs/AI-TOOLS.md`](docs/AI-TOOLS.md) |
@@ -173,7 +173,7 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - **Outreach:** [messages to Al Dhafra stores](evidence/outreach)
 - **Team meetings:** [screenshots of demo walkthroughs](evidence/meetings)
 - **Telegram bot testing:** [41 end-to-end tests on the live bot and store, all passing](evidence/bot-test-2026-12-12/) (median reply 13.3 s, every reply delivered as a voice note), with conversation images, charts, raw data and a [PDF report](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf)
-- **User testing (Milestone 3):** [testers, session videos, written feedback and changes](evidence/user-testing/)
+- **User testing (Milestone 3):** [testers, written feedback, bot video and changes](evidence/user-testing/)
 - User survey covering all Al Dhafra groups ([Google Form](https://forms.gle/esgNNEAt287JeagU8))
 
 ---

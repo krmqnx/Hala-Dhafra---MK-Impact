@@ -1,8 +1,7 @@
-# Test session videos (links)
+# Video
 
-Videos too large for GitHub (over 100 MB) are stored on Google Drive. One line per video:
+| Date | What it shows | Link |
+|---|---|---|
+| 15 Dec 2026 | The Telegram seller assistant: Umm Salem sends one voice note and her listing goes live on the store | [Watch on YouTube (1:51)](https://youtu.be/TpJrsq1IEYg) |
 
-| Tester # | Date | What it shows | Link |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+This is a real screen recording made by the team. The seller voice is an AI-generated Emirati sample and waiting time is sped up. The testers' own feedback is written, in [`../feedback/`](../feedback/).

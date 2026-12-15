@@ -4,7 +4,7 @@ Milestone 3 needs at least 2 real people who tried Hala Dhafra themselves, a sho
 
 | Folder | What goes in it |
 |---|---|
-| [`videos/`](videos/) | Short recordings of each test session (screen or phone video, with the tester's permission). Files over 100 MB: upload to Google Drive and put the link in [`videos/LINKS.md`](videos/LINKS.md). |
+| [`videos/`](videos/LINKS.md) | Link to our screen recording of the Telegram seller assistant (made by the team, not a tester session). |
 | [`feedback/`](feedback/) | One file per tester, made from [`TESTER-FEEDBACK-TEMPLATE.md`](TESTER-FEEDBACK-TEMPLATE.md), plus photos or scans of any written notes. |
 
 ## Testers

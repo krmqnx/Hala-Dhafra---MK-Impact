@@ -111,6 +111,7 @@ flowchart LR
 - Visitors can **donate points** to the Al Dhafra Youth Fund.
 - **«وحشتنا» (We miss you) box:** a re-engagement offer for visitors who have not ordered for a while.
 - Points are spent **only inside Al Dhafra**, so visitor spending stays in the region.
+- A special card edition for Tal Moreeb (Liwa) visitors.
 
 ### 5. Qafila (القافلة) – consolidated delivery
 - Orders from many homes are collected at one point in Al Dhafra and shipped together **every Thursday** to Abu Dhabi and Dubai.
@@ -124,15 +125,29 @@ flowchart LR
 - **AI forecasts next month's orders**, so families know how much to prepare.
 
 ### 7. Experiences & Stays
-- Visits to farms, family kitchens and artisan studios, hosted by local families and youth.
+- Visits to farms, family kitchens and artisan studios (for example home lunches, farm visits and Sadu weaving sessions), hosted by local families and guided by Dhafra youth.
 - Hotels and resorts in Al Dhafra are listed so they receive bookings, and partner companies earn a share of the sales they bring.
 
 ### 8. Dhafra Youth (شباب الظفرة)
 - Young people from Al Dhafra are the **link** between producers, visitors, hotels and companies: they collect orders for Qafila, help elderly sellers with photos and listings, and organise visits.
 - They earn a share of sales and are supported by the Youth Fund.
+- Youth aged 18+ earn per order and per experience; under-18s (with guardian consent) earn volunteer hours and a certificate instead.
+- Sellers without good photos can ask for a youth photographer through the bot.
 
 ### 9. Impact dashboard
 - Anonymised numbers: income generated, off-season orders, reorders and shipping savings.
+
+## 💭 More ideas (planned, not built yet)
+
+Ideas from our research and our talks with partners that are not in the store yet:
+
+- **Family dashboard** for producers to track their own orders, and a **partner dashboard** for hotels and tour operators to see the bookings and sales they bring.
+- **"Pick up during my visit":** buyers choose the date they will visit Al Dhafra and collect their order then.
+- **Order tracking** that shows the time of every step, from the family's home to the Qafila and the buyer.
+- **Harvest calendar:** buyers see what is in season and can pre-order (dates, honey, vegetables).
+- **Fixed Qafila pickup points**, so wrong addresses (a main cause of returns in remote areas) do not stop a delivery.
+- **More languages** (Urdu, Bengali) for the many workers living in Al Dhafra, and **voice-first, low-data pages** for weak internet.
+- **UAE PASS sign-in** and **shared storage points** for producers (future).
 
 ---
 
@@ -157,23 +172,24 @@ flowchart LR
 | Partner | Status |
 |---|---|
 | **Arabiers Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
-| **Al Dhafra Honey** (عسل الظفرة) | Local Al Dhafra producer on the store (proof being added) |
-| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Proposed cooperation on the youth roles; replied to our outreach, nothing agreed yet |
-| Courier companies | Quotes collected; letter of interest for Qafila shared with a courier partner |
-| Al Dhafra entities (youth council, Khalifa Fund, hotels and resorts, local date stores) | Contacted; follow-ups sent |
+| **Al Dhafra Honey** (عسل الظفرة) | Local Al Dhafra producer. Video meeting with the owner on 9 Dec: delivery can cost him about 50 AED and he called the Qafila idea very good. Partnership letter not sent yet |
+| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Replied to our email on 9 Dec and met us on 10 Dec about the youth roles; has not agreed to be a partner |
+| Courier companies | Quotes and invoices collected (see Evidence); a one-page Qafila letter-of-interest form is ready for couriers to fill in |
+| Al Dhafra entities (Khalifa Fund, 6 hotels and resorts, Abu Dhabi Chamber, local date stores) | Contacted by email, phone and WhatsApp; follow-ups sent on 8 Dec. Full log with results in the [Evidence Pack](evidence/Hala-Dhafra-Evidence-Pack.pdf) |
 
 ---
 
 ## 📊 Evidence
 
-All evidence is in [`/evidence`](evidence) (personal names and phone numbers removed):
+All evidence is in [`/evidence`](evidence) (personal names and phone numbers removed). **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 15 Dec 2026).
 
 - **Partner:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing)
 - **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered
 - **Outreach:** [messages to Al Dhafra stores](evidence/outreach)
 - **Team meetings:** [screenshots of demo walkthroughs](evidence/meetings)
 - **Telegram bot testing:** [41 end-to-end tests on the live bot and store, all passing](evidence/bot-test-2026-12-12/) (median reply 13.3 s, every reply delivered as a voice note), with conversation images, charts, raw data and a [PDF report](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf)
-- **User testing (Milestone 3):** [testers, written feedback, bot video and changes](evidence/user-testing/)
+- **User testing (Milestone 3):** 5 real testers (an AI coordinator, two Arabic teachers, a mathematics teacher and a pharmacist), with [signed sheets and written feedback](evidence/user-testing/feedback/) · ▶ [demo video](https://youtu.be/TpJrsq1IEYg)
+- **Outreach log:** everyone we contacted and the result, in the [Evidence Pack](evidence/Hala-Dhafra-Evidence-Pack.pdf) (section 5)
 - User survey covering all Al Dhafra groups ([Google Form](https://forms.gle/esgNNEAt287JeagU8))
 
 ---
@@ -189,7 +205,10 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [x] Telegram voice bot connected to the live store and tested (41 tests)
 - [x] Bot answers in Arabic or English, following the seller's language
 - [x] Demo page for judges with tester feedback form
-- [ ] Testing with 2+ real users from the target groups
+- [x] Tested by 5 real people (Milestone 3, 14–15 Dec)
+- [ ] Fix the bot sometimes sending the "published" message twice
+- [ ] Al Dhafra Honey lists real products by voice
+- [ ] Testing with real producers from the target groups
 - [ ] Survey to 15–20 responses
 - [ ] A partner based inside Al Dhafra
 - [ ] Future: UAE PASS sign-in, shared storage points for producers

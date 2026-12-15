@@ -41,6 +41,8 @@ More: [evidence/user-testing/](evidence/user-testing/)
 
 ## ⚡ Quick links for judges
 
+**Partnership proof:** [partnership-proof/](partnership-proof/) · **Evidence Pack (one PDF):** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf)
+
 | | |
 |---|---|
 | **Demo page for judges** | [**hala-dhafra-store.netlify.app/judges**](https://hala-dhafra-store.netlify.app/judges) |

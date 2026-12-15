@@ -481,8 +481,10 @@ async function sellerFacts(p: any) {
   };
   const recent = await salesLines(p.id, 60);
   const names = await productNames([...new Set(recent.map((l) => l.product_id))]);
-  const { data: products } = await scoped(db.from("products").select("id, name_ar, price_aed, stock, archived")
-    .eq("producer_id", p.id), p);
+  let productsQuery = scoped(db.from("products").select("id, name_ar, price_aed, stock, archived").eq("producer_id", p.id), p);
+  // Demo stores: removed products are gone for good, so talking about them again means adding a new product.
+  if (p.demo) productsQuery = productsQuery.eq("archived", false);
+  const { data: products } = await productsQuery;
   return {
     seller: { name: p.name_ar, area: p.area }, next_qafila: nextThursday(),
     products: (products ?? []).map((x: any) => ({ id: x.id, name: x.name_ar, price_aed: Number(x.price_aed), stock: x.stock, on_sale: !x.archived })),
@@ -580,8 +582,11 @@ async function askProductChange(chat: number, p: any, it: any) {
   const value = Number(it.new_value);
   const needsValue = action === "price" || action === "stock";
   const okValue = !needsValue || (Number.isFinite(value) && (action === "price" ? value >= 1 && value <= 100000 : value >= 0 && value <= 100000 && Number.isInteger(value)));
-  if (!prod && p.demo && CHANGE_WORDS[action]) {
-    return say(chat, "في وضع التجربة تقدر تغيّر بس المنتجات اللي انضافت في التجربة، والمنتجات الأصلية ما تنلمس. أضف منتج جديد وجرّب عليه.");
+  if (!prod && p.demo) {
+    // Demo stores: the store's real products can't be touched, so "I have 20 boxes of X at 45" becomes a new trial product.
+    await setState(chat, { pending_text: it.heard_text });
+    return say(chat, "تمام، بنضيفه منتج جديد في متجر التجربة. الحين صوّر المنتج وأرسل لي الصورة، وأنا أكتب الوصف وأجهزه لك.",
+      "🆕 منتج جديد (تجربة)\n📸 أرسل صورة المنتج الحين");
   }
   if (!prod || !CHANGE_WORDS[action] || !okValue) {
     return say(chat, it.spoken_ar || "أي منتج تقصد؟ قول لي اسمه وشو تبى أغير فيه.");

@@ -17,7 +17,7 @@ function showRequestError(error) {
     OUT_OF_STOCK:t('An item is no longer available in that quantity.','أحد المنتجات لم يعد متاحًا بالكمية المطلوبة.'),
     SIGN_IN:t('Your saved session has ended. Open Sign in to restore your account, or book as a guest.','انتهت جلسة حسابك. افتح صفحة الدخول لاستعادة حسابك، أو احجز كزائر.'),
     RATE_LIMIT:t('Wait a minute and try again.','انتظر دقيقة وحاول مرة أخرى.'),
-    DEMO_READ_ONLY:t('Judge demo accounts cannot change live listings. Add your own product to try editing.','حسابات الحكام التجريبية لا تعدّل المنتجات المنشورة. أضف منتجًا خاصًا بك لتجربة التعديل.'),
+    DEMO_READ_ONLY:t('The original products are read-only in the demo. Add a product to try editing.','المنتجات الأصلية للقراءة فقط في النسخة التجريبية. أضف منتجًا لتجربة التعديل.'),
     DEMO_STORES_ONLY:t('Judge demo accounts can order from the demo stores only, so real sellers are not disturbed.','حسابات الحكام التجريبية تطلب من المتاجر التجريبية فقط حتى لا تصل طلبات تجريبية للبائعين الحقيقيين.'),
     BAD_CREDENTIALS:t('Wrong email or password','البريد الإلكتروني أو كلمة المرور غير صحيحة'),
     ACCOUNT_UNAVAILABLE:t('This account could not be created.','تعذّر إنشاء هذا الحساب.'),
@@ -104,7 +104,7 @@ function mergeCatalogue(products, demoMode) {
   for(let i=P.length-1;i>=0;i--)if(P[i].managed&&!products.some(p=>p.id===P[i].id)) P.splice(i,1);
   for(const p of products) {
     const old=prod(p.id);
-    const next={id:p.id,example:p.example,archived:p.archived,managed:Boolean(p.managed),producerId:p.producer_id,en:p.name_en,ar:p.name_ar,d:[p.desc_en,p.desc_ar],price:+p.price_aed,ty:p.producer_type,
+    const next={id:p.id,example:p.example,archived:p.archived,demoAdded:Boolean(p.demo_added),managed:Boolean(p.managed),producerId:p.producer_id,en:p.name_en,ar:p.name_ar,d:[p.desc_en,p.desc_ar],price:+p.price_aed,ty:p.producer_type,
       by:[p.producer_name_en,p.producer_name_ar],place:old?.place||[p.area,p.area],since:String(p.since||''),cat:p.category,
       cold:p.chilled,season:p.in_season,elder:p.producer_type==='elder',family:p.producer_type==='family',
       partner:p.producer_type==='partner',img:catalogAsset(p.image_url,'made-in-dhafra.webp'),

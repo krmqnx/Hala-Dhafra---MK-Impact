@@ -1,4 +1,5 @@
 import { seedPasswordAccounts } from './seed-passwords.js';
+import { seedDemoStoreOrders } from './demo-roles.js';
 import { catalog, producerIds } from './catalog.js';
 import { migrate, pool, transaction } from './db.js';
 import { fundingRules } from './funding.js';
@@ -7,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 export async function seed() {
   await migrate();
   await transaction(async db => {
-    await db.query("INSERT INTO partners VALUES ('arabiers','Arabiers Holidays','tour',10,'assets/arabiers.png'),('honey','Al Dhafra Honey','producer',5,'assets/honey-logo.png') ON CONFLICT DO NOTHING");
+    await db.query("INSERT INTO partners VALUES ('arabiers','Arabiers Holidays','tour',5,'assets/arabiers.png'),('honey','Al Dhafra Honey','producer',5,'assets/honey-logo.png') ON CONFLICT DO NOTHING");
     for (const [i,p] of catalog.products.entries()) {
       const producer = producerIds[i];
       await db.query('INSERT INTO producers(id,name_en,name_ar,type,area,since,rating,example) VALUES($1,$2,$3,$4,$5,$6,4.9,true) ON CONFLICT DO NOTHING',
@@ -22,6 +23,7 @@ export async function seed() {
         [e.id,hosts[i],i===0||i===3?hosts[i]:null,e.en,e.ar,e.price,e.kid,e.dur[0],e.times,JSON.stringify(e.inc),'assets/'+e.img]);
     }
     await seedPasswordAccounts(db);
+    await seedDemoStoreOrders(db);
     for (const f of catalog.funds) {
       await db.query('INSERT INTO funding_programmes VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING',
         [f.k,...f.n,...f.d,f.url??null,JSON.stringify(fundingRules[f.k])]);

@@ -60,7 +60,6 @@ export function priceOrder(input:OrderInput, products:PricedProduct[], available
 const short = z.string().trim().min(1).max(80);
 export const phone = z.string().trim().regex(/^\+?[0-9][0-9 ()-]{5,24}$/).refine(v=>v.replace(/\D/g,'').length>=7&&v.replace(/\D/g,'').length<=15);
 export const youthInput=z.object({
-  emirates_id:z.string().regex(/^784[0-9]{12}$/).transform(value=>value.slice(-4)),
   name:short,email:z.email().max(254),preferred_contact:z.enum(['email','phone']).default('email'),motivation:z.string().trim().max(600).optional(),age:z.number().int().min(13).max(35),phone,area:short,roles:z.array(short).min(1).max(12),skill:z.string().trim().max(300).optional(),
   langs:z.array(short).min(1).max(8),has_farm:z.boolean().default(false),can_drive:z.boolean().default(false),days:z.array(short).max(7),hours_per_week:z.number().int().min(1).max(40),
   guardian_name:short.optional(),guardian_phone:phone.optional(),consent:z.literal(true),request_id:requestId
@@ -76,28 +75,66 @@ export const planInput=z.object({
   date,length:z.enum(['half','full','weekend']),adults:z.number().int().min(1).max(30),children:z.number().int().min(0).max(30),
   budget:z.number().min(0).max(100_000),lang
 });
+/** Approximate driving minutes between the areas where activities are hosted. */
+const DRIVE:Record<string,number>={
+  'liwa|madinat-zayed':50,'ghayathi|madinat-zayed':100,'madinat-zayed|sila':150,'madinat-zayed|moreeb':80,
+  'ghayathi|liwa':100,'liwa|sila':180,'liwa|moreeb':30,'ghayathi|sila':80,'ghayathi|moreeb':130,'moreeb|sila':210
+};
+const PLACE:Record<string,string>={breakfast:'madinat-zayed',farm:'liwa',apiary:'sila',sadu:'ghayathi',tasting:'liwa',dunes:'moreeb'};
+export const driveMinutes=(from:string,to:string)=>PLACE[from]===PLACE[to]?0:DRIVE[[PLACE[from],PLACE[to]].sort().join('|')];
+type Slot={id:string;day:number;minute:number;drive:number};
+const PACE={half:{stops:2,span:360,days:1},full:{stops:4,span:720,days:1},weekend:{stops:6,span:720,days:2}} as const;
+/**
+ * Picks the order that fits the most activities and then needs the least driving. Breakfast opens a day at 8:00,
+ * the dunes trip starts from 15:00 for sunset and closes a day, and everything else runs between 9:00 and 19:00.
+ */
+export function schedule(acts:string[],length:keyof typeof PACE):Slot[] {
+  const pace=PACE[length], minutes=(id:string)=>catalog.activities.find(a=>a[0]===id)![4];
+  let best:Slot[]=[], bestDrive=0;
+  const visit=(slots:Slot[],left:string[],drive:number)=>{
+    if(slots.length>best.length||(slots.length===best.length&&drive<bestDrive)){best=slots;bestDrive=drive;}
+    if(slots.length===pace.stops)return;
+    const last=slots.at(-1);
+    for(const id of left){
+      const rest=left.filter(x=>x!==id);
+      if(last&&last.id!=='dunes'&&id!=='breakfast'){
+        const road=driveMinutes(last.id,id);
+        const ready=last.minute+minutes(last.id)+road+(road?10:0);
+        const start=id==='dunes'?Math.max(900,ready):ready;
+        // A half day with a sunset trip starts later, so waiting time is moved to the start of the day.
+        const today=slots.filter(x=>x.day===last.day), wait=start-ready;
+        const moved=wait&&today[0].id!=='breakfast'?slots.map(x=>x.day===last.day?{...x,minute:x.minute+wait}:x):slots;
+        const first=moved.find(x=>x.day===last.day)!;
+        const end=start+minutes(id);
+        if((id!=='dunes'||start<=960)&&end<=1200&&end-first.minute<=pace.span)visit([...moved,{id,day:last.day,minute:start,drive:road}],rest,drive+road);
+      }
+      const day=last?last.day+1:0;
+      if(day<pace.days)visit([...slots,{id,day,minute:id==='breakfast'?480:id==='dunes'?900:540,drive:0}],rest,drive);
+    }
+  };
+  visit([],acts,0);
+  return best;
+}
 export function buildPlan(input:z.infer<typeof planInput>) {
-  const limit={half:2,full:4,weekend:6}[input.length];
   const chosen=['breakfast','farm','apiary','sadu','tasting','dunes'].filter(id=>input.acts.includes(id));
-  const ids=chosen.slice(0,limit);
-  let minute=input.acts.includes('breakfast')?480:540, day=0;
+  const slots=schedule(chosen,input.length), ids=slots.map(slot=>slot.id);
   const base=+new Date(input.date+'T00:00:00+04:00');
-  const rows=ids.map((id,i)=>{
-    if(input.length==='weekend' && i===Math.ceil(ids.length/2)){day=1;minute=480;}
+  const rows=slots.map(({id,day,minute,drive})=>{
     const activity=catalog.activities.find(a=>a[0]===id)!;
-    if(id==='dunes') minute=Math.max(900,minute);
-    const row={id,title:activity[input.lang==='ar'?2:1],start:new Date(base+day*DAY+minute*60_000).toISOString(),
-      time:`${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`,
+    return {id,title:activity[input.lang==='ar'?2:1],start:new Date(base+day*DAY+minute*60_000).toISOString(),
+      time:`${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`,drive_minutes:drive,
       cost:Math.round(activity[3]*(input.adults+input.children/2))};
-    minute+=activity[4]+40;
-    return row;
   });
   const total=rows.reduce((sum,row)=>sum+row.cost,0);
   const ar=input.lang==='ar';
   const tips=[ar?'اطلب العسل أو التمر مسبقًا واستلمه يوم الزيارة.':'Order honey or dates ahead for pickup during your visit.'];
   if(input.children&&ids.includes('farm')) tips.unshift(ar?'يجني الأطفال تمرهم بأنفسهم في المزرعة.':'Children can pick dates on the farm.');
   if(ids.includes('dunes')) tips.push(ar?'رحلة الكثبان عند الغروب مع مرشد مرخّص.':'The dunes trip is timed for sunset with a licensed guide.');
-  if(chosen.length>ids.length) tips.push(ar?'اختر مدة أطول لإضافة الأنشطة المتبقية.':'Choose a longer visit to add the remaining activities.');
+  if(chosen.length>ids.length) {
+    const missing=chosen.filter(id=>!ids.includes(id)).map(id=>catalog.activities.find(a=>a[0]===id)![ar?2:1]).join(ar?'، ':', ');
+    tips.unshift(input.length==='weekend'?(ar?`لا يتسع الوقت مع القيادة بين المناطق لإضافة: ${missing}.`:`With the driving between areas there is no time left for: ${missing}.`)
+      :(ar?`لا يتسع الوقت مع القيادة بين المناطق لإضافة: ${missing}. اختر مدة أطول.`:`With the driving between areas there is no time left for: ${missing}. Choose a longer visit.`));
+  }
   if(total>input.budget) {
     const highest=rows.reduce((a,b)=>a.cost>=b.cost?a:b);
     tips.unshift(ar?`بحذف «${highest.title}» يصبح المجموع ${total-highest.cost} درهم.`:`Removing “${highest.title}” brings the total to AED ${total-highest.cost}.`);

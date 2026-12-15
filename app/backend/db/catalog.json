@@ -374,8 +374,8 @@
       80,
       90,
       "exp-breakfast.webp",
-      "Umm Salem's kitchen",
-      "مطبخ أم سالم"
+      "Umm Salem's kitchen, Madinat Zayed",
+      "مطبخ أم سالم، مدينة زايد"
     ],
     [
       "sadu",
@@ -394,8 +394,8 @@
       360,
       240,
       "exp-desert.webp",
-      "Arabiers Holidays",
-      "أرابيرز هوليدايز"
+      "Arabiers Holidays, Tal Moreeb",
+      "أرابيرز هوليدايز، تل مرعب"
     ],
     [
       "tasting",
@@ -404,8 +404,8 @@
       60,
       60,
       "exp-tasting.webp",
-      "Dhafra Youth host",
-      "مستضيف من شباب الظفرة"
+      "Dhafra Youth host, Liwa",
+      "مستضيف من شباب الظفرة، ليوا"
     ]
   ],
   "funds": [

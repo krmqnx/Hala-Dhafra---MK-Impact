@@ -10,12 +10,12 @@ export const communityRouter=Router();
 const router=communityRouter;
 router.post('/youth/applications',async(req,res)=>{
   const user=await currentUser(req), x=youthInput.parse(req.body);
-  const {rows}=await pool.query(`INSERT INTO youth_applications(ref,user_id,name,age,phone,area,roles,skill,langs,has_farm,can_drive,days,hours_per_week,guardian_name,guardian_phone,guardian_consent_status,consent,request_id,email,preferred_contact,motivation,emirates_id_last4)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,true,$17,$18,$19,$20,$21)
+  const {rows}=await pool.query(`INSERT INTO youth_applications(ref,user_id,name,age,phone,area,roles,skill,langs,has_farm,can_drive,days,hours_per_week,guardian_name,guardian_phone,guardian_consent_status,consent,request_id,email,preferred_contact,motivation)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,true,$17,$18,$19,$20)
     ON CONFLICT(user_id,request_id) DO UPDATE SET request_id=excluded.request_id
     RETURNING id,ref,status,guardian_consent_status`,
     [ref('DY'),user.id,x.name,x.age,x.phone,x.area,x.roles,x.skill,x.langs,x.has_farm,x.can_drive,x.days,x.hours_per_week,
-      x.age<18?x.guardian_name:null,x.age<18?x.guardian_phone:null,guardianStatus(x.age),x.request_id,x.email,x.preferred_contact,x.motivation||null,x.emirates_id]);
+      x.age<18?x.guardian_name:null,x.age<18?x.guardian_phone:null,guardianStatus(x.age),x.request_id,x.email,x.preferred_contact,x.motivation||null]);
   res.status(201).json({application:rows[0]});
 });
 async function youthProfile(id:string,userId:string) {
@@ -43,8 +43,9 @@ router.get('/dashboards/role',async(req,res)=>{
     return;
   }
   if(user.role==='partner'&&user.org){
-    const {rows:bookings}=await pool.query(`SELECT b.ref,b.experience_id,b.date::text,b.time,b.adults,b.children,b.pickup,b.status,b.total_aed::float
-      FROM bookings b JOIN experiences e ON e.id=b.experience_id JOIN users buyer ON buyer.id=b.user_id
+    const {rows:bookings}=await pool.query(`SELECT b.ref,b.experience_id,b.date::text,b.time,b.adults,b.children,b.pickup,b.status,b.total_aed::float,
+      round(b.total_aed*p.commission_pct/100,2)::float AS commission_aed,p.commission_pct::float
+      FROM bookings b JOIN experiences e ON e.id=b.experience_id JOIN partners p ON p.id=e.partner_id JOIN users buyer ON buyer.id=b.user_id
       WHERE e.partner_id=$1 AND buyer.demo=$2 AND (NOT $2 OR b.user_id=$3)
       ORDER BY b.date,b.time,b.id`,[user.org,user.demo,user.id]);
     res.json({bookings});

@@ -229,12 +229,7 @@ function jyNext(event) {
   const age=Number(data.get('age'));
   if(!data.getAll('roles').length){toast(t('Choose at least one role','اختر دورًا واحدًا على الأقل'));$('#vol-roles').querySelector('input').focus();return;}
   if(!data.getAll('langs').length){toast(t('Choose at least one language','اختر لغة واحدة على الأقل'));$('#vol-languages').querySelector('input').focus();return;}
-  const emiratesId=data.get('emirates_id').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[ -]/g,'');
-  if(!/^784[0-9]{12}$/.test(emiratesId)){
-    toast(t('Enter the 15-digit Emirates ID starting with 784.','أدخل رقم الهوية الإماراتية المؤلّف من 15 رقمًا والذي يبدأ بـ 784.'));
-    form.elements.emirates_id.focus();return;
-  }
-  const input={emirates_id:emiratesId,request_id:form.dataset.requestId||=crypto.randomUUID(),name:data.get('name').trim(),email:data.get('email').trim(),preferred_contact:data.get('preferred_contact'),motivation:data.get('motivation').trim(),age,phone:data.get('phone').trim(),area:data.get('area'),roles:data.getAll('roles'),skill:data.get('skill').trim(),
+  const input={request_id:form.dataset.requestId||=crypto.randomUUID(),name:data.get('name').trim(),email:data.get('email').trim(),preferred_contact:data.get('preferred_contact'),motivation:data.get('motivation').trim(),age,phone:data.get('phone').trim(),area:data.get('area'),roles:data.getAll('roles'),skill:data.get('skill').trim(),
     langs:data.getAll('langs'),days:data.getAll('days'),hours_per_week:+data.get('hours'),has_farm:data.has('farm'),can_drive:age>=18&&data.has('drive'),
     guardian_name:age<18?data.get('guardian_name').trim():undefined,guardian_phone:age<18?data.get('guardian_phone').trim():undefined,consent:data.has('consent')};
   if(!input.name||(age<18&&!input.guardian_name)) {toast(t('Enter your name and the required guardian details','أدخل اسمك وبيانات وليّ الأمر المطلوبة'));return;}
@@ -280,8 +275,6 @@ function volunteerPage() {
       <fieldset><legend>${t('About you','بياناتك')}</legend><div class="grid g2">
         <label>${t('Full name','الاسم الكامل')}<input name="name" autocomplete="name" maxlength="80" required></label>
         <label>${t('Email address','البريد الإلكتروني')}<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-        <label>${t('Emirates ID number (required)','رقم الهوية الإماراتية (مطلوب)')}<input name="emirates_id" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="22" aria-describedby="identity-note" required>
-          <span id="identity-note" class="small muted">${t('15 digits starting with 784. The demo checks the format and keeps only the last four digits on the server.','15 رقمًا تبدأ بـ 784. يتحقّق النظام التجريبي من الصيغة ويحتفظ على الخادم بآخر أربعة أرقام فقط.')}</span></label>
         <label>${t('Age','العمر')}<input name="age" type="number" inputmode="numeric" min="13" max="35" required oninput="volunteerAge(this)"></label>
         <label>${t('Mobile number','رقم الجوال')}<input name="phone" type="tel" autocomplete="tel" maxlength="25" pattern="\\+?[0-9]{7,15}" required></label>
         <label>${t('Area','المنطقة')}<select name="area" required><option value="">${t('Choose your area','اختر منطقتك')}</option>
@@ -450,7 +443,7 @@ async function answerDashboardFunding(role,optionIndex){
 const visitSuggestions={
   family:{acts:['farm','breakfast'],budget:600,adults:2,children:2},
   crafts:{acts:['sadu','tasting'],budget:300,adults:2,children:0},
-  nature:{acts:['apiary','farm'],budget:450,adults:2,children:0}
+  nature:{acts:['apiary','farm'],len:'full',budget:450,adults:2,children:0}
 };
 function openVisitSuggestion(key){
   const suggestion=visitSuggestions[key];
@@ -458,7 +451,7 @@ function openVisitSuggestion(key){
   const date=new Date();
   date.setDate(date.getDate()+3);
   PB={...PB,acts:[...suggestion.acts],budget:suggestion.budget,a:suggestion.adults,k:suggestion.children,
-    len:'half',date:PB.date||date.toISOString().slice(0,10)};
+    len:suggestion.len||'half',date:PB.date||date.toISOString().slice(0,10)};
   planner();
 }
 function halaVisitGuide(){

@@ -16,6 +16,7 @@ test('password hashing uses a fresh salt and rejects wrong or missing credential
 const database=process.env.HALA_TEST_DATABASE_URL;
 test('password, seller linking and administrator HTTP contracts', {skip:!database}, async()=>{
   process.env.DATABASE_URL=database;
+  process.env.DEMO_MODE='true';
   process.env.JWT_SECRET='integration-only-hala-secret-123456789';
   process.env.BOT_API_KEY='integration-only-hala-bot-key-123456789';
   process.env.ADMIN_EMAILS='reserved@example.test';
@@ -146,6 +147,45 @@ test('password, seller linking and administrator HTTP contracts', {skip:!databas
     assert.equal((await call('/seller/telegram-link','DELETE',undefined,judgeCookie)).status,204);
     assert.equal((await pool.query('SELECT 1 FROM telegram_demo_links WHERE chat_id=$1',[demoChat])).rowCount,0);
     assert.equal((await pool.query('SELECT telegram_chat_id::text FROM producers WHERE id=$1',[judgeStore])).rows[0].telegram_chat_id,realChat);
+    // The demo producer store is shared: a fixed code links any chat, and what it publishes is public.
+    const chatA=String(BigInt('0x'+randomUUID().slice(0,8))+11n), chatB=String(BigInt(chatA)+1n);
+    const product={name_ar:'كعك',name_en:'Shared trial',desc_ar:'وصف',desc_en:'Desc',category:'food',price_aed:20,image,approval:{text:'نعم',approved_at:new Date().toISOString()}};
+    for(const chat of [chatA,chatB,chatA]){
+      const linked=await (await call('/bot/link/code','POST',{code:'552026',telegram_user_id:chat,chat_id:chat,telegram_name:'Visitor'},'',true)).json();
+      assert.deepEqual([linked.status,linked.producer.id,linked.demo],['linked','umm-salem',true]);
+    }
+    const shared=await (await call('/bot/products','POST',{telegram_chat_id:chatA,...product},'',true)).json();
+    const seen=(await (await call('/products')).json()).products.find((p:{id:string})=>p.id===shared.product_id);
+    assert.deepEqual([seen?.producer_id,seen?.demo_added,seen?.managed],['umm-salem',true,false]);
+    const patch=(chat:string,id:string,body:object)=>call('/bot/products/'+id,'PATCH',{telegram_chat_id:chat,...body},'',true);
+    assert.equal((await patch(chatB,shared.product_id,{price_aed:25})).status,200);
+    assert.equal((await patch(chatB,'paste',{archived:true})).status,404);
+    const people:string[]=[];
+    for(let i=0;i<2;i++){
+      const opened=await call('/auth/demo','POST',{lang:'en',role:'family'});
+      assert.equal(opened.status,200);
+      people.push(opened.headers.get('set-cookie')!.split(';')[0]);
+    }
+    for(const person of people){
+      const store=await (await call('/seller/workspace','GET',undefined,person)).json();
+      assert.equal(store.shared,true);
+      assert.equal(store.products.find((p:{id:string})=>p.id===shared.product_id)?.price_aed,'25.00');
+      assert.ok(store.sales.current_sales>=600&&store.orders.length>=5,JSON.stringify(store.sales));
+      const code=await (await call('/seller/telegram-code','POST',{},person)).json();
+      assert.equal(code.deep_link,'https://t.me/HalaBilDhafrabot?start=552026');
+    }
+    const status=(id:string,archived:boolean)=>call('/seller/products/'+id+'/status','PATCH',{archived},people[1]);
+    assert.equal((await status('paste',true)).status,403);
+    assert.equal((await status(shared.product_id,true)).status,200);
+    assert.equal((await (await call('/bot/sales?telegram_chat_id='+chatA+'&days=28','GET',undefined,'',true)).json()).orders_count>=3,true);
+    const orders=(await pool.query("SELECT eta,delivery_fee::float8 AS fee,chilled,subtotal::float8 AS subtotal FROM orders WHERE ref LIKE 'Q-SAMPLE%'")).rows;
+    assert.equal(orders.length,5);
+    for(const o of orders){
+      assert.equal(new Date(+new Date(o.eta)+4*3600_000).getUTCDay(),4,'the Qafila always arrives on Thursday');
+      assert.equal(o.fee,o.subtotal>=299?0:o.chilled?18:12);
+    }
+    await seed();
+    assert.equal((await pool.query("SELECT 1 FROM orders WHERE ref LIKE 'Q-SAMPLE%'")).rowCount,5);
   } finally {
     await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
     await pool.end();

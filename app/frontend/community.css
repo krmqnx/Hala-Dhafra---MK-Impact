@@ -8,6 +8,7 @@
 
 .dashboard-maker{--dash:#7b362d}.dashboard-family{--dash:#425237}.dashboard-youth{--dash:#21556b}.dashboard-partner{--dash:#633e2b}
 .dashboard-modes{margin-bottom:16px}
+.dashboard-metrics:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}
 .dashboard-metrics,.dashboard-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .dashboard-metrics a,.dashboard-links a{color:var(--ink);text-decoration:none}
 .dashboard-metrics strong{display:block;font-size:1.75rem;color:var(--dash,var(--teal))}

@@ -126,7 +126,7 @@ async function siteApi(method: string, path: string, body?: unknown) {
 async function producerOf(chat: number) {
   const { data } = await db.from("producers").select("*").eq("telegram_chat_id", chat).maybeSingle();
   if (data) return data;
-  // Judge / demo accounts: the chat is linked to a store in a private sandbox (telegram_demo_links).
+  // Demo chats: linked to the shared demo store (sandbox_user is null) or to a judge account's private sandbox.
   const { data: demo } = await db.from("telegram_demo_links").select("sandbox_user, producers(*)").eq("chat_id", String(chat)).maybeSingle();
   if (!demo?.producers) return null;
   return { ...(demo.producers as any), sandbox_user: demo.sandbox_user, demo: true };
@@ -215,9 +215,9 @@ async function linkFromSite(chat: number, msg: any, c: string) {
 
 async function welcomeLinked(chat: number, p: any) {
   if (p?.demo) return say(chat,
-    `هلا والله وحياك الله. هذي نسخة تجريبية من مساعد هلا ظفرة، وأنت الحين داخل باسم متجر ${p?.name_ar ?? ""}. ` +
-      "جرّب تصوّر أي منتج وترسل الصورة وبعدها فويس عنه، أو اسألني كيف البيع، أو اضغط على الأمر تست أوردر عشان يجيك طلب تجريبي. وأي منتج تضيفه هنا يبقى خاص بحساب التجربة وما يطلع في المتجر العام.",
-    `🧪 <b>وضع التجربة</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد (خاص بالتجربة)\n🎙️ «كيف البيع؟» = تقرير\n/testorder = طلب تجريبي يوصلك`);
+    `هلا والله وحياك الله. هذي نسخة تجريبية من مساعد هلا ظفرة، وأنت الحين تبيع باسم ${p?.name_ar ?? ""}. ` +
+      "جرّب تصوّر أي منتج وترسل الصورة وبعدها فويس عنه، أو اسألني كيف البيع، أو اضغط على الأمر تست أوردر عشان يجيك طلب تجريبي. وأي منتج تنشره هنا يطلع في متجر هلا ظفرة على طول.",
+    `🧪 <b>وضع التجربة</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد يظهر في المتجر\n🎙️ «كيف البيع؟» = تقرير\n/testorder = طلب تجريبي يوصلك`);
   return say(chat,
     `هلا والله يا ${p?.name_ar ?? ""}. تم ربط حسابك في هلا ظفرة. الحين إذا تبى تبيع شي، صوّره وأرسل لي الصورة وبعدها فويس عنه. ` +
       "وأي طلب يجيك بقولك عنه، وكل أسبوع برسل لك تقرير بيعك.",
@@ -446,10 +446,11 @@ async function testOrder(chat: number, p: any) {
   const prod = ps[Math.floor(Math.random() * ps.length)];
   const qty = 1 + Math.floor(Math.random() * 3);
   const subtotal = qty * Number(prod.price_aed);
+  const fee = subtotal >= 299 ? 0 : prod.chilled ? 18 : 12;
   const { data: order, error } = await db.from("orders").insert({
     ref: `Q-TG${hex(3).toUpperCase()}`, user_id: buyer!.id,
     items: [{ id: prod.id, quantity: qty, producer_id: p.id, unit_price: Number(prod.price_aed), ship: "qafila" }],
-    subtotal, delivery_fee: 15, total: subtotal + 15, ship: "qafila", chilled: !!prod.chilled, pay_method: "cash",
+    subtotal, delivery_fee: fee, total: subtotal + fee, ship: "qafila", chilled: !!prod.chilled, pay_method: "cash",
     points_used: 0, points_earned: 0, eta: new Date(`${nextThursday()}T12:00:00+04:00`).toISOString(),
   }).select("id, ref").single();
   if (error) throw error;
@@ -571,14 +572,16 @@ async function handleMessage(msg: any) {
 const CHANGE_WORDS: Record<string, string> = { remove: "نشيل", restore: "نرجّع", price: "نغيّر سعر", stock: "نغيّر كمية" };
 async function askProductChange(chat: number, p: any, it: any) {
   const action = it.change_action || "";
-  const { data: prod } = it.product_id
-    ? await db.from("products").select("id, name_ar, price_aed, stock, archived").eq("id", it.product_id).eq("producer_id", p.id).filter("manager_user_id", p.sandbox_user ? "eq" : "is", p.sandbox_user ?? null).maybeSingle()
+  const { data: found } = it.product_id
+    ? await db.from("products").select("id, name_ar, price_aed, stock, archived, demo_added").eq("id", it.product_id).eq("producer_id", p.id).filter("manager_user_id", p.sandbox_user ? "eq" : "is", p.sandbox_user ?? null).maybeSingle()
     : { data: null };
+  // The shared demo store keeps its original products read-only.
+  const prod = p.demo && !p.sandbox_user && !found?.demo_added ? null : found;
   const value = Number(it.new_value);
   const needsValue = action === "price" || action === "stock";
   const okValue = !needsValue || (Number.isFinite(value) && (action === "price" ? value >= 1 && value <= 100000 : value >= 0 && value <= 100000 && Number.isInteger(value)));
   if (!prod && p.demo && CHANGE_WORDS[action]) {
-    return say(chat, "في وضع التجربة تقدر تغيّر بس المنتجات اللي أضفتها أنت هنا، والمنتجات الحقيقية ما تنلمس. أضف منتج جديد وجرّب عليه.");
+    return say(chat, "في وضع التجربة تقدر تغيّر بس المنتجات اللي انضافت في التجربة، والمنتجات الأصلية ما تنلمس. أضف منتج جديد وجرّب عليه.");
   }
   if (!prod || !CHANGE_WORDS[action] || !okValue) {
     return say(chat, it.spoken_ar || "أي منتج تقصد؟ قول لي اسمه وشو تبى أغير فيه.");

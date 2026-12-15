@@ -9,6 +9,7 @@ This folder is the full source of the live store **[hala-dhafra-store.netlify.ap
 ---
 
 # هلا ظفرة | Hala Dhafra
+# هلا ظفرة | Hala Dhafra
 
 ## تشغيل النسخة التجريبية محليًا
 
@@ -31,17 +32,17 @@ npm run local
 
 ## Demo accounts
 
-Run the seed script with DEMO_ACCOUNTS_PASSWORD set to provision the following real accounts for judges. Set a separate ADMIN_ACCOUNTS_PASSWORD to provision the judge admin. Credentials are configured by the operator.
+Judges need no password. These links open each role directly:
 
-| Email | Role | Password |
-|---|---|---|
-| seller@haladhafra.demo | Approved seller, Umm Hamdan Honey | Provided privately |
-| maker@haladhafra.demo | Approved artisan, Liwa Sadu Studio | Provided privately |
-| visitor@haladhafra.demo | Visitor | Provided privately |
-| youth@haladhafra.demo | Dhafra Youth volunteer | Provided privately |
-| partner@haladhafra.demo | Hospitality and tour partner | Provided privately |
-| admin@haladhafra.demo | Administrator | Provided privately |
+| Link | Role |
+|---|---|
+| https://hala-dhafra-store.netlify.app/?demo=family | Seller, Umm Salem's kitchen |
+| https://hala-dhafra-store.netlify.app/?demo=visitor | Visitor / buyer |
+| https://hala-dhafra-store.netlify.app/?demo=youth | Dhafra Youth volunteer |
+| https://hala-dhafra-store.netlify.app/?demo=partner | Partner, Arabiers Holidays |
 
-The password for these accounts is given to the judges privately in the submission form, never in this public repository. Judge accounts are sandboxed: products they add stay private to that account, live listings are read-only, and their test orders only reach the two demo stores.
+Umm Salem's store is shared. Anyone can link Telegram to it with https://t.me/HalaBilDhafrabot?start=552026, and products published there or in the dashboard appear in the public shop, labelled as added in the demo. Her original products are read-only. No real payment is taken.
 
-Use the email and password form for these accounts. The dropdown separately opens sample dashboards.
+The team's email sign-in is hidden: open https://hala-dhafra-store.netlify.app/?staff#login. Those accounts are created by the seed script when DEMO_ACCOUNTS_PASSWORD and ADMIN_ACCOUNTS_PASSWORD are set.
+
+Judges demo page: https://hala-dhafra-store.netlify.app/judges

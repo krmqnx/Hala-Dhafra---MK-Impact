@@ -91,6 +91,7 @@ function sellerContent(){
       <span class="small muted">${data.demo?t('Demo transactions · last 28 days','معاملات تجريبية · آخر 28 يومًا'):t('Last 28 days','آخر 28 يومًا')}</span></div>
     <div class="seller-kpis">${[
       [t('Product sales','مبيعات المنتجات'),AED(stats.current_sales)],
+      [t('Seller share · 85%','حصة البائع · 85%'),AED(Math.round(stats.current_sales*85)/100)],
       [t('Orders received','الطلبات المسجّلة'),N(stats.current_orders)],
       [t('To prepare','طلبات للتجهيز'),N(pending)],
       [t('Low stock','منتجات منخفضة المخزون'),N(low.length)]
@@ -99,7 +100,7 @@ function sellerContent(){
   <section class="seller-panel" id="seller-products">
     <div class="seller-section-title"><h2 tabindex="-1">${t('Products','المنتجات')}</h2>
       <button class="btn sm" onclick="editSellerProduct()">+ ${t('Add product','إضافة منتج')}</button></div>
-    ${data.demo?`<p class="small muted">${t('Listings added here appear in your storefront during this demo session.','تظهر المنتجات التي تضيفها هنا في واجهة المتجر خلال جلستك التجريبية.')}</p>`:''}
+    ${data.shared?`<p class="small muted">${t('Products you add appear in the public shop, and anyone trying the demo can edit them. The original products are read-only.','تظهر المنتجات التي تضيفها في المتجر العام، ويمكن لأي مجرّب تعديلها. أما المنتجات الأصلية فللقراءة فقط.')}</p>`:data.demo?`<p class="small muted">${t('Listings added here appear in your storefront during this demo session.','تظهر المنتجات التي تضيفها هنا في واجهة المتجر خلال جلستك التجريبية.')}</p>`:''}
     ${data.sandbox?`<p class="small muted">${t('Judge demo account: products you add stay private to this account and never appear in the public shop. Live listings are read-only.','حساب تجريبي للحكام: المنتجات التي تضيفها تبقى خاصة بهذا الحساب ولا تظهر في المتجر العام. المنتجات المنشورة للقراءة فقط.')}</p>`:''}
     ${sellerState.edit!==undefined?sellerProductForm(data.products.find(p=>p.id===sellerState.edit)) : ''}
     <div id="seller-product-message" class="small" role="status">${htmlText(sellerState.message||'')}</div>
@@ -153,10 +154,10 @@ function sellerInsights(stats,low,pending){
 function sellerProductTable(products){
   return `<div class="seller-table-wrap"><table class="seller-table"><thead><tr>
     <th scope="col">${t('Product','المنتج')}</th><th scope="col">${t('Price','السعر')}</th><th scope="col">${t('Stock','المخزون')}</th><th scope="col">${t('Status','الحالة')}</th><th scope="col">${t('Actions','الإجراءات')}</th></tr></thead><tbody>
-    ${products.map(p=>`<tr><td><b>${htmlText(t(p.name_en,p.name_ar))}</b></td><td>${AED(p.price_aed)}</td><td>${p.stock??'—'}</td>
+    ${products.map(p=>`<tr><td><b>${p.archived?htmlText(t(p.name_en,p.name_ar)):`<a href="#p-${htmlText(p.id)}">${htmlText(t(p.name_en,p.name_ar))}</a>`}</b></td><td>${AED(p.price_aed)}</td><td>${p.stock??'—'}</td>
       <td><span class="pill ${p.archived?'date':'mint'}">${p.archived?t('Archived','مؤرشف'):t('Published','منشور')}</span></td>
       <td><div class="seller-row-actions">
-        ${sellerState.data?.sandbox&&!p.private?`<span class="pill">${t('Live · read-only','منشور · للقراءة فقط')}</span>`:`        <button class="btn sm line" data-id="${htmlText(p.id)}" onclick="editSellerProduct(this.dataset.id)">${t('Edit','تعديل')}</button>
+        ${(sellerState.data?.sandbox||sellerState.data?.shared)&&!p.private?`<span class="pill">${t('Live · read-only','منشور · للقراءة فقط')}</span>`:`        <button class="btn sm line" data-id="${htmlText(p.id)}" onclick="editSellerProduct(this.dataset.id)">${t('Edit','تعديل')}</button>
         <button class="btn sm line" data-id="${htmlText(p.id)}" onclick="setSellerStatus(this,${!p.archived})">${p.archived?t('Restore','استعادة'):t('Archive','أرشفة')}</button>`}
       </div></td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -172,7 +173,7 @@ function sellerProductForm(p){
       <label class="vol-check"><input name="chilled" type="checkbox" ${p?.chilled?'checked':''}>${t('Requires chilled delivery','يتطلّب توصيلًا مبرّدًا')}</label>
       <label>${t('Arabic description','الوصف بالعربية')}<textarea name="desc_ar" maxlength="500" rows="2">${htmlText(p?.desc_ar||'')}</textarea></label>
       <label>${t('English description','الوصف بالإنجليزية')}<textarea name="desc_en" maxlength="500" rows="2">${htmlText(p?.desc_en||'')}</textarea></label>
-      ${sellerState.data?.demo||sellerState.data?.sandbox?'':`<label>${t('Product photo (JPEG or PNG, up to 2 MB)','صورة المنتج (JPEG أو PNG، حتى ٢ ميغابايت)')}<input name="image" type="file" accept="image/jpeg,image/png"></label>`}
+      ${(sellerState.data?.demo&&!sellerState.data?.shared)||sellerState.data?.sandbox?'':`<label>${t('Product photo (JPEG or PNG, up to 2 MB)','صورة المنتج (JPEG أو PNG، حتى ٢ ميغابايت)')}<input name="image" type="file" accept="image/jpeg,image/png"></label>`}
     </div>
     <div class="row wrapf"><button class="btn" type="submit">${t('Save product','حفظ المنتج')}</button><button class="btn line" type="button" onclick="cancelSellerEdit()">${t('Cancel','إلغاء')}</button></div>
   </form>`;
@@ -281,6 +282,12 @@ function telegramPanel(){
   const data=sellerState.data;
   if(!data)return '';
   const trial=data.telegram_demo;
+  if(data.shared)return `<section class="seller-panel"><div class="row wrapf" style="gap:18px;align-items:center">
+    <img src="${asset('judges/qr-bot.svg')}" alt="${t('QR code that opens the Telegram assistant as Umm Salem','رمز QR يفتح مساعد تيليجرام باسم أم سالم')}" style="width:132px;height:132px;background:#fff;border-radius:14px;padding:6px">
+    <div style="flex:1;min-width:230px"><strong>${t('Try selling as Umm Salem on Telegram','جرّب البيع باسم أم سالم على تيليجرام')}</strong>
+    <p class="small">${t('Scan with your phone, or press the button, then press Start. Send a photo and a voice note, or ask “how are my sales?”.','امسح الرمز بهاتفك أو اضغط الزر، ثم اضغط «ابدأ». أرسل صورة ورسالة صوتية، أو اسأل «كيف مبيعاتي؟».')}</p>
+    <button class="btn gold" onclick="linkTelegram()">${t('Try on Telegram','جرّب على تيليجرام')}</button>
+    <p class="small muted">${t('This demo store is shared. Products published here or on Telegram appear in the public shop.','هذا المتجر التجريبي مشترك، والمنتجات المنشورة هنا أو على تيليجرام تظهر في المتجر العام.')}</p></div></div></section>`;
   const note=trial?`<p class="small">${t('Demo mode: anything you add from Telegram stays private to this demo account and never reaches the public shop.','وضع التجربة: أي منتج تضيفه من تيليجرام يبقى خاصًا بحساب التجربة هذا ولا يظهر في المتجر العام.')}</p>`:'';
   if(data.telegram_linked)return `<section class="seller-panel"><div class="row between wrapf">
     <strong>${t('Telegram: linked','تيليجرام: مرتبط')}</strong>
@@ -319,6 +326,10 @@ function unlinkTelegram(){
     await refreshSellerWorkspace();
   });
 }
+/* The demo store is shared with the Telegram assistant, so the open dashboard follows it. */
+setInterval(()=>{
+  if(!document.hidden&&sellerState.data?.shared&&sellerState.edit===undefined&&!sellerState.pending&&$('#seller-content'))void refreshSellerWorkspace();
+},15000);
 addEventListener('focus',()=>{
   if(sellerState.telegram&&!sellerState.data?.telegram_linked&&$('#seller-telegram'))void refreshSellerWorkspace();
 });

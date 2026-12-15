@@ -1,4 +1,4 @@
-import { mintTelegramCode, unlinkSellerTelegram, decodeImage, mintDemoTelegramCode, unlinkDemoTelegram, demoTelegramLinked } from './bot-api.js';
+import { mintTelegramCode, unlinkSellerTelegram, decodeImage, mintDemoTelegramCode, unlinkDemoTelegram, demoTelegramLinked, DEMO_STORE, demoStoreLink } from './bot-api.js';
 import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
@@ -23,17 +23,20 @@ async function sellerScope(req:Request){
   // only that judge sees it, and it never reaches the public shop.
   const {rows:[row]}=await pool.query('SELECT email FROM users WHERE id=$1',[user.id]);
   const judge=isJudgeEmail(row?.email);
-  const manager=user.demo?user.id:null;
-  return {user,producer:user.org,manager,judge,sandbox:judge?user.id:manager};
+  // The demo producer store is shared: what anyone adds there is public, and its original products are read-only.
+  const shared=user.demo&&user.org===DEMO_STORE;
+  const manager=user.demo&&!shared?user.id:null;
+  return {user,producer:user.org,manager,judge,shared,sandbox:judge?user.id:manager};
 }
-async function readOnlyCheck(id:string,producer:string,judge:boolean){
-  if(!judge)return;
-  const {rowCount}=await pool.query('SELECT 1 FROM products WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NULL',[id,producer]);
+async function readOnlyCheck(id:string,producer:string,judge:boolean,shared:boolean){
+  if(!judge&&!shared)return;
+  const {rowCount}=await pool.query('SELECT 1 FROM products WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NULL AND (NOT demo_added OR NOT $3)',[id,producer,shared]);
   if(rowCount)throw new ApiError(403,'Demo accounts cannot change live listings','DEMO_READ_ONLY');
 }
 export const sellerRouter=Router();
 sellerRouter.post('/seller/telegram-code',async(req,res)=>{
-  const {producer,user,sandbox}=await sellerScope(req);
+  const {producer,user,sandbox,shared}=await sellerScope(req);
+  if(shared){res.set('Cache-Control','no-store').json(demoStoreLink());return;}
   // Judge and demo accounts get a sandbox link: the store's real Telegram link is never moved or removed.
   if(sandbox){res.set('Cache-Control','no-store').json(await mintDemoTelegramCode(producer,sandbox));return;}
   if(req.get('Authorization'))throw new ApiError(403,'Real seller session required','FORBIDDEN');
@@ -41,7 +44,8 @@ sellerRouter.post('/seller/telegram-code',async(req,res)=>{
   res.set('Cache-Control','no-store').json(await mintTelegramCode(producer));
 });
 sellerRouter.delete('/seller/telegram-link',async(req,res)=>{
-  const {producer,user,sandbox}=await sellerScope(req);
+  const {producer,user,sandbox,shared}=await sellerScope(req);
+  if(shared)throw new ApiError(403,'Unlink from the Telegram chat','FORBIDDEN');
   if(sandbox){await unlinkDemoTelegram(sandbox);res.status(204).end();return;}
   if(req.get('Authorization'))throw new ApiError(403,'Real seller session required','FORBIDDEN');
   if(user.demo)throw new ApiError(403,'Real seller session required','FORBIDDEN');
@@ -49,9 +53,9 @@ sellerRouter.delete('/seller/telegram-link',async(req,res)=>{
   res.status(204).end();
 });
 sellerRouter.get('/seller/workspace',async(req,res)=>{
-  const {user,producer,manager,sandbox}=await sellerScope(req);
+  const {user,producer,manager,sandbox,shared}=await sellerScope(req);
   const {rows:products}=await pool.query(`SELECT id,name_en,name_ar,desc_en,desc_ar,category,price_aed,stock,chilled,archived,
-      (manager_user_id IS NOT NULL) AS private
+      (manager_user_id IS NOT NULL OR demo_added) AS private,demo_added
     FROM products WHERE producer_id=$1 AND (manager_user_id IS NOT DISTINCT FROM $2::uuid OR manager_user_id IS NOT DISTINCT FROM $3::uuid)
     ORDER BY archived,name_ar,id`,[producer,manager,sandbox]);
   // Closed, equally long rolling windows. Demo users see aggregate demo transactions only.
@@ -69,7 +73,7 @@ sellerRouter.get('/seller/workspace',async(req,res)=>{
       coalesce(sum(sales) FILTER (WHERE created_at>=now()-interval '28 days'),0)::float AS current_sales,
       coalesce(sum(sales) FILTER (WHERE created_at<now()-interval '28 days'),0)::float AS previous_sales,
       coalesce(sum(units) FILTER (WHERE created_at>=now()-interval '28 days'),0)::int AS current_units,
-      coalesce(sum(units) FILTER (WHERE created_at<now()-interval '28 days'),0)::int AS previous_units FROM eligible`,[...parameters,user.via==='demo']);
+      coalesce(sum(units) FILTER (WHERE created_at<now()-interval '28 days'),0)::int AS previous_units FROM eligible`,[...parameters,user.via==='demo'&&!shared]);
   const {rows:orders}=await pool.query(`SELECT o.ref,o.created_at,
       sum((item->>'unit_price')::numeric*(item->>'quantity')::int)::float AS total,
       sum((item->>'quantity')::int)::int AS units,
@@ -80,25 +84,25 @@ sellerRouter.get('/seller/workspace',async(req,res)=>{
     WHERE item->>'producer_id'=$1 AND buyer.demo=$2 AND p.manager_user_id IS NOT DISTINCT FROM $3::uuid
     GROUP BY o.id ORDER BY o.created_at DESC LIMIT 20`,parameters);
   const {rows:[store]}=await pool.query('SELECT telegram_chat_id IS NOT NULL AS linked FROM producers WHERE id=$1',[producer]);
-  res.json({products,orders,sales:sales.rows[0],demo:user.demo,sandbox:Boolean(sandbox&&!user.demo),telegram_demo:Boolean(sandbox),
-    telegram_linked:sandbox?await demoTelegramLinked(sandbox):store?.linked===true});
+  res.json({products,orders,sales:sales.rows[0],demo:user.demo,shared,sandbox:Boolean(sandbox&&!user.demo),telegram_demo:Boolean(sandbox)||shared,
+    telegram_linked:shared?false:sandbox?await demoTelegramLinked(sandbox):store?.linked===true});
 });
 sellerRouter.post('/seller/products',async(req,res)=>{
-  const {producer,sandbox:manager}=await sellerScope(req);
+  const {producer,sandbox:manager,shared}=await sellerScope(req);
   const p=productInput.parse(req.body);
   const image=p.image&&!manager?decodeImage(p.image):null;
   const id=(manager?'listing-':'tg-')+randomUUID();
   await transaction(async db=>{
-    await db.query(`INSERT INTO products(id,producer_id,manager_user_id,name_ar,name_en,desc_ar,desc_en,category,price_aed,stock,chilled,image_url)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,[id,producer,manager,p.name_ar,p.name_en,p.desc_ar,p.desc_en,p.category,p.price_aed,p.stock,p.chilled,image?`assets/${id.startsWith("tg-")?id:"tg-"+id}.png`:null]);
+    await db.query(`INSERT INTO products(id,producer_id,manager_user_id,name_ar,name_en,desc_ar,desc_en,category,price_aed,stock,chilled,image_url,demo_added)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,[id,producer,manager,p.name_ar,p.name_en,p.desc_ar,p.desc_en,p.category,p.price_aed,p.stock,p.chilled,image?`assets/${id.startsWith("tg-")?id:"tg-"+id}.png`:null,shared]);
     if(image)await db.query('INSERT INTO bot_product_images VALUES($1,$2,$3)',[id,image.type,image.bytes]);
   });
   res.status(201).json({id});
 });
 sellerRouter.put('/seller/products/:id',async(req,res)=>{
-  const {producer,sandbox:manager,judge}=await sellerScope(req);
+  const {producer,sandbox:manager,judge,shared}=await sellerScope(req);
   const id=key.parse(req.params.id),p=productInput.parse(req.body);
-  await readOnlyCheck(id,producer,judge);
+  await readOnlyCheck(id,producer,judge,shared);
   const image=p.image&&!manager?decodeImage(p.image):null;
   await transaction(async db=>{
     const edited=await db.query(`UPDATE products SET name_ar=$4,name_en=$5,desc_ar=$6,desc_en=$7,category=$8,price_aed=$9,stock=$10,chilled=$11,
@@ -112,9 +116,9 @@ sellerRouter.put('/seller/products/:id',async(req,res)=>{
   res.json({id});
 });
 sellerRouter.patch('/seller/products/:id/status',async(req,res)=>{
-  const {producer,sandbox:manager,judge}=await sellerScope(req);
+  const {producer,sandbox:manager,judge,shared}=await sellerScope(req);
   const id=key.parse(req.params.id),{archived}=z.object({archived:z.boolean()}).parse(req.body);
-  await readOnlyCheck(id,producer,judge);
+  await readOnlyCheck(id,producer,judge,shared);
   const edited=await pool.query(`UPDATE products SET archived=$4 WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NOT DISTINCT FROM $3::uuid RETURNING id`,[id,producer,manager,archived]);
   if(!edited.rowCount)throw new ApiError(404,'Listing not found','LISTING_NOT_FOUND');
   res.json({id,archived});

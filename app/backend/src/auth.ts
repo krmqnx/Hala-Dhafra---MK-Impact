@@ -87,29 +87,8 @@ router.post('/auth/demo',async(req,res)=>{
       VALUES($1,'demo',$2,$3,$4,true) RETURNING id`,[name,role,org,locale]);
     await db.query("INSERT INTO profiles(user_id,group_type,area,adults,children) VALUES($1,'family','liwa',2,2)",[user.id]);
     await db.query("INSERT INTO points_ledger(user_id,delta,reason,ref) VALUES($1,500,'welcome','profile')",[user.id]);
-    if(role!=='family'){
-      await seedVisitDemo(db,user.id,role,name);
-      return user.id as string;
-    }
-    await db.query(`WITH stock(id,quantity) AS (VALUES ('paste',28),('maamoul',4))
-      INSERT INTO products(id,producer_id,manager_user_id,name_en,name_ar,desc_en,desc_ar,price_aed,category,chilled,in_season,story_audio_url,image_url,stock)
-      SELECT 'listing-'||gen_random_uuid(),p.producer_id,$1,p.name_en,p.name_ar,p.desc_en,p.desc_ar,p.price_aed,p.category,p.chilled,p.in_season,p.story_audio_url,p.image_url,s.quantity
-      FROM products p JOIN stock s ON s.id=p.id WHERE p.producer_id='umm-salem'`,[user.id]);
-    await db.query(`WITH samples(product,days,quantity) AS (
-        VALUES ('paste',2,6),('maamoul',8,5),('paste',15,4),('paste',36,2),('maamoul',42,2)
-      ), inserted AS (
-        INSERT INTO orders(ref,user_id,items,subtotal,delivery_fee,total,ship,chilled,pay_method,points_used,points_earned,eta,created_at)
-        SELECT 'Q-'||upper(replace(gen_random_uuid()::text,'-',''))::varchar(24),$1,
-          jsonb_build_array(jsonb_build_object('id',p.id,'quantity',s.quantity,'producer_id',p.producer_id,'unit_price',p.price_aed,'ship','qafila')),
-          p.price_aed*s.quantity,0,p.price_aed*s.quantity,'qafila',p.chilled,'cash',0,0,
-          now()-make_interval(days=>s.days-3),now()-make_interval(days=>s.days)
-        FROM samples s JOIN products base ON base.id=s.product
-        JOIN products p ON p.manager_user_id=$1 AND p.name_en=base.name_en
-        RETURNING id,created_at
-      )
-      INSERT INTO order_events(order_id,stage,at)
-      SELECT id,'placed',created_at FROM inserted
-      UNION ALL SELECT id,'ready',created_at+interval '1 day' FROM inserted WHERE created_at<now()-interval '3 days'`,[user.id]);
+    // The producer role opens the shared demo store (see seller.ts); the other roles get their own sample records.
+    if(role!=='family')await seedVisitDemo(db,user.id,role,name);
     return user.id as string;
   });
   setSession(res,id);

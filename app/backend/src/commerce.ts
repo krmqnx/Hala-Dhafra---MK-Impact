@@ -30,7 +30,7 @@ export async function producerReady(db:DB, orderId:string, producer:string, acto
 export const commerceRouter=Router();
 const router=commerceRouter;
 router.get('/products',async(req,res)=>{
-  const {rows}=await pool.query(`SELECT products.id,products.producer_id,products.name_en,products.name_ar,products.desc_en,products.desc_ar,products.price_aed,products.category,products.chilled,products.in_season,products.story_audio_url,products.image_url,products.stock,products.archived,(products.manager_user_id IS NOT NULL) AS managed,p.name_en AS producer_name_en,p.name_ar AS producer_name_ar,p.type AS producer_type,p.area,p.since,(p.example AND products.id NOT LIKE 'tg-%' AND products.manager_user_id IS NULL) AS example
+  const {rows}=await pool.query(`SELECT products.id,products.producer_id,products.name_en,products.name_ar,products.desc_en,products.desc_ar,products.price_aed,products.category,products.chilled,products.in_season,products.story_audio_url,products.image_url,products.stock,products.archived,products.demo_added,(products.manager_user_id IS NOT NULL) AS managed,p.name_en AS producer_name_en,p.name_ar AS producer_name_ar,p.type AS producer_type,p.area,p.since,(p.example AND products.id NOT LIKE 'tg-%' AND products.manager_user_id IS NULL) AS example
     FROM products JOIN producers p ON p.id=producer_id WHERE (manager_user_id IS NULL OR manager_user_id=$1) AND
       ($2 OR products.manager_user_id IS NOT NULL OR NOT p.example OR products.id LIKE 'tg-%'
         OR NOT EXISTS (SELECT 1 FROM products live JOIN producers lp ON lp.id=live.producer_id

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { priceOrder, orderInput, nextQafila, youthInput, guardianStatus, buildPlan, planInput, type PricedProduct } from './domain.js';
+import { priceOrder, orderInput, nextQafila, youthInput, guardianStatus, buildPlan, planInput, schedule, driveMinutes, type PricedProduct } from './domain.js';
 const honey:PricedProduct={id:'sidr',price_aed:'132',type:'partner',producer_id:'honey',chilled:false,stock:null};
 const rutab:PricedProduct={id:'rutab',price_aed:'55',type:'elder',producer_id:'farm',chilled:true,stock:3};
 const now=new Date('2026-12-09T15:00:00Z');
@@ -33,12 +33,10 @@ test('Qafila uses Wednesday 20:00 Dubai cutoff and skips to next Thursday just a
   assert.equal(nextQafila(new Date('2026-12-10T04:00:00Z')).toISOString(),'2026-12-17T11:00:00.000Z');
 });
 test('under-18 registration requires guardian contact and starts pending',()=>{
-  const base={name:'Test Volunteer',emirates_id:'784000000000000',email:'volunteer@example.com',age:17,phone:'+971500000001',area:'Liwa',roles:['Creators'],langs:['ar'],days:[],hours_per_week:6,consent:true};
+  const base={name:'Test Volunteer',email:'volunteer@example.com',age:17,phone:'+971500000001',area:'Liwa',roles:['Creators'],langs:['ar'],days:[],hours_per_week:6,consent:true};
   assert.equal(youthInput.safeParse(base).success,false);
   assert.equal(youthInput.safeParse({...base,guardian_name:'Guardian',guardian_phone:'+971500000002'}).success,true);
-  assert.equal(youthInput.parse({...base,age:18}).emirates_id,'0000');
-  assert.equal(youthInput.safeParse({...base,age:18,emirates_id:undefined}).success,false);
-  assert.equal(youthInput.safeParse({...base,age:18,emirates_id:'12345'}).success,false);
+  assert.equal('emirates_id' in youthInput.parse({...base,age:18,emirates_id:'784000000000000'}),false,'no identity number is kept');
   assert.equal(youthInput.safeParse({...base,age:18,consent:false}).success,false);
   assert.equal(guardianStatus(17),'pending');
   assert.equal(guardianStatus(18),'not_needed');
@@ -49,4 +47,31 @@ test('trip plans use Dubai dates, booking calculation and activity order',()=>{
   assert.equal(result.rows[0].start,'2026-12-18T04:00:00.000Z');
   assert.equal(result.total,600);
   assert.equal(result.points,3000);
+});
+
+test('trip plans leave real driving time and drop what does not fit',()=>{
+  const all=['breakfast','farm','apiary','sadu','tasting','dunes'];
+  const length={breakfast:90,farm:150,apiary:120,sadu:90,tasting:60,dunes:240} as Record<string,number>;
+  for(const trip of ['half','full','weekend'] as const)for(let mask=1;mask<64;mask++){
+    const acts=all.filter((_,i)=>mask&(1<<i)), slots=schedule(acts,trip);
+    assert.ok(slots.length>0);
+    assert.equal(new Set(slots.map(s=>s.id)).size,slots.length);
+    for(const [i,slot] of slots.entries()){
+      const before=slots[i-1], first=!before||before.day!==slot.day;
+      assert.ok(slot.minute>=(slot.id==='breakfast'?480:540)&&slot.minute+length[slot.id]<=1200,JSON.stringify(slots));
+      if(slot.id==='dunes')assert.ok(slot.minute>=900);
+      if(slot.id==='breakfast')assert.ok(first);
+      if(first)assert.equal(slot.drive,0);
+      else {
+        assert.notEqual(before.id,'dunes');
+        assert.equal(slot.drive,driveMinutes(before.id,slot.id));
+        assert.ok(slot.minute>=before.minute+length[before.id]+slot.drive,JSON.stringify(slots));
+      }
+    }
+  }
+  const far=buildPlan(planInput.parse({acts:['breakfast','apiary'],date:'2026-12-18',length:'half',adults:2,children:0,budget:900}));
+  assert.equal(far.rows.length,1);
+  assert.match(far.tips[0],/Choose a longer visit/);
+  const day=buildPlan(planInput.parse({acts:['breakfast','apiary'],date:'2026-12-18',length:'full',adults:2,children:0,budget:900}));
+  assert.deepEqual(day.rows.map(r=>[r.id,r.time]),[['breakfast','08:00'],['apiary','12:10']]);
 });

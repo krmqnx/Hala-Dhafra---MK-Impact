@@ -158,7 +158,7 @@ flowchart LR
 |---|---|
 | **Arabiers Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
 | **Al Dhafra Honey** (عسل الظفرة) | Local Al Dhafra producer on the store (proof being added) |
-| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Youth as the link between producers and visitors; replied on 13 Dec 2026, testing with council youth planned for 14–15 Dec (proof being added) |
+| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Proposed cooperation on the youth roles; replied to our outreach, nothing agreed yet |
 | Courier companies | Quotes collected; letter of interest for Qafila shared with a courier partner |
 | Al Dhafra entities (youth council, Khalifa Fund, hotels and resorts, local date stores) | Contacted; follow-ups sent |
 

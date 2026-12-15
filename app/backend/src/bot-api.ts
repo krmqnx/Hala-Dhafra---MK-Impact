@@ -38,13 +38,19 @@ async function usersByPhone(db: DB, phone: string) {
     CROSS JOIN LATERAL (SELECT regexp_replace(btrim(users.phone),'[ ()-]','','g') AS clean) p
     WHERE NOT demo AND (${phoneMatch})=$1 FOR UPDATE OF users`, [phone])).rows;
 }
-type LinkedSeller = {id:string;name_ar:string;name_en:string;type:string;area:string;sandbox:string|null};
+/** The demo producer store that everyone shares. Anyone can open it, so its original products are protected. */
+export const DEMO_STORE = 'umm-salem';
+/** Permanent link code for the shared demo store (printed in the judges page QR code). It is public on purpose. */
+export const DEMO_STORE_CODE = '552026';
+const BOT_LINK = 'https://t.me/HalaBilDhafrabot?start=';
+export const demoStoreLink = () => ({code:DEMO_STORE_CODE,deep_link:BOT_LINK+DEMO_STORE_CODE,demo:true,shared:true});
+type LinkedSeller = {id:string;name_ar:string;name_en:string;type:string;area:string;sandbox:string|null;shared:boolean};
 async function linkedSeller(db: DB, chat: string): Promise<LinkedSeller> {
-  const {rows:[producer]} = await db.query(`SELECT id,name_ar,name_en,type,area,NULL::uuid AS sandbox FROM producers
+  const {rows:[producer]} = await db.query(`SELECT id,name_ar,name_en,type,area,NULL::uuid AS sandbox,false AS shared FROM producers
     WHERE telegram_chat_id=$1 FOR SHARE`, [chat]);
   if (producer) return producer;
-  // Judge / demo chats: linked to a store in a private sandbox (see 013_demo_telegram.sql).
-  const {rows:[demo]} = await db.query(`SELECT p.id,p.name_ar,p.name_en,p.type,p.area,d.sandbox_user AS sandbox
+  // Demo chats: linked to the shared demo store (no sandbox user), or to a judge account's private sandbox.
+  const {rows:[demo]} = await db.query(`SELECT p.id,p.name_ar,p.name_en,p.type,p.area,d.sandbox_user AS sandbox,d.sandbox_user IS NULL AS shared
     FROM telegram_demo_links d JOIN producers p ON p.id=d.producer_id WHERE d.chat_id=$1`, [chat]);
   if (!demo) throw new ApiError(404, 'Telegram chat is not linked', 'NOT_LINKED');
   return demo;
@@ -175,6 +181,7 @@ export async function mintTelegramCode(producer: string) {
     await db.query("DELETE FROM seller_telegram_codes WHERE expires_at<=now() OR producer_id=$1",[producer]);
     for(let attempt=0;attempt<10;attempt++){
       const code=String(randomInt(1_000_000)).padStart(6,'0');
+      if(code===DEMO_STORE_CODE)continue;
       const result=await db.query("INSERT INTO seller_telegram_codes VALUES($1,$2,now()+interval '15 minutes') ON CONFLICT DO NOTHING",
         [producer,telegramDigest(code)]);
       if(result.rowCount)return {code,expires_in:900,deep_link:'https://t.me/HalaBilDhafrabot?start='+code};
@@ -186,6 +193,7 @@ export async function mintDemoTelegramCode(producer: string, sandboxUser: string
   await pool.query('DELETE FROM telegram_demo_codes WHERE expires_at<=now() OR sandbox_user=$1',[sandboxUser]);
   for(let attempt=0;attempt<10;attempt++){
     const code=String(randomInt(1_000_000)).padStart(6,'0');
+    if(code===DEMO_STORE_CODE)continue;
     const result=await pool.query("INSERT INTO telegram_demo_codes VALUES($1,$2,$3,now()+interval '15 minutes') ON CONFLICT DO NOTHING",
       [telegramDigest(code),producer,sandboxUser]);
     if(result.rowCount&&!(await pool.query('SELECT 1 FROM seller_telegram_codes WHERE digest=$1',[telegramDigest(code)])).rowCount)
@@ -211,6 +219,14 @@ botRouter.post('/link/code',async(req,res)=>{
   const input=z.object({code:z.string().regex(/^\d{6}$/),telegram_user_id:chatId,chat_id:chatId,telegram_name:label}).parse(req.body);
   const result=await transaction(async db=>{
     await linkLock(db);
+    if(input.code===DEMO_STORE_CODE){
+      const {rows:[producer]}=await db.query('SELECT id,name_ar,name_en FROM producers WHERE id=$1',[DEMO_STORE]);
+      if(!producer)return {status:'bad_code'};
+      await db.query('UPDATE producers SET telegram_chat_id=NULL WHERE telegram_chat_id=$1',[input.chat_id]);
+      await db.query(`INSERT INTO telegram_demo_links(chat_id,producer_id,sandbox_user) VALUES($1,$2,NULL)
+        ON CONFLICT(chat_id) DO UPDATE SET producer_id=excluded.producer_id,sandbox_user=NULL,linked_at=now()`,[input.chat_id,DEMO_STORE]);
+      return {status:'linked',producer,demo:true};
+    }
     const {rows:[attempt]}=await db.query("SELECT failures FROM seller_telegram_attempts WHERE telegram_user_id=$1 AND expires_at>now()",
       [input.telegram_user_id]);
     if(attempt?.failures>=5)return {status:'bad_code'};
@@ -299,9 +315,9 @@ botRouter.post('/products', async (req,res) => {
     const seller = await linkedSeller(db,p.telegram_chat_id);
     const id = 'tg-' + randomUUID();
     await db.query(`INSERT INTO products(id,producer_id,name_ar,name_en,desc_ar,desc_en,category,price_aed,
-      unit_ar,unit_en,stock,chilled,in_season,image_url,manager_user_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      unit_ar,unit_en,stock,chilled,in_season,image_url,manager_user_id,demo_added) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [id,seller.id,p.name_ar,p.name_en,p.desc_ar,p.desc_en,p.category,p.price_aed,p.unit_ar??null,p.unit_en??null,
-        p.stock??null,p.chilled??false,p.in_season??false,`assets/${id}.png`,seller.sandbox]);
+        p.stock??null,p.chilled??false,p.in_season??false,`assets/${id}.png`,seller.sandbox,seller.shared]);
     await db.query('INSERT INTO bot_product_images VALUES($1,$2,$3)',[id,type,bytes]);
     await db.query('INSERT INTO product_approvals VALUES($1,$2,$3,$4)',
       [id,p.approval.text,p.approval.voice_file_id??null,p.approval.approved_at]);
@@ -316,8 +332,8 @@ botRouter.patch('/products/:id', async (req,res) => {
     const seller = await linkedSeller(db,p.telegram_chat_id);
     const {rows:[updated]} = await db.query(`UPDATE products SET price_aed=coalesce($3,price_aed),
       stock=coalesce($4,stock),archived=coalesce($5,archived)
-      WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NOT DISTINCT FROM $6::uuid RETURNING ${productFields}`,
-      [id,seller.id,p.price_aed??null,p.stock??null,p.archived??null,seller.sandbox]);
+      WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NOT DISTINCT FROM $6::uuid AND (demo_added OR NOT $7) RETURNING ${productFields}`,
+      [id,seller.id,p.price_aed??null,p.stock??null,p.archived??null,seller.sandbox,seller.shared]);
     if (!updated) throw new ApiError(404,'Product not found','NOT_FOUND');
     return updated;
   });
@@ -356,7 +372,7 @@ botRouter.get('/sales', async (req,res) => {
   const q = period(7).extend({include_test:z.enum(['0','1']).optional()}).parse(req.query);
   const orders = await transaction(async db => {
     const seller = await linkedSeller(db,q.telegram_chat_id);
-    return sellerOrders(db,seller.id,q.days,false,q.include_test==='1');
+    return sellerOrders(db,seller.id,q.days,false,q.include_test==='1'||seller.shared);
   });
   const products = new Map<string,{id:string;name_ar:string;quantity:number}>();
   let items_sold = 0, cents = 0, waiting_orders = 0;

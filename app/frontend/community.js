@@ -185,7 +185,8 @@ function dashboardPage(){
       return `<div class="dashboard-metrics">
         <a class="card" href="#dashboard" onclick="jumpRoleSection(event,'partner-records')"><strong>${N(upcoming.length)}</strong>${t('Upcoming bookings','حجوزات قادمة')}</a>
         <a class="card" href="#dashboard" onclick="jumpRoleSection(event,'partner-records')"><strong>${N(upcoming.reduce((sum,b)=>sum+b.adults+b.children,0))}</strong>${t('Expected guests','ضيوف متوقّعون')}</a>
-        <a class="card" href="#dashboard" onclick="jumpRoleSection(event,'partner-records')"><strong>${AED(upcoming.reduce((sum,b)=>sum+b.total_aed,0))}</strong>${t('Upcoming booking value','قيمة الحجوزات القادمة')}</a></div>`;
+        <a class="card" href="#dashboard" onclick="jumpRoleSection(event,'partner-records')"><strong>${AED(upcoming.reduce((sum,b)=>sum+b.total_aed,0))}</strong>${t('Upcoming booking value','قيمة الحجوزات القادمة')}</a>
+        <a class="card" href="#dashboard" onclick="jumpRoleSection(event,'partner-records')"><strong>${AED(upcoming.reduce((sum,b)=>sum+(b.commission_aed??b.total_aed*.05),0))}</strong>${t('Partner commission · 5%','عمولة الشريك · 5%')}</a></div>`;
     }
   };
   return `<section class="dashboard fade dashboard-${selected}"><header class="dashboard-hero photo-header"><div><h1 class="serif">${L2(view.title)}</h1><p>${u?.done?htmlText(u.name):t('Choose a dashboard to explore','اختر اللوحة التي تودّ استكشافها')}</p>

@@ -2,6 +2,8 @@
 
 Real material from our work. Personal names and phone numbers are removed.
 
+**Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](Hala-Dhafra-Evidence-Pack.pdf) (updated 15 Dec 2026): partner, shipping, outreach, meetings, **email outreach log**, partner status, Milestone 3 testers, bot test and demo video.
+
 | Folder | What is inside |
 |---|---|
 | [`partner/`](partner/) | Our partners: signed letter and messages from Arabiers Holidays; Al Dhafra Honey and the Al Dhafra Youth Council |

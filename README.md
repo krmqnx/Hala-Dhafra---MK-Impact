@@ -6,59 +6,43 @@
 
 ### Turning seasonal sales into year-round income for Al Dhafra's small producers
 
-**Team MK Impact** · Moaz Ibrahim & Kareem Bahgat<br>
-Tatweer Hackathon – Edition 2 · Community Track
+Elderly sellers and home producers list products **by sending a voice note on Telegram**. Young people from Al Dhafra help them, and a weekly **Qafila** makes delivery from the region affordable.
 
-🛒 **Live store (real version):** [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app)<br>
-🤖 **Telegram seller bot:** [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot)<br>
-<br>
+Team **MK Impact** · Moaz Ibrahim & Kareem Bahgat · Al Falah Academy<br>
+Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
-### 👉 [**Judges: click here for the 3-minute demo page**](https://hala-dhafra-store.netlify.app/judges) 👈
-
-## ▶ Live test video and real testers (Milestone 3)
-
-[![Watch the live test on YouTube](https://img.youtube.com/vi/TpJrsq1IEYg/hqdefault.jpg)](https://youtu.be/TpJrsq1IEYg)
-
-**[▶ Watch on YouTube (1:51)](https://youtu.be/TpJrsq1IEYg)**: Umm Salem sends one voice note to our Telegram assistant and her listing goes live on the store. Real screen recording, 15 Dec 2026; the seller voice is an AI-generated Emirati sample and waiting time is sped up.
-
-| Tester | How | What they tried | What they said | Signed sheet |
-|---|---|---|---|---|
-| AI Coordinator, Al Falah Academy | Live link on her phone | Website + voice selling | "Selling by voice through Telegram is what I liked most." | [Written feedback (PDF)](evidence/user-testing/feedback/Feedback-AI-Coordinator.pdf) |
-| Khaled Mostafa, Arabic teacher | Live link | Browsed products, placed a test order | "Ease of the website." | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-1-signed.pdf) |
-| Maha Fathy, Arabic teacher | Live link | Browsed the website and products | — | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-2-signed.pdf) |
-| Aya, Mathematics teacher | Video call | Browsed products, placed a test order | "User-friendly interface, well-organized layout, and innovative use of technology." | [PDF](evidence/user-testing/feedback/Tester-Mathematics-Teacher-signed.pdf) |
-| Neama Atta, Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | Suggestions on the sheet | [PDF](evidence/user-testing/feedback/Tester-Pharmacist-signed.pdf) |
-
-More: [evidence/user-testing/](evidence/user-testing/)
-
-
-<sub>Sign-in accounts, a guided tour, the Telegram bot, test results and a feedback form, in English and Arabic.</sub><br>
-<sub>First demo: [hala-dhafra.netlify.app](https://hala-dhafra.netlify.app)</sub>
+[![Judges page](https://img.shields.io/badge/▶_Judges_page-3_minutes-0b6e8a)](https://hala-dhafra-store.netlify.app/judges)
+[![Live store](https://img.shields.io/badge/Live_store-open-2fb39b)](https://hala-dhafra-store.netlify.app)
+[![Demo video](https://img.shields.io/badge/▶_Demo_video-1:51-c4302b)](https://youtu.be/TpJrsq1IEYg)
+[![Telegram bot](https://img.shields.io/badge/Telegram_bot-@HalaBilDhafrabot-26A5E4)](https://t.me/HalaBilDhafrabot)
+[![Bot tests](https://img.shields.io/badge/Bot_tests-41%2F41_passing-16825d)](evidence/bot-test-2026-12-12/)
+[![Testers](https://img.shields.io/badge/Real_testers-5-E9A23B)](#-real-people-who-tested-it)
 
 </div>
 
----
+> **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem), online payment and the Qafila courier contract are not live yet.
 
-## ⚡ Quick links for judges
-
-**Partnership proof:** [partnership-proof/](partnership-proof/) · **Evidence Pack (one PDF):** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf)
+## 🎯 Judges: start here (3 minutes)
 
 | | |
 |---|---|
-| **Demo page for judges** | [**hala-dhafra-store.netlify.app/judges**](https://hala-dhafra-store.netlify.app/judges) |
-| Live store | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) |
-| Store source code | [`app/`](app/) |
-| Telegram seller bot source code | [`telegram-bot/`](telegram-bot/) |
-| Bot test report (41 tests, all passing) | [`evidence/bot-test-2026-12-12/`](evidence/bot-test-2026-12-12/) · [PDF](evidence/bot-test-2026-12-12/Hala-Dhafra-Bot-Test-Report.pdf) |
-| Partners | [`evidence/partner/`](evidence/partner/) |
-| User testing (Milestone 3): feedback and bot video | [`evidence/user-testing/`](evidence/user-testing/) |
-| All evidence | [`evidence/`](evidence/) |
-| Existing solutions and what is new | [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) |
-| AI tools used | [`docs/AI-TOOLS.md`](docs/AI-TOOLS.md) |
+| ▶ **Watch it working** | [Demo video, 1:51](https://youtu.be/TpJrsq1IEYg): Umm Salem sends one voice note and her listing goes live |
+| 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |
+| 🤖 **Try selling by voice** | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo and a voice note |
+| 🛒 **Live store** | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) · one click as [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) |
+| 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays |
+| 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
+| 🧪 **Bot test report** | [41 of 41 tests passing, median reply 13.3 s](evidence/bot-test-2026-12-12/) |
+
+[![Watch the demo on YouTube](docs/media/video-thumbnail.jpg)](https://youtu.be/TpJrsq1IEYg)
 
 | Home | Shop: QR story store |
 |---|---|
 | ![Home page](docs/screenshots/01-home.png) | ![Shop](docs/screenshots/02-shop.png) |
+
+## Contents
+
+[Problem](#-the-problem) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
 
 ---
 
@@ -100,7 +84,7 @@ flowchart LR
 - Seasonal and chilled products are clearly tagged.
 
 ### 2. Sell on Telegram (AI seller agent)
-- The producer sends a **photo and a voice note** to the «الظفرة» Telegram bot.
+- The producer sends a **photo and a voice note** to our Telegram bot [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot).
 - The agent reads the photo, transcribes the Emirati-dialect voice note, drafts the listing (title, description, story, price check against similar products) in Arabic and English, then **reads a summary back by voice**.
 - Nothing is published without the seller's approval ("إيه، انشره" is understood as yes, and the approval is logged).
 - Published products get a QR, and a youth helper is notified to take real photos.
@@ -121,7 +105,7 @@ flowchart LR
 - Orders from many homes are collected at one point in Al Dhafra and shipped together **every Thursday** to Abu Dhabi and Dubai.
 - Average delivery cost for the buyer: **about 15 AED** per order, much lower than single-parcel courier prices from the region.
 - Chilled vehicle for food; a countdown shows the next Qafila.
-- Delivery itself is done by a licensed courier partner.
+- Delivery itself will be done by a licensed courier partner (not signed yet; a letter-of-interest form is ready).
 
 ### 6. Monthly Household Basket
 - A recurring basket: the customer picks **any products and quantities** from Al Dhafra producers.
@@ -152,7 +136,19 @@ Each claim can be checked with the link next to it.
 | Single-parcel delivery from Al Dhafra is expensive or not offered: a real courier invoice charged **40 AED delivery on 220 AED of goods** (and 25 AED on 100 AED); DHL showed **no service** from Beda Zayed | [Shipping evidence](evidence/shipping/) |
 | The Qafila brings delivery to **about 15 AED per order** by collecting orders weekly | Business model in [docs/Hala-Dhafra-Business-Model.pdf](docs/Hala-Dhafra-Business-Model.pdf) (estimate, not yet tested with a courier) |
 | **85%** of every sale goes to the Al Dhafra producer or host family | [Business model](#-business-model); the bot's `/report` shows the seller's 85% share |
-| Real people could use it: **5 testers**, 3 placed test orders | [Signed sheets and feedback](evidence/user-testing/feedback/) |
+| Real people could use it: **5 testers**, 3 placed test orders | [Testers](#-real-people-who-tested-it) |
+
+## 🧪 Real people who tested it
+
+Milestone 3, 14–15 December 2026. Every tester agreed to their name and signed sheet being published. Files: [evidence/user-testing/feedback/](evidence/user-testing/feedback/).
+
+| Tester | How | What they tried | What they said | Signed sheet |
+|---|---|---|---|---|
+| AI Coordinator, Al Falah Academy | Live link on her phone | Website + voice selling | "Selling by voice through Telegram is what I liked most." | [Written feedback (PDF)](evidence/user-testing/feedback/Feedback-AI-Coordinator.pdf) |
+| Khaled Mostafa, Arabic teacher | Live link | Browsed products, placed a test order | "Ease of the website." | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-1-signed.pdf) |
+| Maha Fathy, Arabic teacher | Live link | Browsed the website and products | — | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-2-signed.pdf) |
+| Aya, Mathematics teacher | Video call | Browsed products, placed a test order | "User-friendly interface, well-organized layout, and innovative use of technology." | [PDF](evidence/user-testing/feedback/Tester-Mathematics-Teacher-signed.pdf) |
+| Neama Atta, Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | Suggestions on the sheet | [PDF](evidence/user-testing/feedback/Tester-Pharmacist-signed.pdf) |
 
 ## 🛠️ Feasibility and deployment
 
@@ -263,6 +259,7 @@ See [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) for the solutions
 ## 📁 Repository structure
 
 ```
+partnership-proof/  signed partnership letter and evidence pack (link for judges)
 app/           source code of the live store (frontend + backend + database migrations)
 telegram-bot/  source code of the Telegram seller bot
 assets/        logos

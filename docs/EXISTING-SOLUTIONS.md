@@ -16,4 +16,8 @@
 - **Dhafra Youth** collect orders, help sellers and host visits, and earn a share.
 - **85% of every sale stays with Al Dhafra's people.**
 
+## Other teams in this hackathon
+
+In our scan of about 400 public repositories (16 Dec 2026), a few other Community teams also turn a voice note into a product listing. Our differences: a live Telegram bot tested end to end (41 of 41), the Qafila for delivery from the region, the Dhafra Youth roles, and a signed tour-operator partner.
+
 *Sources: public information from Khalifa Fund / Sougha, ADAFSA / Agthia (eZad), Gulf News, The National, Entrepreneur Middle East and the app stores. Checked December 2026.*

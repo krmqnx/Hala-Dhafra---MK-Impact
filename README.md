@@ -22,6 +22,14 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 > **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem), online payment and the Qafila courier contract are not live yet.
 
+### The problem in numbers
+
+**Main problem: Al Dhafra's small producers earn for a few days a year, not all year.** Hundreds of thousands of people visit the region every year (Tatweer challenge brief), and tour groups come every week from September to April (our partner Arabiers Holidays), but a visitor buys once at a booth and the connection is lost.
+
+- **Delivery from Al Dhafra is costly or missing:** a real courier invoice charged **40 AED delivery on 220 AED of goods (18%)** and **25 AED on 100 AED (25%)**; DHL showed **no service** from Beda Zayed ([invoices and quotes](evidence/shipping/)).
+- **A local producer confirms it:** Al Dhafra Honey's owner told us delivery can cost him **about 50 AED**, and a chilled vehicle much more (video meeting, 9 Dec 2026).
+- **Selling online is hard for them:** elderly sellers and home producers have no online store and no time or skills for apps and social media, which is why selling starts with **one voice note**.
+
 ## 🎯 Judges: start here (3 minutes)
 
 | | |
@@ -30,7 +38,8 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |
 | 🤖 **Try selling by voice** | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo and a voice note |
 | 🛒 **Live store** | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) · one click as [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) |
-| 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays |
+| 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from **Arabiers Holidays**, a tour operator running trips to Liwa and Al Dhafra |
+| 🔍 **What already exists** | [4 existing solutions and what is new in Hala Dhafra](#-existing-solutions-and-what-is-new) |
 | 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
 | 🧑‍⚖️ **Judges guide** | [JUDGES.md](JUDGES.md): what to check, what is real, what is sample |
 | 🧪 **Bot test report** | [41 of 41 tests passing, median reply 13.3 s](evidence/bot-test-2026-12-12/) |
@@ -43,7 +52,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 ## Contents
 
-[Problem](#-the-problem) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
+[Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Existing solutions](#-existing-solutions-and-what-is-new) · [Repository](#-repository-structure)
 
 ---
 
@@ -283,9 +292,18 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 
 ---
 
-## 🔍 Existing Solutions
+## 🔍 Existing solutions and what is new
 
-See [`docs/EXISTING-SOLUTIONS.md`](docs/EXISTING-SOLUTIONS.md) for the solutions that already exist (Sougha, eZad, home-food apps and festival markets) and what makes Hala Dhafra different.
+| Existing solution | What it does | What it leaves open for Al Dhafra's small producers |
+|---|---|---|
+| **Sougha** (Khalifa Fund) | Trains Emirati artisans and sells heritage crafts at kiosks, festivals and online | Crafts only, chosen by Sougha; no food or dates, no store per producer, no delivery from Al Dhafra homes |
+| **eZad** (ADAFSA with Al Foah / Agthia) | Online platform for trading dates in bulk | Built for wholesale, not for a visitor who wants 1 kg from one farm |
+| **Home-food apps** (e.g. home kitchens on talabat) | Licensed home cooks sell meals with same-day delivery | City-based; Liwa and Ghayathi are not covered or cost too much; the seller must run the app |
+| **Festival markets** (Liwa Date Festival, Liwa International Festival) | Families sell directly to visitors | Sales stop when the festival ends, which is the exact gap we target |
+
+**What is new in Hala Dhafra:** selling by **one voice note on Telegram** (nothing is published until the seller approves by voice), the producer's own story on the store page, a weekly **Qafila** that brings delivery to about 15 AED per order (estimate), and **Dhafra Youth** who help sellers and earn a share. **85%** of every sale stays with the Al Dhafra family.
+
+**In this hackathon:** a few other Community teams also turn a voice note into a product listing. Our differences: a live Telegram bot that passed 41 of 41 end-to-end tests, the Qafila for delivery from the region, the Dhafra Youth roles, and a signed partner that brings visitors to Liwa. Full list: [docs/EXISTING-SOLUTIONS.md](docs/EXISTING-SOLUTIONS.md).
 
 ---
 

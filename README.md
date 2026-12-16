@@ -32,6 +32,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | 🛒 **Live store** | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) · one click as [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) |
 | 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays |
 | 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
+| 🧑‍⚖️ **Judges guide** | [JUDGES.md](JUDGES.md): what to check, what is real, what is sample |
 | 🧪 **Bot test report** | [41 of 41 tests passing, median reply 13.3 s](evidence/bot-test-2026-12-12/) |
 
 [![Watch the demo on YouTube](docs/media/video-thumbnail.jpg)](https://youtu.be/TpJrsq1IEYg)
@@ -42,7 +43,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 ## Contents
 
-[Problem](#-the-problem) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
+[Problem](#-the-problem) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
 
 ---
 
@@ -150,6 +151,16 @@ Milestone 3, 14–15 December 2026. Every tester agreed to their name and signed
 | Aya, Mathematics teacher | Video call | Browsed products, placed a test order | "User-friendly interface, well-organized layout, and innovative use of technology." | [PDF](evidence/user-testing/feedback/Tester-Mathematics-Teacher-signed.pdf) |
 | Neama Atta, Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | Suggestions on the sheet | [PDF](evidence/user-testing/feedback/Tester-Pharmacist-signed.pdf) |
 
+## 📚 What we learned
+
+The full list, with what we changed for each lesson: **[LEARNED.md](LEARNED.md)**.
+
+- **Our AI coordinator:** voice selling is the strongest part, so it now leads; get real families to try it; label illustrative photos; explain who pays for points and who runs the platform.
+- **Testers:** buyers find the store easy; the seller side is what we must prove with real producers.
+- **Arabiers Holidays:** visitors come every week for eight months, not only at festivals.
+- **Al Dhafra Honey:** delivery can cost him about 50 AED; he called the Qafila idea very good.
+- **Our bot tests:** replies went from up to 96 s to a median of 13.3 s.
+
 ## 🛠️ Feasibility and deployment
 
 - **Already running:** store on Netlify, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
@@ -231,6 +242,26 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 
 ## 🗺️ Roadmap
 
+| Checkpoint | Date | Status |
+|---|---|---|
+| Check-in 1: team, track and problem | 5 Dec 2026 | ✅ Submitted |
+| Check-in 2: plan and first piece of work | 10 Dec 2026 | ✅ Submitted |
+| Milestone 3: working core, 2+ real testers | 15 Dec 2026 | ✅ Submitted (5 testers, demo video) |
+| **Final submission** | **19 Dec 2026** | ⏳ In progress |
+
+### To-do before the final submission (19 December)
+
+- [x] Partnership proof folder and Evidence Pack PDF
+- [x] What we learned from every tester and partner ([LEARNED.md](LEARNED.md))
+- [x] Judges guide ([JUDGES.md](JUDGES.md))
+- [ ] Fix the bot sometimes sending the "published" message twice
+- [ ] Al Dhafra Honey lists real products by voice
+- [ ] Written answer: who pays for the points, and what the seller and hotel gain
+- [ ] Final form: project text, working MVP link, partnership proof link
+
+<details>
+<summary>Everything done so far</summary>
+
 - [x] Problem and target groups defined
 - [x] Check-in 1 submitted
 - [x] Partner signed (Arabiers Holidays)
@@ -247,6 +278,8 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [ ] Survey to 15–20 responses
 - [ ] A partner based inside Al Dhafra
 - [ ] Future: UAE PASS sign-in, shared storage points for producers
+
+</details>
 
 ---
 

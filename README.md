@@ -212,7 +212,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 |---|---|
 | **Arabiers Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
 | **Al Dhafra Honey** (عسل الظفرة) | Local Al Dhafra producer. Video meeting with the owner on 9 Dec: delivery can cost him about 50 AED and he called the Qafila idea very good. Partnership letter not sent yet |
-| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Replied to our email on 9 Dec and met us on 10 Dec about the youth roles; has not agreed to be a partner |
+| **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Replied to our email on 9 Dec 2026 and offered to coordinate; no meeting has taken place and there is no agreement, so it is not a partner |
 | Courier companies | Quotes and invoices collected (see Evidence); a one-page Qafila letter-of-interest form is ready for couriers to fill in |
 | Al Dhafra entities (Khalifa Fund, 6 hotels and resorts, Abu Dhabi Chamber, local date stores) | Contacted by email, phone and WhatsApp; follow-ups sent on 8 Dec. Full log with results in the [Evidence Pack](evidence/Hala-Dhafra-Evidence-Pack.pdf) |
 

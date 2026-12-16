@@ -10,6 +10,6 @@
 | 🎥 [Recording of our first meeting](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing) | Meeting with Arabiers Holidays |
 | [**Hala-Dhafra-Evidence-Pack.pdf**](Hala-Dhafra-Evidence-Pack.pdf) | All evidence in one PDF, incl. the outreach log and partner status |
 
-**Other local contacts:** Al Dhafra Honey (video meeting with the owner on 9 Dec 2026; partnership letter not sent yet) and the Al Dhafra Youth Council (replied to our email on 9 Dec; no meeting or agreement, so not a partner). Details: [evidence/partner/](../evidence/partner/).
+**Other local contacts:** Al Dhafra Honey (video meeting with the owner on 9 Dec 2026; partnership letter not sent yet) and the Al Dhafra Youth Council (replied to our email on 9 Dec, and the council chair called us to say the council is interested; no formal agreement yet). Details: [evidence/partner/](../evidence/partner/).
 
 Personal phone numbers and emails are hidden.

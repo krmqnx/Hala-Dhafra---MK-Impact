@@ -22,13 +22,13 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 > **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem), online payment and the Qafila courier contract are not live yet.
 
-### The problem in numbers
+### The problem
 
-**Main problem: Al Dhafra's small producers earn for a few days a year, not all year.** Hundreds of thousands of people visit the region every year (Tatweer challenge brief), and tour groups come every week from September to April (our partner Arabiers Holidays), but a visitor buys once at a booth and the connection is lost.
+**When the visitor leaves Al Dhafra, the sale ends.** Elderly sellers and home producers sell well for a few days at the festival booth, then have no easy way to keep selling.
 
-- **Delivery from Al Dhafra is costly or missing:** a real courier invoice charged **40 AED delivery on 220 AED of goods (18%)** and **25 AED on 100 AED (25%)**; DHL showed **no service** from Beda Zayed ([invoices and quotes](evidence/shipping/)).
-- **A local producer confirms it:** Al Dhafra Honey's owner told us delivery can cost him **about 50 AED**, and a chilled vehicle much more (video meeting, 9 Dec 2026).
-- **Selling online is hard for them:** elderly sellers and home producers have no online store and no time or skills for apps and social media, which is why selling starts with **one voice note**.
+- **No way to keep selling:** no online store, and apps or social media are too hard for an elderly seller.
+- **Delivery from the region is costly or missing:** a courier charged **40 AED on a 220 AED order (18%)**; DHL offered **no service** from Beda Zayed ([evidence](evidence/shipping/)).
+- **The visitors are there:** hundreds of thousands visit Al Dhafra every year, and tour groups come every week from September to April.
 
 ## 🎯 Judges: start here (3 minutes)
 
@@ -58,15 +58,19 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 ## 📍 The Problem
 
-**Challenge:** Tatweer Hackathon Edition 2, **Community track**: a real problem of a real group in the Al Dhafra Region. **Situation:** a UAE tour operator running trips to Liwa (our partner Arabiers Holidays) told us that groups of local and international visitors arrive every week for about eight months, September to April, with festivals as the peak, yet local families earn very little from this steady flow.
+**Main problem:** Al Dhafra's elderly sellers, productive families and artisans can only sell while the visitor is standing in front of them. When the visitor goes home, the sale and the connection end, so their income lasts a few days a year.
 
-| | |
-|---|---|
-| **Place** | Liwa and the wider Al Dhafra Region (Madinat Zayed, Ruwais, Ghayathi, Mirfa), around seasonal events such as the Liwa Date Festival and the Liwa International Festival. |
-| **People** | **Elderly sellers, productive families (home-based producers) and handmade artisans** who sell dates, food and crafts from festival booths, farms, homes and small studios. |
-| **Pain** | Income is **seasonal and fragile**. Tourist trips to the region run mostly from September to April, a visitor buys once and the connection is lost. Most producers have no online store and no time or skills for social media, and couriers either charge a lot for single parcels from Al Dhafra or do not cover it at all. |
+**Why it happens:**
 
-> A producer with a great product and a real story earns well for a few days a year, and very little for the rest of it.
+| | What we found | Source |
+|---|---|---|
+| 1. **No way to keep selling** | Most of these producers have no online store, and running an app or social media is too hard, especially for elderly sellers | Our own observation, still to be confirmed with more producers |
+| 2. **Delivery from the region is costly or missing** | A courier charged **40 AED delivery on 220 AED of goods (18%)** and **25 AED on 100 AED (25%)**; DHL showed **no service** from Beda Zayed; Al Dhafra Honey's owner said delivery can cost him **about 50 AED**, more for chilled food | [Invoices and quotes](evidence/shipping/), video meeting 9 Dec 2026 |
+| 3. **The visitors are already there** | **Hundreds of thousands** of people visit Al Dhafra every year, and tour groups arrive **every week from September to April**, not only at festivals | Tatweer challenge brief; Arabiers Holidays |
+
+**Who and where:** elderly sellers, productive families and artisans who sell dates, food and crafts in Liwa, Madinat Zayed, Ghayathi, Ruwais and Mirfa.
+
+> **Our idea in one line:** a seller sends **one voice note** and the product is online, so the visitor can keep buying all year, and the weekly **Qafila** makes delivery from Al Dhafra affordable.
 
 ---
 
@@ -298,12 +302,11 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 |---|---|---|
 | **Sougha** (Khalifa Fund) | Trains Emirati artisans and sells heritage crafts at kiosks, festivals and online | Crafts only, chosen by Sougha; no food or dates, no store per producer, no delivery from Al Dhafra homes |
 | **eZad** (ADAFSA with Al Foah / Agthia) | Online platform for trading dates in bulk | Built for wholesale, not for a visitor who wants 1 kg from one farm |
-| **Home-food apps** (e.g. home kitchens on talabat) | Licensed home cooks sell meals with same-day delivery | City-based; Liwa and Ghayathi are not covered or cost too much; the seller must run the app |
+| **Home-kitchen apps** (e.g. EMAR EAT; talabat for licensed home projects) | Licensed home cooks sell meals and sweets through an app | City-based delivery; the seller must run the app; not built for selling to a visitor after a trip to Al Dhafra |
 | **Festival markets** (Liwa Date Festival, Liwa International Festival) | Families sell directly to visitors | Sales stop when the festival ends, which is the exact gap we target |
 
 **What is new in Hala Dhafra:** selling by **one voice note on Telegram** (nothing is published until the seller approves by voice), the producer's own story on the store page, a weekly **Qafila** that brings delivery to about 15 AED per order (estimate), and **Dhafra Youth** who help sellers and earn a share. **85%** of every sale stays with the Al Dhafra family.
 
-**In this hackathon:** a few other Community teams also turn a voice note into a product listing. Our differences: a live Telegram bot that passed 41 of 41 end-to-end tests, the Qafila for delivery from the region, the Dhafra Youth roles, and a signed partner that brings visitors to Liwa. Full list: [docs/EXISTING-SOLUTIONS.md](docs/EXISTING-SOLUTIONS.md).
 
 ---
 

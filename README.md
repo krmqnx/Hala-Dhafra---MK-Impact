@@ -23,7 +23,7 @@ Tatweer Hackathon – Edition 2 · Community Track
 
 | Tester | How | What they tried | What they said | Signed sheet |
 |---|---|---|---|---|
-| AI Coordinator, Al Falah Academy | Live link on her phone | Website + voice selling | "Selling by voice through Telegram is what I liked most." | WhatsApp messages |
+| AI Coordinator, Al Falah Academy | Live link on her phone | Website + voice selling | "Selling by voice through Telegram is what I liked most." | [Written feedback (PDF)](evidence/user-testing/feedback/Feedback-AI-Coordinator.pdf) |
 | Khaled Mostafa, Arabic teacher | Live link | Browsed products, placed a test order | "Ease of the website." | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-1-signed.pdf) |
 | Maha Fathy, Arabic teacher | Live link | Browsed the website and products | — | [PDF](evidence/user-testing/feedback/Tester-Arabic-Teacher-2-signed.pdf) |
 | Aya, Mathematics teacher | Video call | Browsed products, placed a test order | "User-friendly interface, well-organized layout, and innovative use of technology." | [PDF](evidence/user-testing/feedback/Tester-Mathematics-Teacher-signed.pdf) |
@@ -63,6 +63,8 @@ More: [evidence/user-testing/](evidence/user-testing/)
 ---
 
 ## 📍 The Problem
+
+**Challenge:** Tatweer Hackathon Edition 2, **Community track**: a real problem of a real group in the Al Dhafra Region. **Situation:** a UAE tour operator running trips to Liwa (our partner Arabiers Holidays) told us that groups of local and international visitors arrive every week for about eight months, September to April, with festivals as the peak, yet local families earn very little from this steady flow.
 
 | | |
 |---|---|
@@ -138,6 +140,41 @@ flowchart LR
 
 ### 9. Impact dashboard
 - Anonymised numbers: income generated, off-season orders, reorders and shipping savings.
+
+## ✅ Impact and testable claims
+
+Each claim can be checked with the link next to it.
+
+| Claim | How to check it |
+|---|---|
+| A seller can list a product with **one voice note and a photo**, no typing, and it goes live on the store after they approve | [Demo video](https://youtu.be/TpJrsq1IEYg) · try [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) |
+| The Telegram bot passed **41 of 41** end-to-end tests on the live bot and store; median reply **13.3 s**, 90% under 18.4 s, every reply as a voice note | [Bot test report](evidence/bot-test-2026-12-12/) |
+| Single-parcel delivery from Al Dhafra is expensive or not offered: a real courier invoice charged **40 AED delivery on 220 AED of goods** (and 25 AED on 100 AED); DHL showed **no service** from Beda Zayed | [Shipping evidence](evidence/shipping/) |
+| The Qafila brings delivery to **about 15 AED per order** by collecting orders weekly | Business model in [docs/Hala-Dhafra-Business-Model.pdf](docs/Hala-Dhafra-Business-Model.pdf) (estimate, not yet tested with a courier) |
+| **85%** of every sale goes to the Al Dhafra producer or host family | [Business model](#-business-model); the bot's `/report` shows the seller's 85% share |
+| Real people could use it: **5 testers**, 3 placed test orders | [Signed sheets and feedback](evidence/user-testing/feedback/) |
+
+## 🛠️ Feasibility and deployment
+
+- **Already running:** store on Netlify, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
+- **What sellers need:** only Telegram on their phone, and a voice note in their own dialect. No forms, no typing, no app to learn.
+- **Who runs it:** an operator (a local government entity or social enterprise) keeps 8% of each sale to cover hosting, payments and support; Dhafra youth help sellers with photos and Qafila collection.
+- **Known limits:** sellers in the demo are sample accounts; online payment and the Qafila courier contract are not live yet; the bot sometimes sends the "published" message twice (being fixed).
+
+## 📈 Scalability
+
+- New sellers join through the same bot, with no setup cost per seller.
+- The model (voice listing + youth helpers + weekly consolidated delivery) can be copied to other remote areas with seasonal visitors, for example Hatta, the East Coast or Al Ain's oases.
+- The store and bot already work in Arabic and English, so the same platform can serve visitors from abroad.
+
+## ▶️ How to run or verify it
+
+1. Open the **judges page**: https://hala-dhafra-store.netlify.app/judges (no password).
+2. Enter as a seller or a buyer with one click: [seller](https://hala-dhafra-store.netlify.app/?demo=family) · [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor).
+3. Open [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) on Telegram, send a product photo and a voice note, and approve the draft.
+4. Run the store locally: see [`app/README.md`](app/README.md) (`cd app/backend && npm ci --include=dev && npm run local`, then open http://localhost:3000/#login).
+
+---
 
 ## 💭 More ideas (planned, not built yet)
 

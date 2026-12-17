@@ -38,5 +38,4 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 
 - No real producer has listed products yet; Al Dhafra Honey is the next step.
 - The Qafila's 15 AED per order is an estimate; no courier has signed.
-- The bot sometimes sends the "published" message twice (being fixed).
 - The Al Dhafra Youth Council is interested but has not signed anything.

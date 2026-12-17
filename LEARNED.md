@@ -44,4 +44,4 @@ Source: [signed sheets](evidence/user-testing/feedback/)
 Source: [bot test report](evidence/bot-test-2026-12-12/)
 
 - Before our fixes, voice replies took **13 to 96 seconds**; after them, the median is **13.3 s** and 41 of 41 tests pass.
-- While testing we found the bot sometimes sends the "published" message twice; fixing it is on our to-do list.
+- While testing we found the bot sometimes sent the "published" message twice; we fixed it before the final submission.

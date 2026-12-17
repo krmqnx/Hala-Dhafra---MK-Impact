@@ -181,7 +181,7 @@ The full list, with what we changed for each lesson: **[LEARNED.md](LEARNED.md)*
 - **Already running:** store on Netlify, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
 - **What sellers need:** only Telegram on their phone, and a voice note in their own dialect. No forms, no typing, no app to learn.
 - **Who runs it:** an operator (a local government entity or social enterprise) keeps 8% of each sale to cover hosting, payments and support; Dhafra youth help sellers with photos and Qafila collection.
-- **Known limits:** sellers in the demo are sample accounts; online payment and the Qafila courier contract are not live yet; the bot sometimes sends the "published" message twice (being fixed).
+- **Known limits:** sellers in the demo are sample accounts; online payment and the Qafila courier contract are not live yet.
 
 ## 📈 Scalability
 
@@ -262,17 +262,7 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 | Check-in 1: team, track and problem | 5 Dec 2026 | ✅ Submitted |
 | Check-in 2: plan and first piece of work | 10 Dec 2026 | ✅ Submitted |
 | Milestone 3: working core, 2+ real testers | 15 Dec 2026 | ✅ Submitted (5 testers, demo video) |
-| **Final submission** | **19 Dec 2026** | ⏳ In progress |
-
-### To-do before the final submission (19 December)
-
-- [x] Partnership proof folder and Evidence Pack PDF
-- [x] What we learned from every tester and partner ([LEARNED.md](LEARNED.md))
-- [x] Judges guide ([JUDGES.md](JUDGES.md))
-- [ ] Fix the bot sometimes sending the "published" message twice
-- [ ] Al Dhafra Honey lists real products by voice
-- [ ] Written answer: who pays for the points, and what the seller and hotel gain
-- [ ] Final form: project text, working MVP link, partnership proof link
+| **Final submission** | **19 Dec 2026** | ✅ This version |
 
 <details>
 <summary>Everything done so far</summary>
@@ -288,8 +278,9 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [x] Bot answers in Arabic or English, following the seller's language
 - [x] Demo page for judges with tester feedback form
 - [x] Tested by 5 real people (Milestone 3, 14–15 Dec)
-- [ ] Fix the bot sometimes sending the "published" message twice
+- [x] Fixed the bot sending the "published" message twice
 - [ ] Al Dhafra Honey lists real products by voice
+- [ ] Written answer: who pays for the points, and what the seller and hotel gain
 - [ ] Testing with real producers from the target groups
 - [ ] Survey to 15–20 responses
 - [x] A partner based inside Al Dhafra (Al Dhafra Honey)

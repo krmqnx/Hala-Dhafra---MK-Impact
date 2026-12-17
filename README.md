@@ -242,7 +242,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 
 All evidence is in [`/evidence`](evidence) (personal names and phone numbers removed). **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 15 Dec 2026).
 
-- **Partners:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing) · 🎥 [recording of our 9 Dec meeting where Al Dhafra Honey agreed to partner](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) · 🎥 [recording of our meeting with Al Dhafra Honey, 9 Dec 2026](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing)
+- **Partners:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing) · 🎥 [recording of our 9 Dec meeting where Al Dhafra Honey agreed to partner](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing)
 - **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered
 - **Outreach:** [messages to Al Dhafra stores](evidence/outreach)
 - **Team meetings:** [screenshots of demo walkthroughs](evidence/meetings)

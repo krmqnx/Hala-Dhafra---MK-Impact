@@ -17,6 +17,7 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 
 | Minute | Do this | You should see |
 |---|---|---|
+| 0 | Watch the [final video](https://youtu.be/AdOaROr-QA8) | The full story of Hala Dhafra |
 | 1 | Watch the [demo video (1:51)](https://youtu.be/TpJrsq1IEYg) | Umm Salem sends one voice note and her listing goes live |
 | 2 | Open the [judges page](https://hala-dhafra-store.netlify.app/judges) and enter as a [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) | The real store; no password needed |
 | 3 | Open [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) on Telegram and send a product photo and a voice note | A draft listing read back to you by voice; it goes live only when you approve |

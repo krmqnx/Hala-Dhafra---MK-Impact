@@ -11,7 +11,7 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 | Live store: accounts, seller approval, products, orders, Arabic and English | Sellers are sample accounts (e.g. Umm Salem) | Online card payment |
 | Telegram voice bot: photo + voice note → listing in Arabic and English → seller approves → live on the store | Some product photos are illustrative and labelled | Qafila courier contract |
 | Bot replies by voice; 41 of 41 end-to-end tests passing | Points and the membership card are a demo | Real producers selling (next step) |
-| 5 real testers with signed sheets; signed partner (Arabiers Holidays) | | |
+| 5 real testers with signed sheets; signed partner (Arabiers Holidays); Al Dhafra Honey agreed to partner in a recorded meeting | | |
 
 ## Check it in 3 minutes
 
@@ -26,6 +26,7 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 | Claim | Proof |
 |---|---|
 | Signed partner: Arabiers Holidays | [partnership-proof/](partnership-proof/) |
+| Partner in Al Dhafra: Al Dhafra Honey (agreed in a recorded meeting, 9 Dec 2026) | 🎥 [recording of the meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) |
 | The bot works end to end (41/41, median reply 13.3 s) | [Bot test report](evidence/bot-test-2026-12-12/) |
 | 5 real people tried it | [Signed sheets and feedback](evidence/user-testing/feedback/) |
 | Delivery from Al Dhafra is costly or not offered | [Courier invoices and DHL quote](evidence/shipping/) |

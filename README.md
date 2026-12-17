@@ -38,7 +38,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |
 | 🤖 **Try selling by voice** | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo and a voice note |
 | 🛒 **Live store** | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) · one click as [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) |
-| 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from **Arabiers Holidays**, a tour operator running trips to Liwa and Al Dhafra |
+| 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from **Arabiers Holidays**, a tour operator running trips to Liwa and Al Dhafra, and the 🎥 [recording of the meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) where **Al Dhafra Honey**, a producer in Al Dhafra, agreed to partner with us |
 | 🔍 **What already exists** | [4 existing solutions and what is new in Hala Dhafra](#-existing-solutions-and-what-is-new) |
 | 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
 | 🧑‍⚖️ **Judges guide** | [JUDGES.md](JUDGES.md): what to check, what is real, what is sample |
@@ -65,7 +65,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | | What we found | Source |
 |---|---|---|
 | 1. **No way to keep selling** | Most of these producers have no online store, and running an app or social media is too hard, especially for elderly sellers | Our own observation, still to be confirmed with more producers |
-| 2. **Delivery from the region is costly or missing** | A courier charged **40 AED delivery on 220 AED of goods (18%)** and **25 AED on 100 AED (25%)**; DHL showed **no service** from Beda Zayed; Al Dhafra Honey's owner said delivery can cost him **about 50 AED**, more for chilled food | [Invoices and quotes](evidence/shipping/), video meeting 9 Dec 2026 |
+| 2. **Delivery from the region is costly or missing** | A courier charged **40 AED delivery on 220 AED of goods (18%)** and **25 AED on 100 AED (25%)**; DHL showed **no service** from Beda Zayed; Al Dhafra Honey's owner said delivery can cost him **about 50 AED**, more for chilled food | [Invoices and quotes](evidence/shipping/), [video meeting 9 Dec 2026](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) |
 | 3. **The visitors are already there** | **Hundreds of thousands** of people visit Al Dhafra every year, and tour groups arrive **every week from September to April**, not only at festivals | Tatweer challenge brief; Arabiers Holidays |
 
 **Who and where:** elderly sellers, productive families and artisans who sell dates, food and crafts in Liwa, Madinat Zayed, Ghayathi, Ruwais and Mirfa.
@@ -231,7 +231,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 | Partner | Status |
 |---|---|
 | **Arabiers Holidays** (tour and booking operator running trips to Al Dhafra) | ✅ Signed partnership letter; approved use of their name, logo and the recorded meeting |
-| **Al Dhafra Honey** (عسل الظفرة) | Local Al Dhafra producer. Video meeting with the owner on 9 Dec: delivery can cost him about 50 AED and he called the Qafila idea very good. Partnership letter not sent yet |
+| **Al Dhafra Honey** (عسل الظفرة) | ✅ Partner. Local Al Dhafra producer. In our recorded video meeting on 9 Dec 2026 the owner agreed to partner with us and to the use of their name and logo; he said delivery can cost him about 50 AED and called the Qafila idea very good. 🎥 [recording of the meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing). No signed letter yet |
 | **Al Dhafra Youth Council** (مجلس شباب الظفرة) | Replied to our email on 9 Dec 2026; the council chair then called us and said the council is interested. No formal agreement yet, so it is not listed as a partner |
 | Courier companies | Quotes and invoices collected (see Evidence); a one-page Qafila letter-of-interest form is ready for couriers to fill in |
 | Al Dhafra entities (Khalifa Fund, 6 hotels and resorts, Abu Dhabi Chamber, local date stores) | Contacted by email, phone and WhatsApp; follow-ups sent on 8 Dec. Full log with results in the [Evidence Pack](evidence/Hala-Dhafra-Evidence-Pack.pdf) |
@@ -242,7 +242,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 
 All evidence is in [`/evidence`](evidence) (personal names and phone numbers removed). **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 15 Dec 2026).
 
-- **Partner:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing)
+- **Partner:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing) · 🎥 [recording of our meeting with Al Dhafra Honey, 9 Dec 2026](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing)
 - **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered
 - **Outreach:** [messages to Al Dhafra stores](evidence/outreach)
 - **Team meetings:** [screenshots of demo walkthroughs](evidence/meetings)
@@ -278,6 +278,7 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [x] Problem and target groups defined
 - [x] Check-in 1 submitted
 - [x] Partner signed (Arabiers Holidays)
+- [x] Al Dhafra Honey agreed to partner (recorded meeting, 9 Dec)
 - [x] Business model finalised (85 / 15)
 - [x] First web version live on Netlify
 - [x] Real store live: accounts, seller approval, products, orders
@@ -289,7 +290,7 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [ ] Al Dhafra Honey lists real products by voice
 - [ ] Testing with real producers from the target groups
 - [ ] Survey to 15–20 responses
-- [ ] A partner based inside Al Dhafra
+- [x] A partner based inside Al Dhafra (Al Dhafra Honey)
 - [ ] Future: UAE PASS sign-in, shared storage points for producers
 
 </details>

@@ -11,7 +11,7 @@ Source: [written feedback and WhatsApp screenshots (PDF)](evidence/user-testing/
 | "Selling by voice through Telegram is what I liked most. You clearly thought about the elderly seller who may not manage websites." | ✅ Voice selling is now the start of our demo, video and README |
 | Judges will ask "did real productive families try it?" Get even one or two families to try voice selling | ⏳ Inviting Al Dhafra Honey to list real products by voice before 19 Dec |
 | Producer photos must be real (with consent) or clearly labelled as illustrative | ✅ Sample sellers and illustrative photos are labelled; the README says sellers are sample accounts |
-| Prepare a clear answer: who pays for the points, and what does the seller and the hotel gain? | ⏳ Written answer being added to the business model |
+| Prepare a clear answer: who pays for the points, and what does the seller and the hotel gain? | ✅ The platform pays for points from its 15% commission; the seller keeps the full 85% and gains returning visitors ([business model](README.md#-business-model)) |
 | Too many ideas in one pitch: start with the core problem (no outlet after the festival) and voice selling | ✅ README and video open with one story: Umm Salem sells by voice note |
 | Who runs the platform after the hackathon, and how does it cover its costs? | ✅ An operator keeps 8% of each sale; 85% goes to the Al Dhafra family ([business model](README.md#-business-model)) |
 | The accessibility panel, the judges page and the bilingual design are strengths | Kept |

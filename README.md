@@ -222,6 +222,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 | ↳ Partner company that brought the sale | 5% *(goes to the operator if there is no partner)* |
 | ↳ Al Dhafra Youth Fund | 2% *(+ donations, donated points and funding)* |
 
+- **Who pays for the points:** the platform, from its 15% commission. The seller still gets the full 85%, and the hotel or shop pays nothing. What they gain: visitors come back (points ×3 on a return within 90 days), and points can only be spent inside Al Dhafra.
 - **Qafila:** about 15 AED per order on average, paid by the buyer, never by the producer.
 - **Monthly basket:** free delivery above 299 AED.
 - Long-term: adoption by a local government entity or social enterprise as the operator.
@@ -280,7 +281,7 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [x] Tested by 5 real people (Milestone 3, 14–15 Dec)
 - [x] Fixed the bot sending the "published" message twice
 - [ ] Al Dhafra Honey lists real products by voice
-- [ ] Written answer: who pays for the points, and what the seller and hotel gain
+- [x] Written answer: who pays for the points (the platform, from its commission)
 - [ ] Testing with real producers from the target groups
 - [ ] Survey to 15–20 responses
 - [x] A partner based inside Al Dhafra (Al Dhafra Honey)

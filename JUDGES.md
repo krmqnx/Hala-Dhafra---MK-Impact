@@ -11,13 +11,13 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 | Live store: accounts, seller approval, products, orders, Arabic and English | Sellers are sample accounts (e.g. Umm Salem) | Online card payment |
 | Telegram voice bot: photo + voice note → listing in Arabic and English → seller approves → live on the store | Some product photos are illustrative and labelled | Qafila courier contract |
 | Bot replies by voice; 41 of 41 end-to-end tests passing | Points and the membership card are a demo | Real producers selling (next step) |
-| 5 real testers with signed sheets; signed partner (Arabiers Holidays); Al Dhafra Honey agreed to partner in a recorded meeting | | |
+| 5 real testers (4 signed sheets, 1 written feedback); signed partner (Arabiers Holidays); Al Dhafra Honey agreed to partner in a recorded meeting | | |
 
 ## Check it in 3 minutes
 
 | Minute | Do this | You should see |
 |---|---|---|
-| 0 | Watch the [final video](https://youtu.be/AdOaROr-QA8) | The full story of Hala Dhafra |
+| 0 | Watch the [final video (2:49)](https://youtu.be/AdOaROr-QA8) | The full story of Hala Dhafra |
 | 1 | Watch the [demo video (1:51)](https://youtu.be/TpJrsq1IEYg) | Umm Salem sends one voice note and her listing goes live |
 | 2 | Open the [judges page](https://hala-dhafra-store.netlify.app/judges) and enter as a [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) | The real store; no password needed |
 | 3 | Open [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) on Telegram and send a product photo and a voice note | A draft listing read back to you by voice; it goes live only when you approve |

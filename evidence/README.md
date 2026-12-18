@@ -1,8 +1,8 @@
 # Evidence — Hala Dhafra (Community track)
 
-Real material from our work. Personal names and phone numbers are removed.
+Real material from our work. Testers' names are shown with their consent; other personal names and phone numbers are removed.
 
-**Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](Hala-Dhafra-Evidence-Pack.pdf) (updated 15 Dec 2026): partner, shipping, outreach, meetings, **email outreach log**, partner status, Milestone 3 testers, bot test and demo video.
+**Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](Hala-Dhafra-Evidence-Pack.pdf) (updated 17 Dec 2026): partner, shipping, outreach, meetings, **email outreach log**, partner status, Milestone 3 testers, bot test and demo video.
 
 | Folder | What is inside |
 |---|---|

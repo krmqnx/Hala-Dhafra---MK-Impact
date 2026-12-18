@@ -35,7 +35,7 @@ Source: [signed sheets](evidence/user-testing/feedback/)
 | Who | What we learned | What we did |
 |---|---|---|
 | **Arabiers Holidays** (tour operator running trips to Liwa) | Visitors come every week for about eight months (September to April), not only at festivals; serve all groups, not one | ✅ Problem statement and target groups widened; partner earns a share on sales it brings |
-| **Al Dhafra Honey** (partner; owner, [recorded video meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) 9 Dec) | Delivery can cost him about 50 AED, and a chilled vehicle costs much more; he called the Qafila idea very good | ✅ Qafila ships chilled food automatically and collects orders weekly |
+| **Al Dhafra Honey** (partner; owner, [recorded video meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) 9 Dec) | Delivery can cost him about 50 AED, and a chilled vehicle costs much more; he called the Qafila idea very good | ⏳ Planned: the Qafila collects orders weekly and will carry chilled food in a chilled vehicle (not running yet) |
 | **Layali Liwa** (withdrew after the 4 Dec meeting) | They expected us to run the business for real | ✅ We now tell every partner clearly that this is a student prototype |
 | **Al Dhafra Youth Council** | Replied to our email; the council chair called us and said the council is interested | ⏳ No formal agreement yet, so it is listed as outreach |
 

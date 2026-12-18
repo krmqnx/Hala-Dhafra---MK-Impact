@@ -19,6 +19,4 @@ Milestone 3 needs at least 2 real people who tried Hala Dhafra themselves, a sho
 
 Each tester agreed to their name and signed sheet being published. A summary of what we learned is on the [judges page](https://hala-dhafra-store.netlify.app/judges#testing).
 
-Testers and judges can also leave feedback on the live judges page: [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges#feedback) (shown after the team checks it).
-
 Earlier technical testing of the Telegram seller bot (41 cases, all passing) is in [`../bot-test-2026-12-12/`](../bot-test-2026-12-12/).

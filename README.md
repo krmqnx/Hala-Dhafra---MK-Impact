@@ -37,7 +37,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | | |
 |---|---|
 | 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra-store.netlify.app/deck) (use → keys, click the cards; العربية button inside) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf) · [HTML source](deck/index.html) |
-| 🎬 **Final video** | [Hala Dhafra final video](https://youtu.be/AdOaROr-QA8) |
+| 🎬 **Final video** | [Hala Dhafra final video, 2:49](https://youtu.be/AdOaROr-QA8) |
 | ▶ **Watch it working** | [Demo video, 1:51](https://youtu.be/TpJrsq1IEYg): Umm Salem sends one voice note and her listing goes live |
 | 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |
 | 🤖 **Try selling by voice** | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo and a voice note |
@@ -127,7 +127,7 @@ flowchart LR
 - The producer sends a **photo and a voice note** to our Telegram bot [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot).
 - The agent reads the photo, transcribes the Emirati-dialect voice note, drafts the listing (title, description, story, price check against similar products) in Arabic and English, then **reads a summary back by voice**.
 - Nothing is published without the seller's approval ("إيه، انشره" is understood as yes, and the approval is logged).
-- Published products get a QR, and a youth helper is notified to take real photos.
+- Published products get a QR code.
 
 ### 3. Forsatak (فرصتك) – funding guide
 - The assistant matches each seller's profile to real government support programmes and offers a youth helper to apply.
@@ -144,7 +144,7 @@ flowchart LR
 ### 5. Qafila (القافلة) – consolidated delivery
 - Orders from many homes are collected at one point in Al Dhafra and shipped together **every Thursday** to Abu Dhabi and Dubai.
 - Average delivery cost for the buyer: **about 15 AED** per order, much lower than single-parcel courier prices from the region.
-- Chilled vehicle for food; a countdown shows the next Qafila.
+- A countdown shows the next Qafila. Planned: a chilled vehicle for food (not running yet).
 - Delivery itself will be done by a licensed courier partner (not signed yet; a letter-of-interest form is ready).
 
 ### 6. Monthly Household Basket
@@ -160,7 +160,6 @@ flowchart LR
 - Young people from Al Dhafra are the **link** between producers, visitors, hotels and companies: they collect orders for Qafila, help elderly sellers with photos and listings, and organise visits.
 - They earn a share of sales and are supported by the Youth Fund.
 - Youth aged 18+ earn per order and per experience; under-18s (with guardian consent) earn volunteer hours and a certificate instead.
-- Sellers without good photos can ask for a youth photographer through the bot.
 
 ### 9. Impact dashboard
 - Anonymised numbers: income generated, off-season orders, reorders and shipping savings.
@@ -230,6 +229,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 - **"Pick up during my visit":** buyers choose the date they will visit Al Dhafra and collect their order then.
 - **Order tracking** that shows the time of every step, from the family's home to the Qafila and the buyer.
 - **Harvest calendar:** buyers see what is in season and can pre-order (dates, honey, vegetables).
+- **Youth photographers:** when a product is published, a youth helper is notified to take real photos, and sellers can ask for a photographer through the bot.
 - **Fixed Qafila pickup points**, so wrong addresses (a main cause of returns in remote areas) do not stop a delivery.
 - **More languages** (Urdu, Bengali) for the many workers living in Al Dhafra, and **voice-first, low-data pages** for weak internet.
 - **UAE PASS sign-in** and **shared storage points** for producers (future).
@@ -267,7 +267,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 
 ## 📊 Evidence
 
-All evidence is in [`/evidence`](evidence) (personal names and phone numbers removed). **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 17 Dec 2026).
+All evidence is in [`/evidence`](evidence). Testers' names are shown with their consent; other personal names and phone numbers are removed. **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 17 Dec 2026).
 
 - **Partners:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing) · 🎥 [recording of our 9 Dec meeting where Al Dhafra Honey agreed to partner](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing)
 - **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered
@@ -301,7 +301,7 @@ All evidence is in [`/evidence`](evidence) (personal names and phone numbers rem
 - [x] Real store live: accounts, seller approval, products, orders
 - [x] Telegram voice bot connected to the live store and tested (41 tests)
 - [x] Bot answers in Arabic or English, following the seller's language
-- [x] Demo page for judges with tester feedback form
+- [x] Demo page for judges
 - [x] Tested by 5 real people (Milestone 3, 14–15 Dec)
 - [x] Fixed the bot sending the "published" message twice
 - [ ] Al Dhafra Honey lists real products by voice
@@ -347,7 +347,6 @@ evidence/      partners, bot testing, user testing, shipping, outreach, meetings
 <img src="assets/mk-impact-logo.png" alt="MK Impact logo" width="120"><br>
 
 **Team MK Impact** · Moaz Ibrahim & Kareem Bahgat<br>
-Al Falah Academy – Mohamed Bin Zayed City, Abu Dhabi<br>
-📞 +971 50 780 3543 · ✉️ xxmoazxx2011@gmail.com
+Al Falah Academy – Mohamed Bin Zayed City, Abu Dhabi
 
 </div>

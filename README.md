@@ -54,9 +54,31 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 |---|---|
 | ![Home page](docs/screenshots/01-home.png) | ![Shop](docs/screenshots/02-shop.png) |
 
+## 🏅 Where to find each scoring criterion
+
+| Criterion | Where to look |
+|---|---|
+| **Working MVP** (30) | [Judges page](https://hala-dhafra-store.netlify.app/judges) · [live store](https://hala-dhafra-store.netlify.app) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) |
+| **Problem and fit** (20) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) |
+| **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
+| **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
+| **Feasibility and impact** (15) | [Feasibility and deployment](#%EF%B8%8F-feasibility-and-deployment) · [business model](#-business-model) · [testable claims](#-impact-and-testable-claims) |
+| **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting with Al Dhafra Honey, Youth Council emails |
+
+## 🆕 Changes since Milestone 3
+
+What we changed after the Milestone 3 check-in (15 December 2026):
+
+- **Partners:** Al Dhafra Honey, a local Al Dhafra producer, added as a partner, with the recording of the 9 Dec meeting where the owner agreed. Al Dhafra Youth Council status corrected to "interested, no formal agreement", with the email correspondence in [partnership-proof/](partnership-proof/). Evidence Pack PDF updated.
+- **What we learned:** new [LEARNED.md](LEARNED.md): every tester's and partner's note next to what we did, including what is still open.
+- **Business model:** written answer to a tester's question: the platform pays for visitor points from its 15% commission; the seller keeps the full 85%.
+- **Bot:** fixed the "published" message sometimes being sent twice.
+- **For judges:** [JUDGES.md](JUDGES.md), and a README rewritten around the main problem with numbers, the real existing solutions, testable claims, feasibility and scalability. The judges page now shows Al Dhafra Honey as a local producer partner.
+- **Final material:** an 8-slide presentation in English and Arabic ([interactive](https://hala-dhafra-store.netlify.app/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf)) and the [final video](https://youtu.be/AdOaROr-QA8).
+
 ## Contents
 
-[Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Existing solutions](#-existing-solutions-and-what-is-new) · [Repository](#-repository-structure)
+[Changes since Milestone 3](#-changes-since-milestone-3) · [Scoring guide](#-where-to-find-each-scoring-criterion) · [Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Existing solutions](#-existing-solutions-and-what-is-new) · [Repository](#-repository-structure)
 
 ---
 

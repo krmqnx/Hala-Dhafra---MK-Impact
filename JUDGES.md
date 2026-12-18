@@ -4,6 +4,8 @@
 
 A one-page guide to checking our work in a few minutes. Web version with one-click accounts: **https://hala-dhafra-store.netlify.app/judges**
 
+**Presentation (8 slides):** [web](https://hala-dhafra-store.netlify.app/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic](https://hala-dhafra-store.netlify.app/deck-ar) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf)
+
 ## The honest status
 
 | ✅ Real and working | 🟡 Sample or simulated | ❌ Not live yet |

@@ -11,6 +11,7 @@ Elderly sellers and home producers list products **by sending a voice note on Te
 Team **MK Impact** · Moaz Ibrahim & Kareem Bahgat · Al Falah Academy<br>
 Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
+[![Presentation](https://img.shields.io/badge/🎞️_Presentation-8_slides-d9932b)](https://hala-dhafra-store.netlify.app/deck)
 [![Judges page](https://img.shields.io/badge/▶_Judges_page-3_minutes-0b6e8a)](https://hala-dhafra-store.netlify.app/judges)
 [![Live store](https://img.shields.io/badge/Live_store-open-2fb39b)](https://hala-dhafra-store.netlify.app)
 [![Final video](https://img.shields.io/badge/🎬_Final_video-watch-c4302b)](https://youtu.be/AdOaROr-QA8)
@@ -35,6 +36,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 | | |
 |---|---|
+| 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra-store.netlify.app/deck) (use → keys, click the cards) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [HTML source](deck/index.html) |
 | 🎬 **Final video** | [Hala Dhafra final video](https://youtu.be/AdOaROr-QA8) |
 | ▶ **Watch it working** | [Demo video, 1:51](https://youtu.be/TpJrsq1IEYg): Umm Salem sends one voice note and her listing goes live |
 | 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |

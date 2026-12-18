@@ -36,7 +36,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 | | |
 |---|---|
-| 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra-store.netlify.app/deck) (use → keys, click the cards) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [HTML source](deck/index.html) |
+| 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra-store.netlify.app/deck) (use → keys, click the cards; العربية button inside) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf) · [HTML source](deck/index.html) |
 | 🎬 **Final video** | [Hala Dhafra final video](https://youtu.be/AdOaROr-QA8) |
 | ▶ **Watch it working** | [Demo video, 1:51](https://youtu.be/TpJrsq1IEYg): Umm Salem sends one voice note and her listing goes live |
 | 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |

@@ -47,6 +47,8 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
 | 🧑‍⚖️ **Judges guide** | [JUDGES.md](JUDGES.md): what to check, what is real, what is sample |
 | 🧪 **Bot test report** | [41 of 41 tests passing, median reply 13.3 s](evidence/bot-test-2026-12-12/) |
+| 🧠 **What we learned** | [LEARNED.md](LEARNED.md): every tester's and partner's note, and what we changed |
+| 🤖 **AI tools we used** | [docs/AI-TOOLS.md](docs/AI-TOOLS.md) |
 
 [![Watch the demo on YouTube](docs/media/video-thumbnail.jpg)](https://youtu.be/TpJrsq1IEYg)
 
@@ -78,7 +80,7 @@ What we changed after the Milestone 3 check-in (15 December 2026):
 
 ## Contents
 
-[Changes since Milestone 3](#-changes-since-milestone-3) · [Scoring guide](#-where-to-find-each-scoring-criterion) · [Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Existing solutions](#-existing-solutions-and-what-is-new) · [Repository](#-repository-structure)
+[Changes since Milestone 3](#-changes-since-milestone-3) · [Scoring guide](#-where-to-find-each-scoring-criterion) · [Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
 
 ---
 
@@ -143,7 +145,7 @@ flowchart LR
 
 ### 5. Qafila (القافلة) – consolidated delivery
 - Orders from many homes are collected at one point in Al Dhafra and shipped together **every Thursday** to Abu Dhabi and Dubai.
-- Average delivery cost for the buyer: **about 15 AED** per order, much lower than single-parcel courier prices from the region.
+- Average delivery cost for the buyer: **about 15 AED** per order (our estimate), much lower than single-parcel courier prices from the region.
 - A countdown shows the next Qafila. Planned: a chilled vehicle for food (not running yet).
 - Delivery itself will be done by a licensed courier partner (not signed yet; a letter-of-interest form is ready).
 
@@ -332,6 +334,9 @@ All evidence is in [`/evidence`](evidence). Testers' names are shown with their 
 ## 📁 Repository structure
 
 ```
+JUDGES.md      one-page guide for judges: what is real, what is sample, where each claim is proven
+LEARNED.md     every tester's and partner's note, and what we changed
+deck/          8-slide presentation: interactive HTML (English, Arabic) and PDFs
 partnership-proof/  signed partnership letter and evidence pack (link for judges)
 app/           source code of the live store (frontend + backend + database migrations)
 telegram-bot/  source code of the Telegram seller bot

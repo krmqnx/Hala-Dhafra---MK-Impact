@@ -18,6 +18,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 [![Demo video](https://img.shields.io/badge/▶_Demo_video-1:51-c4302b)](https://youtu.be/TpJrsq1IEYg)
 [![Telegram bot](https://img.shields.io/badge/Telegram_bot-@HalaBilDhafrabot-26A5E4)](https://t.me/HalaBilDhafrabot)
 [![Bot tests](https://img.shields.io/badge/Bot_tests-41%2F41_passing-16825d)](evidence/bot-test-2026-12-12/)
+[![Data and tests](https://img.shields.io/badge/📊_Real_data_%26_tests-live_bot_·_real_invoices-0f3d5c)](DATA-AND-TESTS.md)
 [![Testers](https://img.shields.io/badge/Real_testers-5-E9A23B)](#-real-people-who-tested-it)
 
 </div>
@@ -46,11 +47,20 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | 🔍 **What already exists** | [4 existing solutions and what is new in Hala Dhafra](#-existing-solutions-and-what-is-new) |
 | 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
 | 🧑‍⚖️ **Judges guide** | [JUDGES.md](JUDGES.md): what to check, what is real, what is sample |
+| 📊 **Real data & tests (with charts)** | [DATA-AND-TESTS.md](DATA-AND-TESTS.md): every test on the live system, real delivery invoices, real conversations, and what is sample |
 | 🧪 **Bot test report** | [41 of 41 tests passing, median reply 13.3 s](evidence/bot-test-2026-12-12/) |
 | 🧠 **What we learned** | [LEARNED.md](LEARNED.md): every tester's and partner's note, and what we changed |
 | 🤖 **AI tools we used** | [docs/AI-TOOLS.md](docs/AI-TOOLS.md) |
 
 [![Watch the demo on YouTube](docs/media/video-thumbnail.jpg)](https://youtu.be/TpJrsq1IEYg)
+
+### 📊 Tested on the live system, with real data
+
+![41 bot tests on the live bot and store](docs/data-and-tests/01-bot-tests-by-type.png)
+
+![Delivery costs from real invoices](docs/data-and-tests/03-delivery-cost-real-invoices.png)
+
+More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-TESTS.md)**.
 
 | Home | Shop: QR story store |
 |---|---|
@@ -60,7 +70,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 | Criterion | Where to look |
 |---|---|
-| **Working MVP** (30) | [Judges page](https://hala-dhafra-store.netlify.app/judges) · [live store](https://hala-dhafra-store.netlify.app) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) |
+| **Working MVP** (30) | [Judges page](https://hala-dhafra-store.netlify.app/judges) · [live store](https://hala-dhafra-store.netlify.app) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
 | **Problem and fit** (20) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) |
 | **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
 | **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
@@ -334,6 +344,7 @@ All evidence is in [`/evidence`](evidence). Testers' names are shown with their 
 ## 📁 Repository structure
 
 ```
+DATA-AND-TESTS.md  every test and the real data behind it, with charts
 JUDGES.md      one-page guide for judges: what is real, what is sample, where each claim is proven
 LEARNED.md     every tester's and partner's note, and what we changed
 deck/          8-slide presentation: interactive HTML (English, Arabic) and PDFs

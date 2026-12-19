@@ -26,6 +26,8 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 
 ## Where each claim is proven
 
+All tests and real data with charts: **[DATA-AND-TESTS.md](DATA-AND-TESTS.md)**.
+
 | Claim | Proof |
 |---|---|
 | Signed partner: Arabiers Holidays | [partnership-proof/](partnership-proof/) |

@@ -21,6 +21,8 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 [![Data and tests](https://img.shields.io/badge/📊_Real_data_%26_tests-live_bot_·_real_invoices-0f3d5c)](DATA-AND-TESTS.md)
 [![Testers](https://img.shields.io/badge/Real_testers-5-E9A23B)](#-real-people-who-tested-it)
 
+> **Note (19 Dec 2026):** the live store moved from `hala-dhafra-store.netlify.app` to **https://hala-dhafra.pages.dev** after our free Netlify credits ran out. Same code, same backend and data. Signed tester sheets and earlier PDFs show the old address because that is where testers tried it at the time.
+
 </div>
 
 > **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem), online payment and the Qafila courier contract are not live yet.

@@ -11,9 +11,9 @@ Elderly sellers and home producers list products **by sending a voice note on Te
 Team **MK Impact** · Moaz Ibrahim & Kareem Bahgat · Al Falah Academy<br>
 Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
-[![Presentation](https://img.shields.io/badge/🎞️_Presentation-8_slides-d9932b)](https://hala-dhafra-store.netlify.app/deck)
-[![Judges page](https://img.shields.io/badge/▶_Judges_page-3_minutes-0b6e8a)](https://hala-dhafra-store.netlify.app/judges)
-[![Live store](https://img.shields.io/badge/Live_store-open-2fb39b)](https://hala-dhafra-store.netlify.app)
+[![Presentation](https://img.shields.io/badge/🎞️_Presentation-8_slides-d9932b)](https://hala-dhafra.pages.dev/deck)
+[![Judges page](https://img.shields.io/badge/▶_Judges_page-3_minutes-0b6e8a)](https://hala-dhafra.pages.dev/judges)
+[![Live store](https://img.shields.io/badge/Live_store-open-2fb39b)](https://hala-dhafra.pages.dev)
 [![Final video](https://img.shields.io/badge/🎬_Final_video-watch-c4302b)](https://youtu.be/AdOaROr-QA8)
 [![Demo video](https://img.shields.io/badge/▶_Demo_video-1:51-c4302b)](https://youtu.be/TpJrsq1IEYg)
 [![Telegram bot](https://img.shields.io/badge/Telegram_bot-@HalaBilDhafrabot-26A5E4)](https://t.me/HalaBilDhafrabot)
@@ -37,12 +37,12 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 | | |
 |---|---|
-| 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra-store.netlify.app/deck) (use → keys, click the cards; العربية button inside) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf) · [HTML source](deck/index.html) |
+| 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra.pages.dev/deck) (use → keys, click the cards; العربية button inside) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf) · [HTML source](deck/index.html) |
 | 🎬 **Final video** | [Hala Dhafra final video, 2:49](https://youtu.be/AdOaROr-QA8) |
 | ▶ **Watch it working** | [Demo video, 1:51](https://youtu.be/TpJrsq1IEYg): Umm Salem sends one voice note and her listing goes live |
-| 🧭 **Guided demo page** | [hala-dhafra-store.netlify.app/judges](https://hala-dhafra-store.netlify.app/judges): one-click accounts, tour, bot, test results |
+| 🧭 **Guided demo page** | [hala-dhafra.pages.dev/judges](https://hala-dhafra.pages.dev/judges): one-click accounts, tour, bot, test results |
 | 🤖 **Try selling by voice** | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo and a voice note |
-| 🛒 **Live store** | [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) · one click as [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) |
+| 🛒 **Live store** | [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) · one click as [seller](https://hala-dhafra.pages.dev/?demo=family) or [visitor](https://hala-dhafra.pages.dev/?demo=visitor) |
 | 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from **Arabiers Holidays**, a tour operator running trips to Liwa and Al Dhafra, and the 🎥 [recording of the meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) where **Al Dhafra Honey**, a producer in Al Dhafra, agreed to partner with us |
 | 🔍 **What already exists** | [4 existing solutions and what is new in Hala Dhafra](#-existing-solutions-and-what-is-new) |
 | 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
@@ -70,7 +70,7 @@ More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-
 
 | Criterion | Where to look |
 |---|---|
-| **Working MVP** (30) | [Judges page](https://hala-dhafra-store.netlify.app/judges) · [live store](https://hala-dhafra-store.netlify.app) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
+| **Working MVP** (30) | [Judges page](https://hala-dhafra.pages.dev/judges) · [live store](https://hala-dhafra.pages.dev) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
 | **Problem and fit** (20) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) |
 | **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
 | **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
@@ -86,7 +86,7 @@ What we changed after the Milestone 3 check-in (15 December 2026):
 - **Business model:** written answer to a tester's question: the platform pays for visitor points from its 15% commission; the seller keeps the full 85%.
 - **Bot:** fixed the "published" message sometimes being sent twice.
 - **For judges:** [JUDGES.md](JUDGES.md), and a README rewritten around the main problem with numbers, the real existing solutions, testable claims, feasibility and scalability. The judges page now shows Al Dhafra Honey as a local producer partner.
-- **Final material:** an 8-slide presentation in English and Arabic ([interactive](https://hala-dhafra-store.netlify.app/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf)) and the [final video](https://youtu.be/AdOaROr-QA8).
+- **Final material:** an 8-slide presentation in English and Arabic ([interactive](https://hala-dhafra.pages.dev/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf)) and the [final video](https://youtu.be/AdOaROr-QA8).
 
 ## Contents
 
@@ -213,7 +213,7 @@ The full list, with what we changed for each lesson: **[LEARNED.md](LEARNED.md)*
 
 ## 🛠️ Feasibility and deployment
 
-- **Already running:** store on Netlify, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
+- **Already running:** store on Cloudflare Pages, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
 - **What sellers need:** only Telegram on their phone, and a voice note in their own dialect. No forms, no typing, no app to learn.
 - **Who runs it:** an operator (a local government entity or social enterprise) keeps 8% of each sale to cover hosting, payments and support; Dhafra youth help sellers with photos and Qafila collection.
 - **Known limits:** sellers in the demo are sample accounts; online payment and the Qafila courier contract are not live yet.
@@ -226,8 +226,8 @@ The full list, with what we changed for each lesson: **[LEARNED.md](LEARNED.md)*
 
 ## ▶️ How to run or verify it
 
-1. Open the **judges page**: https://hala-dhafra-store.netlify.app/judges (no password).
-2. Enter as a seller or a buyer with one click: [seller](https://hala-dhafra-store.netlify.app/?demo=family) · [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor).
+1. Open the **judges page**: https://hala-dhafra.pages.dev/judges (no password).
+2. Enter as a seller or a buyer with one click: [seller](https://hala-dhafra.pages.dev/?demo=family) · [visitor](https://hala-dhafra.pages.dev/?demo=visitor).
 3. Open [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) on Telegram, send a product photo and a voice note, and approve the draft.
 4. Run the store locally: see [`app/README.md`](app/README.md) (`cd app/backend && npm ci --include=dev && npm run local`, then open http://localhost:3000/#login).
 

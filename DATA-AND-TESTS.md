@@ -2,7 +2,7 @@
 
 **What we tested, how, and on what real data.** Charts are built from the raw files in this repo; screenshots are from the live site. Anything sample or estimated is labelled.
 
-[Judges page](https://hala-dhafra-store.netlify.app/judges) · [Live store](https://hala-dhafra-store.netlify.app) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [Full bot test report](evidence/bot-test-2026-12-12/)
+[Judges page](https://hala-dhafra.pages.dev/judges) · [Live store](https://hala-dhafra.pages.dev) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [Full bot test report](evidence/bot-test-2026-12-12/)
 
 ## At a glance
 

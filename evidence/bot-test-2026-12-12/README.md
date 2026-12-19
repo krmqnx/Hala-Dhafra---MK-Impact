@@ -1,6 +1,6 @@
 # Hala Dhafra Telegram Bot: Test Report
 
-**Bot:** [t.me/HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · **Store:** [hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app) · **PDF version:** [Hala-Dhafra-Bot-Test-Report.pdf](Hala-Dhafra-Bot-Test-Report.pdf)
+**Bot:** [t.me/HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · **Store:** [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) · **PDF version:** [Hala-Dhafra-Bot-Test-Report.pdf](Hala-Dhafra-Bot-Test-Report.pdf)
 
 **12 Dec 2026 · Team MK Impact (Kareem Bahgat, Moaz Ibrahim) · Tatweer Hackathon Ed. 2, Community track**
 
@@ -11,7 +11,7 @@
 - **All 41 end-to-end test cases passed** after 9 problems were found and fixed during the run.
 - **38 of 38 timed replies arrived as voice notes** (20 Google voice, 18 Fish Audio backup, 0 text-only).
 - **Speed:** median 13.3 s from message to voice note delivered; 90% under 18.4 s; fastest 5.3 s, slowest 22.3 s. Before the fixes, replies took 13 to 96 s.
-- **What was tested:** [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot), the voice-first Telegram assistant for Al Dhafra sellers, against the live store ([hala-dhafra-store.netlify.app](https://hala-dhafra-store.netlify.app)), using the linked demo seller account "Umm Hamdan Honey".
+- **What was tested:** [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot), the voice-first Telegram assistant for Al Dhafra sellers, against the live store ([hala-dhafra.pages.dev](https://hala-dhafra.pages.dev)), using the linked demo seller account "Umm Hamdan Honey".
 - **Scope:** commands, free questions about the business model, off-topic and privacy guardrails, prompt injection, real recorded voice notes, adding a product with photo and voice, changing price and stock, removing and restoring products, and order notifications.
 - **Main limit:** the free Google AI tier allows about 20 main-brain requests and 20 Google voice notes per day. After that the bot switches by itself to a backup brain and a backup voice, and keeps working, as this test showed.
 

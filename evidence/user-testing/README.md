@@ -17,6 +17,6 @@ Milestone 3 needs at least 2 real people who tried Hala Dhafra themselves, a sho
 | 4 | Aya, Mathematics teacher | Video call | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Mathematics-Teacher-signed.pdf) |
 | 5 | Neama Atta, Pharmacist | Video call (Google Meet) | Browsed products, placed a test order | [Signed sheet](feedback/Tester-Pharmacist-signed.pdf) |
 
-Each tester agreed to their name and signed sheet being published. A summary of what we learned is on the [judges page](https://hala-dhafra-store.netlify.app/judges#testing).
+Each tester agreed to their name and signed sheet being published. A summary of what we learned is on the [judges page](https://hala-dhafra.pages.dev/judges#testing).
 
 Earlier technical testing of the Telegram seller bot (41 cases, all passing) is in [`../bot-test-2026-12-12/`](../bot-test-2026-12-12/).

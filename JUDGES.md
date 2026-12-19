@@ -2,9 +2,9 @@
 
 **Team MK Impact** (Moaz Ibrahim & Kareem Bahgat, Al Falah Academy) · Tatweer Hackathon Edition 2 · Track 2: Community
 
-A one-page guide to checking our work in a few minutes. Web version with one-click accounts: **https://hala-dhafra-store.netlify.app/judges**
+A one-page guide to checking our work in a few minutes. Web version with one-click accounts: **https://hala-dhafra.pages.dev/judges**
 
-**Presentation (8 slides):** [web](https://hala-dhafra-store.netlify.app/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic](https://hala-dhafra-store.netlify.app/deck-ar) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf)
+**Presentation (8 slides):** [web](https://hala-dhafra.pages.dev/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic](https://hala-dhafra.pages.dev/deck-ar) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf)
 
 ## The honest status
 
@@ -21,7 +21,7 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 |---|---|---|
 | 0 | Watch the [final video (2:49)](https://youtu.be/AdOaROr-QA8) | The full story of Hala Dhafra |
 | 1 | Watch the [demo video (1:51)](https://youtu.be/TpJrsq1IEYg) | Umm Salem sends one voice note and her listing goes live |
-| 2 | Open the [judges page](https://hala-dhafra-store.netlify.app/judges) and enter as a [seller](https://hala-dhafra-store.netlify.app/?demo=family) or [visitor](https://hala-dhafra-store.netlify.app/?demo=visitor) | The real store; no password needed |
+| 2 | Open the [judges page](https://hala-dhafra.pages.dev/judges) and enter as a [seller](https://hala-dhafra.pages.dev/?demo=family) or [visitor](https://hala-dhafra.pages.dev/?demo=visitor) | The real store; no password needed |
 | 3 | Open [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) on Telegram and send a product photo and a voice note | A draft listing read back to you by voice; it goes live only when you approve |
 
 ## Where each claim is proven

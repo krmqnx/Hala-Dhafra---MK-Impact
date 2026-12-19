@@ -25,7 +25,7 @@ Source: [signed sheets](evidence/user-testing/feedback/)
 | Arabic teacher (Khaled Mostafa) | Liked: "Ease of the website." Placed a test order without help | Kept the short browse and checkout flow as it is |
 | Arabic teacher (Maha Fathy) | Browsed the website and products; left the comment boxes empty | No change needed |
 | Mathematics teacher (Aya) | Liked: "User-friendly interface, well-organized layout, and innovative use of technology." Improve: "Adding more interactive features to provide a smoother and more effective user experience." | ⏳ Open: more interactive features in the store are on our next-steps list |
-| Pharmacist (Neama Atta) | "Explain how food and honey stay chilled and safe during delivery with the Qafila." *(translated from Arabic)* | ⏳ Partly: the Qafila section says food travels in a chilled vehicle; a full cold-chain and food-safety plan with the courier is still open |
+| Pharmacist (Neama Atta) | "Explain how food and honey stay chilled and safe during delivery with the Qafila." *(translated from Arabic)* | ⏳ Partly: the store's Qafila section now shows a planned chilled run for food (not running yet); a full cold-chain and food-safety plan with the courier is still open |
 | Pharmacist (Neama Atta) | "Use real product photos (with the sellers' consent) or make clear they are illustrative." *(translated from Arabic)* | ✅ Sample sellers and illustrative photos are labelled; the README says sellers are sample accounts |
 
 - Lesson: buyers find the store easy; the harder and more valuable part to prove is the seller side, so our next test is with real producers.

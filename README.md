@@ -14,7 +14,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 [![Presentation](https://img.shields.io/badge/🎞️_Presentation-8_slides-d9932b)](https://hala-dhafra.pages.dev/deck)
 [![Judges page](https://img.shields.io/badge/▶_Judges_page-3_minutes-0b6e8a)](https://hala-dhafra.pages.dev/judges)
 [![Live store](https://img.shields.io/badge/Live_store-open-2fb39b)](https://hala-dhafra.pages.dev)
-[![Final video](https://img.shields.io/badge/🎬_Final_video-watch-c4302b)](https://youtu.be/AdOaROr-QA8)
+[![Final video](https://img.shields.io/badge/🎬_Final_video-watch-c4302b)](https://youtu.be/5WeMwZQI-U8)
 [![Demo video](https://img.shields.io/badge/▶_Demo_video-1:51-c4302b)](https://youtu.be/TpJrsq1IEYg)
 [![Telegram bot](https://img.shields.io/badge/Telegram_bot-@HalaBilDhafrabot-26A5E4)](https://t.me/HalaBilDhafrabot)
 [![Bot tests](https://img.shields.io/badge/Bot_tests-41%2F41_passing-16825d)](evidence/bot-test-2026-12-12/)
@@ -40,7 +40,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | | |
 |---|---|
 | 🎞️ **Presentation (8 slides)** | [Interactive deck](https://hala-dhafra.pages.dev/deck) (use → keys, click the cards; العربية button inside) · [PDF](deck/Hala-Dhafra-Presentation.pdf) · [Arabic PDF](deck/Hala-Dhafra-Presentation-AR.pdf) · [HTML source](deck/index.html) |
-| 🎬 **Final video** | [Hala Dhafra final video, 2:49](https://youtu.be/AdOaROr-QA8) |
+| 🎬 **Final video** | [Hala Dhafra final video, 2:49](https://youtu.be/5WeMwZQI-U8) |
 | ▶ **Watch it working** | [Demo video, 1:51](https://youtu.be/TpJrsq1IEYg): Umm Salem sends one voice note and her listing goes live |
 | 🧭 **Guided demo page** | [hala-dhafra.pages.dev/judges](https://hala-dhafra.pages.dev/judges): one-click accounts, tour, bot, test results |
 | 🤖 **Try selling by voice** | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo and a voice note |
@@ -88,7 +88,7 @@ What we changed after the Milestone 3 check-in (15 December 2026):
 - **Business model:** written answer to a tester's question: the platform pays for visitor points from its 15% commission; the seller keeps the full 85%.
 - **Bot:** fixed the "published" message sometimes being sent twice.
 - **For judges:** [JUDGES.md](JUDGES.md), and a README rewritten around the main problem with numbers, the real existing solutions, testable claims, feasibility and scalability. The judges page now shows Al Dhafra Honey as a local producer partner.
-- **Final material:** an 8-slide presentation in English and Arabic ([interactive](https://hala-dhafra.pages.dev/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf)) and the [final video](https://youtu.be/AdOaROr-QA8).
+- **Final material:** an 8-slide presentation in English and Arabic ([interactive](https://hala-dhafra.pages.dev/deck) · [PDF](deck/Hala-Dhafra-Presentation.pdf)) and the [final video](https://youtu.be/5WeMwZQI-U8).
 
 ## Contents
 

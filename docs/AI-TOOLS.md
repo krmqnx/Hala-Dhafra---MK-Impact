@@ -18,6 +18,6 @@ The hackathon asks every team to list the AI tools they used.
 | Claude (Anthropic) | Help with code (store backend, Telegram bot), testing and writing documents |
 | ChatGPT (OpenAI) | Help with the store's code and design |
 | Fish Audio | The AI-generated Emirati seller voice (Umm Salem) in the [demo video](https://youtu.be/TpJrsq1IEYg), labelled as AI in the video |
-| Google AI Studio (Gemini text-to-speech) | The narrator voice of the [final video](https://youtu.be/AdOaROr-QA8) |
+| Google AI Studio (Gemini text-to-speech) | The narrator voice of the [final video](https://youtu.be/5WeMwZQI-U8) |
 
 Many product and producer pictures on the store (for example those marked **Example**) are AI-generated placeholders until real sellers upload their own photos. All AI output was reviewed by the team.

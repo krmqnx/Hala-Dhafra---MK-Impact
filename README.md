@@ -65,7 +65,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
 | **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
 | **Feasibility and impact** (15) | [Feasibility and deployment](#%EF%B8%8F-feasibility-and-deployment) · [business model](#-business-model) · [testable claims](#-impact-and-testable-claims) |
-| **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting with Al Dhafra Honey, Youth Council emails |
+| **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting where Al Dhafra Honey agreed to partner (the Youth Council emails are outreach only, not a partnership) |
 
 ## 🆕 Changes since Milestone 3
 

@@ -36,6 +36,54 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 | We changed things after feedback | [LEARNED.md](LEARNED.md) |
 | We contacted 12 Al Dhafra organisations | [Evidence Pack, section 5](evidence/Hala-Dhafra-Evidence-Pack.pdf) |
 
+## How it works: data flow
+
+```mermaid
+flowchart LR
+    S[👵 Seller on Telegram<br/>photo + voice note] -->|webhook| B[🤖 Bot<br/>telegram-bot/index.ts<br/>Supabase Edge Function]
+    B -->|voice + photo| G[🧠 Google Gemini<br/>brain.ts: understand, draft listing,<br/>read the seller's yes/no]
+    G -->|draft| B
+    B -->|voice note reply<br/>gemini.ts: text-to-speech| S
+    B -->|approved listing<br/>Bot API with key| API[🛒 Store backend<br/>app/backend/src/bot-api.ts<br/>Express + TypeScript on Render]
+    API --> DB[(PostgreSQL)]
+    V[👤 Visitor on the website<br/>app/frontend] -->|browse, order| API
+    API -->|order.created<br/>bot-outbox.ts| B
+    B -->|"New order" as a voice note| S
+```
+
+**How the data is structured** (main tables, `app/backend/db/migrations/` and `telegram-bot/migrations/`):
+
+| Area | Tables | What they hold |
+|---|---|---|
+| Sellers and products | `producers`, `products`, `product_approvals` | each family's store page and story; products in Arabic and English; who approved each product and when |
+| Orders and delivery | `orders`, `order_events`, `qafila_runs`, `qafila_run_orders` | orders and their status; which Thursday Qafila carries them |
+| Visitors | `users`, `profiles`, `points_ledger`, `bookings` | accounts, points earned and spent, visit bookings |
+| Youth and partners | `youth_applications`, `youth_tasks`, `partners` | youth helpers and their tasks; partner companies and their share |
+| Telegram bot | `telegram_links`, `telegram_drafts`, `telegram_outbox`, `telegram_log` | which chat is which seller; each draft listing with the seller's **spoken approval** (text + voice file id + time); every bot message, for the test report |
+| Tester feedback | `tester_feedback` | feedback left on the judges page |
+
+## Technical notes: how the code works and how to run it
+
+- **Store** (`app/`): a plain HTML/CSS/JavaScript frontend (`app/frontend/`) talks to an Express + TypeScript API (`app/backend/src/`). `commerce.ts` handles cart, orders and the Qafila; `seller.ts` the seller dashboard; `bot-api.ts` the API the Telegram bot uses (key-protected; the store stays the owner of the data); `bot-outbox.ts` sends new orders to the bot.
+- **Telegram bot** (`telegram-bot/`): `index.ts` receives Telegram messages and runs the flows (link account, add product, change product, orders, reports); `brain.ts` asks Gemini to understand the seller and draft the listing as JSON; `gemini.ts` calls the models and turns every reply into a voice note, falling back to the next voice engine if one fails.
+- **Run the tests** (Node 20+): `cd app/backend && npm ci --include=dev && npm test` → 11 tests pass, 1 is skipped (it needs a live database).
+- **Run the whole store on your computer**: `cd app/backend && npm run local`, then open http://localhost:3000. It starts its own PostgreSQL database, fills it with the demo sellers and products, and needs no keys.
+- **The bot** runs only on our server (it needs a Telegram token and a Gemini key, which are not in the repository). Try it live: [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot), or read the [41-test report](evidence/bot-test-2026-12-12/).
+
+## What is new in the code, and where to see it
+
+| What is new | Where |
+|---|---|
+| A product goes live only after the seller **says yes by voice**; the words heard, the voice file and the time are stored with the product | `telegram-bot/index.ts` (`publish`, around line 262) and `interpretReply` in `telegram-bot/brain.ts` |
+| Every bot answer is a **voice note** in a warm Emirati voice, with automatic fallback to another voice engine | `speak` in `telegram-bot/gemini.ts` (around line 170) |
+| The bot **follows the seller's language** (Arabic or English) for voice, caption and buttons | `detectLang` and `setLang` in `telegram-bot/index.ts` (around line 56), migration `telegram-bot/migrations/013_reply_language.sql` |
+| New orders reach the seller as a **voice note**, not a dashboard they must check | `app/backend/src/bot-outbox.ts` |
+| Weekly **Qafila** grouping of orders from many homes | `qafila_runs` tables and `app/backend/src/commerce.ts` |
+
+## Hardware
+
+Hala Dhafra is software only: there is no device. The working proof is the live store, the live bot and the [demo video](https://youtu.be/TpJrsq1IEYg).
+
 ## Known limits (we would rather you hear them from us)
 
 - No real producer has listed products yet; Al Dhafra Honey is the next step.

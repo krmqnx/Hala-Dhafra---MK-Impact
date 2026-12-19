@@ -8,6 +8,7 @@ The hackathon asks every team to list the AI tools they used.
 |---|---|---|
 | Telegram seller bot | Google Gemini | Understands sellers' voice notes and messages (Emirati, Egyptian and other dialects), drafts product listings, answers questions |
 | Telegram seller bot | Gemini text-to-speech, Fish Audio (backup) | Every reply is a voice note |
+| Telegram seller bot (optional backups) | Groq (Whisper speech-to-text, Llama models), Azure Speech | Supported in the code as backups; used only when their keys are set on the server |
 | Store | AI assistant and visit planner | Helps visitors find producers and plan a visit |
 
 ## To build the project

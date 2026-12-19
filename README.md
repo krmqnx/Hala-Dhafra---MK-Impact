@@ -136,6 +136,7 @@ flowchart LR
 - Every producer has a store page with their story and a **welcome in their own voice and dialect**.
 - Each booth, farm or product label has a QR code that opens the store, so visitors can reorder after the festival.
 - Seasonal and chilled products are clearly tagged.
+- **Next:** photos and short videos of each seller at work on their page.
 
 ### 2. Sell on Telegram (AI seller agent)
 - The producer sends a **photo and a voice note** to our Telegram bot [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot).
@@ -177,6 +178,9 @@ flowchart LR
 
 ### 9. Impact dashboard
 - Anonymised numbers: income generated, off-season orders, reorders and shipping savings.
+
+### 10. Ask Hala AI (AI agent for the whole site)
+- One assistant ("Ask Hala AI" button) on every page of the store: it answers buyers' questions, plans an Al Dhafra visit around the hosts' hours and the visitor's budget, suggests products and experiences, and guides sellers to the right support programmes.
 
 ## ✅ Impact and testable claims
 

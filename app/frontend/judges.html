@@ -240,7 +240,7 @@ function render(){
   reveal();
 }
 const A='assets/', N='assets/judges/new/', G='https://github.com/krmqnx/Hala-Dhafra---MK-Impact/tree/main/';
-const IMG={hero:N+'01.webp',umm:N+'02.webp',fest:N+'03.webp',after:N+'04.webp',voice:N+'05.webp',buyer:N+'10.webp',seller:N+'02.webp',youth:N+'07.webp',partner:A+'exp-desert.webp',qafila:N+'08.webp'};
+const IMG={hero:N+'01.webp',umm:N+'02.webp',fest:N+'03.webp',after:N+'04.webp',voice:N+'05.webp',buyer:N+'10.webp',seller:N+'02.webp',youth:N+'07.webp',partner:N+'11.webp',qafila:N+'08.webp'};
 const DATA='https://github.com/krmqnx/Hala-Dhafra---MK-Impact/blob/main/DATA-AND-TESTS.md', PROOF='https://github.com/krmqnx/Hala-Dhafra---MK-Impact/tree/main/partnership-proof', HONEYMEET='https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing';
 function wave(n){let s='';for(let i=0;i<n;i++)s+=`<i style="height:${6+Math.round(Math.abs(Math.sin(i*1.7))*16)}px;animation-delay:${(i%7)*.08}s"></i>`;return s}
 let AUD;function playVoice(b){if(!AUD){AUD=new Audio(A+'seller-voice-note.mp3');AUD.onended=()=>document.querySelectorAll('.vmsg').forEach(x=>x.classList.remove('pl'))}

@@ -26,7 +26,8 @@ async function stripe(method: 'GET' | 'POST', path: string, form?: Record<string
 
 /** Opens a Stripe Checkout page for the amount still due on an order (after points). */
 export async function checkoutSession(order: { id: string; ref: string; due: number }, userId: string, lang: string) {
-  const site = (process.env.PUBLIC_BASE_URL || process.env.FRONTEND_ORIGIN || 'https://hala-dhafra.pages.dev').replace(/\/$/, '');
+  // Return to the public store, not the API host: the buyer's sign-in cookie lives on the store's address.
+  const site = (process.env.STORE_URL || 'https://hala-dhafra.pages.dev').replace(/\/$/, '');
   const session = await stripe('POST', '/checkout/sessions', {
     mode: 'payment',
     locale: lang === 'ar' ? 'ar' : 'en',

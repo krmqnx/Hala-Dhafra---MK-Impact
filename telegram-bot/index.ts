@@ -268,8 +268,19 @@ async function makeDraft(chat: number, p: any, photos: string[], text?: string, 
 }
 
 async function publish(chat: number, p: any, draftId: string, approvalText: string, voiceId?: string) {
-  const { data: draft } = await db.from("telegram_drafts").select("*").eq("id", draftId).eq("producer_id", p.id).single();
-  if (!draft || draft.status === "published") return null;
+  // Claim the draft atomically: only ONE update (double tap, Telegram retry, button + voice) can move it
+  // from "draft" to "publishing". Everyone else gets null and stays silent, so the seller hears "published" once.
+  const { data: draft } = await db.from("telegram_drafts").update({ status: "publishing" })
+    .eq("id", draftId).eq("producer_id", p.id).eq("status", "draft").select("*").maybeSingle();
+  if (!draft) return null;
+  try { return await publishClaimed(chat, p, draftId, draft, approvalText, voiceId); }
+  catch (e) {
+    await db.from("telegram_drafts").update({ status: "draft" }).eq("id", draftId).eq("status", "publishing");
+    throw e;
+  }
+}
+
+async function publishClaimed(chat: number, p: any, draftId: string, draft: any, approvalText: string, voiceId?: string) {
   const l = draft.listing;
   const img = await tgFile(draft.photo_file_ids[0]);
   const unitAr = l.unit_ar ? ` · ${l.unit_ar}` : "";
@@ -311,6 +322,7 @@ async function handleApprovalReply(chat: number, p: any, state: any, text?: stri
   await log(chat, "in", "heard", `${r.decision}: ${r.heard_text}`, p.id);
   if (r.decision === "approve") {
     const done = await publish(chat, p, draft.id, r.heard_text || text || "", voiceId);
+    if (!done) return; // already published by another update: don't announce twice
     return say(chat, r.spoken_ar, `✅ <b>${esc(done?.name ?? draft.listing.name_ar)}</b> صار على موقع هلا ظفرة\n${SITE_URL}/#shop`);
   }
   if (r.decision === "edit") {
@@ -636,7 +648,8 @@ const seenUpdates = new Set<number>();
 async function handleCallback(cb: any) {
   const chat = cb.message?.chat?.id;
   if (!chat || cb.from?.id !== chat) return;
-  await tg("answerCallbackQuery", { callback_query_id: cb.id });
+  const isPublish = String(cb.data).startsWith("publish:");
+  await tg("answerCallbackQuery", { callback_query_id: cb.id, ...(isPublish ? { text: "⏳ جاري النشر..." } : {}) });
   // One press only: remove the buttons at once, so a double tap or a late second tap cannot run the action twice.
   if (cb.message?.message_id) {
     await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => {});
@@ -657,11 +670,13 @@ async function handleCallback(cb: any) {
       ok ? "✅ <b>جاهز</b>: سجلناه للقافلة." : "⚠️ ما لقيت الطلب.");
   }
   const { data: draft } = await db.from("telegram_drafts").select("id, status").eq("id", id).eq("producer_id", p.id).maybeSingle();
+  if (draft?.status === "publishing") return; // a publish for this draft is already running
   if (!draft || draft.status === "published" || draft.status === "rejected") {
     return say(chat, "هالمنتج خلصنا منه. إذا تبى تضيف شي جديد أرسل صورته.");
   }
   if (action === "publish") {
     const done = await publish(chat, p, id, "ضغط زر: انشر");
+    if (!done) return; // another tap already published it: announce once only
     return say(chat, `تم، الله يبارك لك. ${done?.name ?? "المنتج"} صار الحين على موقع هلا ظفرة.`,
       `✅ <b>${esc(done?.name ?? "")}</b> صار على الموقع\n${SITE_URL}/#shop`);
   }

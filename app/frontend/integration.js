@@ -180,8 +180,45 @@ async function finishStripeReturn() {
   if(cancelled){toast(t('Payment cancelled. Your order is saved; you can pay cash on delivery.','أُلغي الدفع. طلبك محفوظ، ويمكنك الدفع عند الاستلام.'));return;}
   try {
     const result=await write('/payments/stripe/confirm',{session_id:session});
-    toast(result?.paid?t('Payment received ✓ Order ','تم الدفع ✓ الطلب ')+result.ref:t('The payment is not confirmed yet.','لم يتأكد الدفع بعد.'));
+    if(result?.paid) paidAnimation(result.ref);
+    else toast(t('The payment is not confirmed yet.','لم يتأكد الدفع بعد.'));
   } catch(error) {showRequestError(error);}
   await refreshRemote();
   location.hash='#orders';
+}
+/* Payment confirmed by Stripe: the Qafila van drives in, stops, and a "Payment received" badge appears. */
+function paidAnimation(ref) {
+  document.getElementById('paid-anim')?.remove();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const box=document.createElement('div');
+  box.id='paid-anim';box.setAttribute('role','alert');
+  box.innerHTML=`<style>
+#paid-anim{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(7,46,37,.55);animation:pa-fade .3s ease-out}
+#paid-anim .pa-card{width:min(420px,90vw);background:#fbf6ec;border-radius:26px;padding:26px 22px 22px;text-align:center;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);overflow:hidden}
+#paid-anim .pa-road{position:relative;height:96px;border-bottom:4px dashed #e8dcc6;margin-bottom:18px}
+#paid-anim .pa-van{position:absolute;bottom:2px;inset-inline-start:50%;width:150px;margin-inline-start:-75px;animation:pa-drive 1.4s cubic-bezier(.2,.8,.25,1) both}
+#paid-anim .pa-van svg{display:block;width:100%;height:auto}
+#paid-anim .pa-wheel{transform-box:fill-box;transform-origin:center;animation:pa-spin .35s linear 4}
+#paid-anim .pa-ok{display:inline-flex;align-items:center;gap:8px;background:#0E5E4B;color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:10px 22px;opacity:0;transform:scale(.6);animation:pa-pop .45s 1.35s cubic-bezier(.3,1.6,.5,1) forwards}
+#paid-anim .pa-ref{margin-top:10px;color:#66736e;font-size:14px;opacity:0;animation:pa-fade .4s 1.6s forwards}
+#paid-anim button{margin-top:16px;border:0;border-radius:999px;background:#E9A23B;color:#072e25;font-weight:800;padding:10px 26px;font-size:15px;opacity:0;animation:pa-fade .4s 1.7s forwards}
+@keyframes pa-drive{from{transform:translateX(-120vw)}to{transform:none}}
+@keyframes pa-spin{to{transform:rotate(360deg)}}
+@keyframes pa-pop{to{opacity:1;transform:scale(1)}}
+@keyframes pa-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){#paid-anim *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style><div class="pa-card"><div class="pa-road"><div class="pa-van" aria-hidden="true"><svg viewBox="0 0 150 80">
+<rect x="4" y="14" width="92" height="46" rx="8" fill="#0E5E4B"/><rect x="4" y="44" width="92" height="6" fill="#E9A23B"/>
+<text x="50" y="38" text-anchor="middle" font-size="15" font-weight="800" fill="#fbf6ec" font-family="inherit">${t('Qafila','القافلة')}</text>
+<path d="M96 26h26l20 18v16H96z" fill="#0E5E4B"/><path d="M102 31h17l13 12h-30z" fill="#cfe9de"/>
+<circle class="pa-wheel" cx="30" cy="62" r="11" fill="#18231f"/><circle cx="30" cy="62" r="4" fill="#ead9bb"/>
+<circle class="pa-wheel" cx="118" cy="62" r="11" fill="#18231f"/><circle cx="118" cy="62" r="4" fill="#ead9bb"/></svg></div></div>
+<div class="pa-ok">✓ ${t('Payment received','تم الدفع')}</div>
+<div class="pa-ref">${t('Order','الطلب')} <bdi>${htmlText(ref)}</bdi></div>
+<button type="button">${t('View my order','عرض طلبي')}</button></div>`;
+  const close=()=>box.remove();
+  box.querySelector('button').onclick=close;
+  box.addEventListener('click',event=>{if(event.target===box)close();});
+  document.body.append(box);
+  if(reduce) box.querySelector('button').focus();
 }

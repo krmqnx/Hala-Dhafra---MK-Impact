@@ -222,3 +222,20 @@ function paidAnimation(ref) {
   document.body.append(box);
   if(reduce) box.querySelector('button').focus();
 }
+
+/* Where an order is picked up, with a map link: farm, apiary, the sample partner hotel, or the buyer's own hotel. */
+function pickupPlace(order) {
+  const vp=order?.vp; if(!vp||!['farm','hotel'].includes(order.ship))return null;
+  const known={
+    farm:[t('Abu Saeed’s farm, Liwa','مزرعة أبو سعيد، ليوا'),'Liwa, Al Dhafra'],
+    apiary:[t('Al Dhafra Honey apiary, Al Sila','منحل عسل الظفرة، السلع'),"Al Sila', Al Dhafra"],
+    sample_hotel:[t('Sample partner hotel, Mezaira’a, Liwa (sample)','فندق شريك تجريبي، مزيرعة، ليوا (تجريبي)'),"Mezaira'a, Liwa"]
+  }[vp];
+  const label=known?known[0]:t('Your hotel: ','فندقك: ')+String(vp);
+  const query=known?known[1]:String(vp)+', Al Dhafra';
+  return {label,map:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query)};
+}
+function pickupPlaceHtml(order) {
+  const place=pickupPlace(order); if(!place)return '';
+  return `📍 ${htmlText(place.label)} · <a href="${place.map}" target="_blank" rel="noopener">${t('Map','الخريطة')}</a>`;
+}

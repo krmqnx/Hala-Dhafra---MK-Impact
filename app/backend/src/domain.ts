@@ -24,9 +24,10 @@ export function expectedStages(ship:string, eta:Date, at:Date) {
 export const orderInput = z.object({
   items:z.array(z.tuple([z.string().regex(/^[a-z0-9-]{1,80}$/),z.number().int().min(1).max(99)])).min(1).max(50),
   ship:z.enum(['qafila','hotel','farm']), pay_method:z.enum(['card','cash','points']), points_used:z.number().int().min(0).max(10_000_000).multipleOf(100).default(0),
-  visit_date:date.optional(), pickup_place:z.enum(['farm','apiary']).optional(), request_id:requestId
+  visit_date:date.optional(), pickup_place:z.string().trim().max(80).regex(/^[^<>\u0000-\u001f]*$/).optional(), request_id:requestId
 }).superRefine((x,ctx)=>{
   if (new Set(x.items.map(([id])=>id)).size!==x.items.length) ctx.addIssue({code:'custom',path:['items'],message:'Duplicate products'});
+  if (x.ship==='farm' && x.pickup_place && !['farm','apiary'].includes(x.pickup_place)) ctx.addIssue({code:'custom',path:['pickup_place'],message:'Unknown pickup place'});
 });
 type OrderInput = z.infer<typeof orderInput>;
 export type PricedProduct = {id:string;producer_id:string;price_aed:number|string;type:string;chilled:boolean;stock:number|null};
@@ -53,8 +54,11 @@ export function priceOrder(input:OrderInput, products:PricedProduct[], available
   if (due>0&&input.pay_method==='points') throw new ApiError(400,'Choose a payment method for the remaining amount');
   const farm = items.some(item=>item.ship==='farm');
   if (farm && (!input.visit_date || !input.pickup_place || input.visit_date<new Date(+now+DUBAI).toISOString().slice(0,10))) throw new ApiError(400,'Select a valid pickup date and location');
+  // Hotel pick-up: the sample partner hotel, or the name of the hotel the buyer is staying at.
+  const hotel = ship==='hotel';
+  if (hotel && !input.pickup_place) throw new ApiError(400,'Choose the hotel for pick-up');
   return {items,subtotal,delivery_fee,total,due,points_used:input.points_used,points_earned,chilled:cold,ship,
-    pay_method:due===0?'points':input.pay_method,visit_date:farm?input.visit_date:null,pickup_place:farm?input.pickup_place:null,
+    pay_method:due===0?'points':input.pay_method,visit_date:farm?input.visit_date:null,pickup_place:farm||hotel?input.pickup_place:null,
     eta:ship==='farm'?new Date(input.visit_date+'T12:00:00+04:00'):nextQafila(now)};
 }
 const short = z.string().trim().min(1).max(80);

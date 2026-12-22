@@ -89,7 +89,7 @@ function dashboardRoleDetails(role,u,items,receipt){
   const products=items.map(p=>[L2([p.en,p.ar]),L2(p.place),AED(p.price),'#p-'+p.id]);
   const noProducts=['Link your producer profile to see your products here.','اربط ملف المنتج بحسابك لعرض منتجاتك هنا.'];
   const ownOrders=localOrders.map(o=>{
-    const place={farm:t('Abu Saeed’s farm, Liwa','مزرعة أبو سعيد، ليوا'),apiary:t('Al Dhafra Honey apiary, Al Sila','منحل عسل الظفرة، السلع')}[o.vp];
+    const place=(typeof pickupPlace==='function'?pickupPlace(o)?.label:null)||{farm:t('Abu Saeed’s farm, Liwa','مزرعة أبو سعيد، ليوا'),apiary:t('Al Dhafra Honey apiary, Al Sila','منحل عسل الظفرة، السلع')}[o.vp];
     const stage=o.events?.at(-1)?.stage;
     const ready=stage==='ready'?t('Ready for pickup','جاهز للاستلام'):stage==='picked_up'?t('Picked up','تم الاستلام'):stage==='delivered'?t('Delivered','تم التوصيل'):t('Expected','متوقّع');
     const method=place||(o.ship==='hotel'?t('Partner hotel','فندق شريك'):o.ship==='farm'?t('Pickup during visit','الاستلام أثناء الزيارة'):t('Qafila delivery','التوصيل بالقافلة'));

@@ -178,6 +178,16 @@ test('password, seller linking and administrator HTTP contracts', {skip:!databas
     assert.equal((await status('paste',true)).status,403);
     assert.equal((await status(shared.product_id,true)).status,200);
     assert.equal((await (await call('/bot/sales?telegram_chat_id='+chatA+'&days=28','GET',undefined,'',true)).json()).orders_count>=3,true);
+    // An order on the website reaches the most recent chats that opened the demo store, not old or private ones.
+    const chats=Array.from({length:5},(_,i)=>String(BigInt('0x'+randomUUID().slice(0,8))*10n+BigInt(i)));
+    await pool.query("UPDATE telegram_demo_links SET linked_at=now()-interval '2 days' WHERE producer_id='umm-salem'");
+    for(const [i,chat] of chats.entries())await pool.query(`INSERT INTO telegram_demo_links(chat_id,producer_id,linked_at)
+      VALUES($1,'umm-salem',now()-$2*interval '1 minute')`,[chat,i]);
+    const ordered=await call('/orders','POST',{items:[['maamoul',2]],ship:'qafila',pay_method:'cash',points_used:0},people[0]);
+    assert.equal(ordered.status,201);
+    const {order:demoOrder}=await ordered.json();
+    const notices=(await pool.query("SELECT payload FROM bot_webhook_outbox WHERE event='order.created' AND payload->'order'->>'id'=$1",[demoOrder.id])).rows;
+    assert.deepEqual(notices.map(row=>row.payload.demo_chat_id).sort(),chats.slice(0,3).sort());
     const orders=(await pool.query("SELECT eta,delivery_fee::float8 AS fee,chilled,subtotal::float8 AS subtotal FROM orders WHERE ref LIKE 'Q-SAMPLE%'")).rows;
     assert.equal(orders.length,5);
     for(const o of orders){

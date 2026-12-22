@@ -19,6 +19,7 @@ function sellerWorkspace(){
       <header class="seller-heading"><div><h1 class="serif">${t('Store management','إدارة المتجر')}</h1><p class="muted">${t('Monitor sales, manage products and prepare orders.','تابع المبيعات وأدر المنتجات وجهّز الطلبات.')}</p></div></header>
       <div id="seller-telegram">${telegramPanel()}</div>
       <div id="seller-content">${sellerContent()}</div>
+      ${storeProducers()[user.org]?storeQrPanel(user.org):''}
       <section class="seller-panel" id="seller-support">${dashboardFundingGuide(user.role)}</section>
     </div>
   </section>`;

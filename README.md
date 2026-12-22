@@ -142,7 +142,7 @@ flowchart LR
 - The producer sends a **photo and a voice note** to our Telegram bot [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot).
 - The agent reads the photo, transcribes the Emirati-dialect voice note, drafts the listing (title, description, story, price check against similar products) in Arabic and English, then **reads a summary back by voice**.
 - Nothing is published without the seller's approval ("إيه، انشره" is understood as yes, and the approval is logged).
-- Published products get a QR code.
+- Every store has its own QR code, on its page and in the seller's dashboard, with a label ready to print.
 
 ### 3. Forsatak (فرصتك) – funding guide
 - The assistant matches each seller's profile to real government support programmes and offers a youth helper to apply.

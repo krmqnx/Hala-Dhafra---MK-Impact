@@ -91,6 +91,7 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **Faster first reply** | The free API server used to sleep, so the first answer took about a minute. A scheduled job now keeps it awake. | [keep-warm workflow](.github/workflows/keep-warm.yml) |
 | **"Order again"** | A visitor can repeat a past order in one tap; products no longer sold are skipped. | My orders |
 | **A real QR code for every store** | Each seller gets a printable QR label for their stall or packaging, which opens their own store page. | Any store page, or the seller dashboard |
+| **Better product photos, still real** | When a seller sends a product photo, the bot also offers the same product cut out and placed on an Al Dhafra dunes backdrop. The seller picks that one or keeps their own; the product itself is never redrawn. Tested in Telegram from draft to store. | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo |
 | **Clearer numbers** | The Qafila price is stated the same way everywhere: 12 AED for dry goods, 18 AED for chilled food (about 15 AED on average), free above 299 AED. The operator's 8% is its share of the 15% commission. | [Business model](#-business-model) |
 
 ## 🆕 Changes since Milestone 3

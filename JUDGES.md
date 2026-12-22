@@ -10,9 +10,9 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 
 | ✅ Real and working | 🟡 Sample or simulated | ❌ Not live yet |
 |---|---|---|
-| Live store: accounts, seller approval, products, orders, Arabic and English | Sellers are sample accounts (e.g. Umm Salem) | Online card payment |
+| Live store: accounts, seller approval, products, orders, Arabic and English | Sellers are sample accounts (e.g. Umm Salem) | Real-money card payment (real accounts pay cash on delivery) |
 | Telegram voice bot: photo + voice note → listing in Arabic and English → seller approves → live on the store | Some product photos are illustrative and labelled | Qafila courier contract |
-| Bot replies by voice; 41 of 41 end-to-end tests passing | Points and the membership card are a demo | Real producers selling (next step) |
+| Bot replies by voice; 41 of 41 end-to-end tests passing | Points and the membership card are a demo; card payment opens Stripe's page in test mode, for demo accounts and guests | Real producers selling (next step) |
 | 5 real testers (4 signed sheets, 1 written feedback); signed partner (Arabiers Holidays); Al Dhafra Honey agreed to partner in a recorded meeting | | |
 
 ## Check it in 3 minutes

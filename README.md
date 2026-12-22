@@ -25,7 +25,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 </div>
 
-> **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem), online payment and the Qafila courier contract are not live yet.
+> **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem). Card payment opens Stripe's payment page in **test mode only** (no real money) for demo accounts and guests; real accounts pay cash on delivery. The Qafila courier contract is not live yet.
 
 ### The problem
 
@@ -222,7 +222,7 @@ The full list, with what we changed for each lesson: **[LEARNED.md](LEARNED.md)*
 - **Already running:** store on Cloudflare Pages, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
 - **What sellers need:** only Telegram on their phone, and a voice note in their own dialect. No forms, no typing, no app to learn.
 - **Who runs it:** an operator (a local government entity or social enterprise) keeps 8% of each sale (its share of the 15% platform commission) to cover hosting, payments and support; Dhafra youth help sellers with photos and Qafila collection.
-- **Known limits:** sellers in the demo are sample accounts; online payment and the Qafila courier contract are not live yet.
+- **Known limits:** sellers in the demo are sample accounts; card payment is in Stripe test mode for demo accounts and guests only (no real money), and real accounts pay cash on delivery; the Qafila courier contract is not live yet.
 
 ## 📈 Scalability
 

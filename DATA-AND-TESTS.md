@@ -60,6 +60,7 @@ The 15 AED Qafila figure is our **estimate** from the [business model](docs/Hala
 
 - Sellers on the store are **sample accounts** (like Umm Salem); some product photos are illustrative and labelled.
 - The bot test used a demo seller account; the bot, store, database and voice replies were all the real live system.
-- Online card payment and the Qafila courier contract are **not live yet**.
+- Card payment opens Stripe's payment page in **test mode only** (no real money), for demo accounts and guests. Real accounts pay cash on delivery.
+- The Qafila courier contract is **not live yet**.
 
 Charts were made with Python (matplotlib) from `evidence/bot-test-2026-12-12/data/test-results.csv` and the shipping evidence; the screenshot was taken from the live judges page on 19 Dec 2026.

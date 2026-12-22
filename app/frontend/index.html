@@ -463,7 +463,8 @@ if(!demoCheckout()&&items.some(([id])=>prod(id)?.example)){
   return;
 }
 const chosenShip=ship, pay=tot-disc;
-const result=await write('/orders',{items,ship:chosenShip,pay_method:pay<=0?'points':PAY,points_used:disc*100,visit_date:chosenShip==='farm'?VD:undefined,pickup_place:chosenShip==='farm'?VP:undefined});
+const result=await write('/orders',{items,ship:chosenShip,pay_method:pay<=0?'points':PAY,points_used:disc*100,visit_date:chosenShip==='farm'?VD:undefined,pickup_place:chosenShip==='farm'?VP:undefined,lang:LANG});
+if(result?.checkout_url){S.cart={};save();location.href=result.checkout_url;return;}
 if(!result&&!demoCheckout())throw new Error('Order service unavailable');
 const o=result?toOrder(result.order):{ref:'Q-'+Math.random().toString(36).slice(2,6).toUpperCase(),items,tot,cold,ship:chosenShip,pay:pay<=0?'points':PAY,disc,visit:chosenShip==='farm'?VD:'',vp:VP,at:Date.now(),eta:(chosenShip==='farm'&&VD?new Date(VD+'T12:00'):nextThu()).toISOString()};
 disc=o.disc;
@@ -877,7 +878,7 @@ $('#nav').innerHTML=(EDITION==='council'?[PAGES.find(p=>p[0]==='youth')].concat(
 $('#tabs').innerHTML=PAGES.concat([['more','More','المزيد','☰']]).filter(p=>mobileRoutes.includes(p[0])).map(p=>`<a href="#${p[0]}" class="${p[0]===mobileActive?'on':''}"><span>${p[3]}</span>${t(p[1],p[2])}</a>`).join('');
 if(v==='qafila')qcalc()}
 addEventListener('hashchange',()=>{closeAll();PQ=1;go();scrollTo({top:0,behavior:'instant'})});addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-installAssistantRoutes();installCommunityRoutes();initAccessibility();chrome();save();if(!openDemoFromLink()){go();void refreshRemote();}
+installAssistantRoutes();installCommunityRoutes();initAccessibility();chrome();save();if(!openDemoFromLink()){go();void refreshRemote();}void finishStripeReturn();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>

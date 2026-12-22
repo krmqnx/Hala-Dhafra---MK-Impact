@@ -170,3 +170,18 @@ function realOrderProgress(order) {
   const stages=order.ship==='farm'?['placed','paid','packing','ready','picked_up']:['placed','packing','collected','on_qafila','delivered'];
   return Math.max(0,...(order.events||[]).map(event=>event.stage==='ready'&&order.ship!=='farm'?1:stages.indexOf(event.stage)));
 }
+
+/* Back from Stripe Checkout: ask the server to check the payment with Stripe, then show the order. */
+async function finishStripeReturn() {
+  const params=new URLSearchParams(location.search);
+  const session=params.get('stripe_session'), cancelled=params.get('stripe_cancelled');
+  if(!session&&!cancelled)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(cancelled){toast(t('Payment cancelled. Your order is saved; you can pay cash on delivery.','أُلغي الدفع. طلبك محفوظ، ويمكنك الدفع عند الاستلام.'));return;}
+  try {
+    const result=await write('/payments/stripe/confirm',{session_id:session});
+    toast(result?.paid?t('Payment received ✓ Order ','تم الدفع ✓ الطلب ')+result.ref:t('The payment is not confirmed yet.','لم يتأكد الدفع بعد.'));
+  } catch(error) {showRequestError(error);}
+  await refreshRemote();
+  location.hash='#orders';
+}

@@ -85,14 +85,16 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 
 ## 🏅 Where to find each scoring criterion
 
+Final round, Saturday 26 December 2026 (out of 100).
+
 | Criterion | Where to look |
 |---|---|
-| **Working MVP** (30) | [Judges page](https://hala-dhafra.pages.dev/judges) · [live store](https://hala-dhafra.pages.dev) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
-| **Problem and fit** (20) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) |
-| **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
-| **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
+| **Working product shown** (25) | [Judges page](https://hala-dhafra.pages.dev/judges) · [live store](https://hala-dhafra.pages.dev) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
+| **Evidence and progress**, including what improved since 19 December (20) | [What improved since 19 December](#-what-improved-since-19-december) · [testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did · [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting where Al Dhafra Honey agreed to partner (the Youth Council emails are outreach only, not a partnership) |
+| **Problem and fit** (15) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) · [existing solutions and what is new](#-existing-solutions-and-what-is-new) |
+| **The pitch** (15) | [Presentation](https://hala-dhafra.pages.dev/deck) · [final video, 2:49](https://youtu.be/5WeMwZQI-U8) |
 | **Feasibility and impact** (15) | [Feasibility and deployment](#%EF%B8%8F-feasibility-and-deployment) · [business model](#-business-model) · [testable claims](#-impact-and-testable-claims) |
-| **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting where Al Dhafra Honey agreed to partner (the Youth Council emails are outreach only, not a partnership) |
+| **Questions and answers** (10) | [JUDGES.md](JUDGES.md): what works, what is a sample, and what is not built yet |
 
 ## 🆕 Changes since Milestone 3
 

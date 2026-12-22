@@ -76,8 +76,8 @@ async function loadLang(chat: number) {
   return chatLang.get(chat)!;
 }
 
-async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}) {
-  await tg("sendChatAction", { chat_id: chat, action: "record_voice" });
+async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}, textOnly = false) {
+  await tg("sendChatAction", { chat_id: chat, action: textOnly ? "typing" : "record_voice" });
   if ((await loadLang(chat)) === "en") {
     if (isArabic(spoken) || (caption && isArabic(caption))) {
       const t = await toEnglish(spoken, caption);
@@ -88,8 +88,9 @@ async function say(chat: number, spoken: string, caption?: string, extra: Record
       extra = { ...extra, reply_markup: { inline_keyboard: rm.inline_keyboard.map((row: any[]) => row.map((b) => ({ ...b, text: BUTTONS_EN[b.text] ?? b.text }))) } };
     }
   }
-  await log(chat, "out", "voice", spoken);
+  await log(chat, "out", textOnly ? "text" : "voice", spoken);
   const text = (caption ?? esc(spoken)).slice(0, 1024);
+  if (textOnly) { await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra }); return; }
   try {
     const mp3 = await speak(spoken);
     const fd = new FormData();
@@ -408,7 +409,7 @@ async function productsReport(chat: number, p: any) {
 }
 
 // ================================================================ orders and outbox
-async function notifyOrder(chat: number, p: any, orderId: string) {
+async function notifyOrder(chat: number, p: any, orderId: string, textOnly = false) {
   const { data: o } = await db.from("orders").select("id, ref, items").eq("id", orderId).single();
   if (!o) return;
   const mine = (o.items as any[]).filter((i) => i.producer_id === p.id);
@@ -419,11 +420,20 @@ async function notifyOrder(chat: number, p: any, orderId: string) {
     `أبشرك، جاك طلب جديد: ${what}. المجموع ${aed(total)} درهم، ونصيبك ${aed(total * SELLER_SHARE)} درهم. جهّزه لقافلة الخميس، ولما يكون جاهز اضغط زر جاهز.`,
     [`🛒 <b>طلب جديد ${esc(o.ref)}</b>`, ...mine.map((i) => `• ${esc(names[i.id] ?? i.id)} × ${i.quantity}`),
       `المجموع: ${aed(total)} درهم · نصيبك: <b>${aed(total * SELLER_SHARE)} درهم</b>`, `🚚 قافلة الخميس ${nextThursday()}`].join("\n"),
-    { reply_markup: { inline_keyboard: [[{ text: "✅ جاهز · Ready", callback_data: `ready:${o.id}` }]] } });
+    { reply_markup: { inline_keyboard: [[{ text: "✅ جاهز · Ready", callback_data: `ready:${o.id}` }]] } }, textOnly);
 }
 
-/** Voice notes are limited per day, so a demo order is announced to the few most recent demo chats only. */
+/** A demo order is announced to the few most recent demo chats only. */
 const DEMO_CHAT_LIMIT = 3;
+/** The free voice quota is small and any visitor can place a demo order: after this many spoken demo alerts a day, the rest are text. */
+const DEMO_VOICE_LIMIT = 4;
+/** The free voice quota starts again at midnight Pacific time (12:00 in the UAE in winter). */
+function quotaDayStart() {
+  const start = new Date(); start.setUTCMinutes(0, 0, 0);
+  if (start.getUTCHours() < 8) start.setUTCDate(start.getUTCDate() - 1);
+  start.setUTCHours(8);
+  return start.toISOString();
+}
 /** An order placed on the website in a demo store: tell the chats that used the bot as that seller in the last 24 hours. */
 async function notifyDemoOrder(producerId: string, orderId: string) {
   const since = new Date(Date.now() - 864e5).toISOString();
@@ -437,12 +447,16 @@ async function notifyDemoOrder(producerId: string, orderId: string) {
     if (at >= since) recent.push({ chat: Number(link.chat_id), at });
   }
   recent.sort((a, b) => b.at.localeCompare(a.at));
-  await Promise.all(recent.slice(0, DEMO_CHAT_LIMIT).map(async ({ chat }) => {
+  const { count: spoken } = await db.from("telegram_log").select("chat_id", { count: "exact", head: true })
+    .eq("kind", "demo_alert_voice").gte("created_at", quotaDayStart());
+  const voicesLeft = Math.max(0, DEMO_VOICE_LIMIT - (spoken ?? 0));
+  await Promise.all(recent.slice(0, DEMO_CHAT_LIMIT).map(async ({ chat }, i) => {
     try {
       const p = await producerOf(chat);
       if (!p?.demo || p.id !== producerId) return; // the chat now belongs to a real store
       chatLang.delete(chat);
-      await notifyOrder(chat, p, orderId);
+      if (i < voicesLeft) await log(chat, "event", "demo_alert_voice", orderId, p.id);
+      await notifyOrder(chat, p, orderId, i >= voicesLeft);
     } catch (e) { console.error("demo order notice failed", e); }
   }));
 }

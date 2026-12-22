@@ -5,9 +5,6 @@ type Order = { id: string; ref: string; items: {
   id: string; producer_id: string; quantity: number; unit_price: number;
 }[] };
 
-/** Voice notes are limited per day, so a demo order is announced to the few most recent demo chats only. */
-const DEMO_CHAT_LIMIT = 3;
-
 export const qafilaDate = () => nextQafila().toISOString().slice(0, 10);
 export const sellerShare = (total: number) => Math.round(total * 85 + 1e-8) / 100;
 export function webhookConfigured() {
@@ -25,14 +22,12 @@ export async function notifyBotOfOrder(db: DB, order: Order) {
   if (!webhookConfigured()) return;
   const producers = await db.query(`SELECT id,telegram_chat_id::text FROM producers
     WHERE id=ANY($1) AND telegram_chat_id IS NOT NULL`, [order.items.map(item => item.producer_id)]);
-  // Demo stores have no chat of their own: tell the people who are trying the bot as that seller right now.
-  const demoChats = await db.query(`SELECT chat_id,producer_id FROM telegram_demo_links
-    WHERE producer_id=ANY($1) AND sandbox_user IS NULL AND linked_at>now()-interval '24 hours'
-    ORDER BY linked_at DESC LIMIT ${DEMO_CHAT_LIMIT}`, [order.items.map(item => item.producer_id)]);
-  for (const link of demoChats.rows) {
-    await enqueueBotEvent(db, 'order.created', link.producer_id, `${order.id}:${link.chat_id}`, {
-      demo_chat_id: link.chat_id, producer_id: link.producer_id, order: { id: order.id, ref: order.ref }
-    });
+  // Demo stores have no chat of their own: the bot tells the people who are trying it as that seller.
+  const demoStores = await db.query(`SELECT DISTINCT producer_id FROM telegram_demo_links
+    WHERE producer_id=ANY($1) AND sandbox_user IS NULL`, [order.items.map(item => item.producer_id)]);
+  for (const {producer_id} of demoStores.rows) {
+    await enqueueBotEvent(db, 'order.created', producer_id, `${order.id}:demo`,
+      { demo: true, producer_id, order: { id: order.id, ref: order.ref } });
   }
   if (!producers.rowCount) return;
   const products = await db.query('SELECT id,name_ar FROM products WHERE id=ANY($1)', [order.items.map(item => item.id)]);

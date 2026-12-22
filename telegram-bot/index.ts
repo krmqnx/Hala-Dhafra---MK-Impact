@@ -57,7 +57,7 @@ async function log(chat: number, direction: string, kind: string, content: strin
 const chatLang = new Map<number, string>();
 const BUTTONS_EN: Record<string, string> = {
   "✅ انشر": "✅ Publish", "✏️ عدّل": "✏️ Edit", "❌ الغِ": "❌ Cancel", "✅ تأكيد": "✅ Confirm", "❌ لا": "❌ No",
-  "🔗 افتح موقع هلا ظفرة": "🔗 Open Hala Dhafra", "✅ جاهز · Ready": "✅ Ready",
+  "🔗 افتح موقع هلا ظفرة": "🔗 Open Hala Dhafra", "✅ جاهز · Ready": "✅ Ready", "🖼️ استخدم هالصورة": "🖼️ Use this photo", "📷 خل صورتي": "📷 Keep mine",
 };
 function detectLang(text?: string): string | undefined {
   if (!text || text.startsWith("/")) return undefined;
@@ -245,6 +245,56 @@ async function onboard(chat: number, msg: any, _state: any, text?: string, _voic
     { reply_markup: { inline_keyboard: [[{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } });
 }
 
+// ================================================================ clean product photo
+const PHOTO_BUCKET = "bot-photos";
+const PHOTO_SERVICE = Deno.env.get("PHOTO_SERVICE_URL") ?? "https://hala-photo.krm748a.workers.dev/";
+
+/** The product on our Al Dhafra backdrop, or null if it could not be made. The photo service reads it through a private link that lives two minutes. */
+async function cleanPhoto(draftId: string, fileId: string): Promise<Uint8Array | null> {
+  const t0 = Date.now();
+  const store = db.storage.from(PHOTO_BUCKET);
+  const path = `${draftId}.jpg`;
+  const image = await tgFile(fileId);
+  const upload = () => store.upload(path, image, { contentType: "image/jpeg", upsert: true });
+  let { error } = await upload();
+  if (error) {
+    await db.storage.createBucket(PHOTO_BUCKET, { public: false });
+    ({ error } = await upload());
+    if (error) throw error;
+  }
+  try {
+    const { data, error: signError } = await store.createSignedUrl(path, 120);
+    if (signError) throw signError;
+    const r = await fetch(`${PHOTO_SERVICE}?u=${encodeURIComponent(data.signedUrl)}`, { signal: AbortSignal.timeout(25_000) });
+    if (!r.ok) throw new Error(`photo service ${r.status} ${(await r.text()).slice(0, 200)}`);
+    return new Uint8Array(await r.arrayBuffer());
+  } finally {
+    timings.photo_ms = Date.now() - t0;
+    await store.remove([path]);
+  }
+}
+
+/** Shows the clean photo next to the original. Nothing changes unless the seller picks it. */
+async function offerCleanPhoto(chat: number, p: any, draftId: string, photo: Uint8Array) {
+  const { data: draft } = await db.from("telegram_drafts").select("status").eq("id", draftId).maybeSingle();
+  if (draft?.status !== "draft") return; // already published or cancelled
+  const en = (await loadLang(chat)) === "en";
+  const label = (text: string) => en ? BUTTONS_EN[text] : text;
+  const fd = new FormData();
+  fd.append("chat_id", String(chat));
+  fd.append("photo", new Blob([photo as BlobPart], { type: "image/jpeg" }), "clean.jpg");
+  fd.append("caption", en
+    ? "Your product on an Al Dhafra background. The product itself is not changed. Check that nothing is missing, then choose. If you don't choose, we use your own photo."
+    : "هذا منتجك بخلفية من الظفرة، والمنتج نفسه ما تغير. تأكد إن ما نقص منه شي، واختر. وإذا ما اخترت، بننشر صورتك الأصلية.");
+  fd.append("reply_markup", JSON.stringify({ inline_keyboard: [[
+    { text: label("🖼️ استخدم هالصورة"), callback_data: `photo:${draftId}` },
+    { text: label("📷 خل صورتي"), callback_data: `keep:${draftId}` },
+  ]] }));
+  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, { method: "POST", body: fd });
+  if (!r.ok) throw new Error(`sendPhoto ${r.status} ${(await r.text()).slice(0, 200)}`);
+  await log(chat, "event", "photo_offered", draftId, p.id);
+}
+
 // ================================================================ listing flow
 async function makeDraft(chat: number, p: any, photos: string[], text?: string, voiceId?: string) {
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
@@ -271,11 +321,14 @@ async function makeDraft(chat: number, p: any, photos: string[], text?: string, 
   const warn = mismatch
     ? `\n\n⚠️ <b>الصورة لا تطابق الكلام</b>: تبدو ${esc(d.photo_shows_ar ?? "منتجًا آخر")}. أرسل الصورة الصحيحة، أو اضغط «انشر» إذا كانت صحيحة.`
     : "";
+  const clean = mismatch ? null : cleanPhoto(draft.id, photos[0]).catch((e) => { console.error("clean photo failed", e); return null; });
   // The photo and the voice reply are sent together, so the seller waits for one step instead of two.
   await Promise.all([
     tg("sendPhoto", { chat_id: chat, photo: photos[0], caption: draftCaption(d) + warn, parse_mode: "HTML" }),
     say(chat, d.spoken_ar, `🎙️ ${esc(d.spoken_ar)}`, { reply_markup: APPROVE_KB(draft.id) }),
   ]);
+  const cleaned = await clean;
+  if (cleaned) await offerCleanPhoto(chat, p, draft.id, cleaned).catch((e) => console.error("clean photo offer failed", e));
 }
 
 async function publish(chat: number, p: any, draftId: string, approvalText: string, voiceId?: string) {
@@ -711,6 +764,17 @@ async function handleCallback(cb: any) {
   if (draft?.status === "publishing") return; // a publish for this draft is already running
   if (!draft || draft.status === "published" || draft.status === "rejected") {
     return say(chat, "هالمنتج خلصنا منه. إذا تبى تضيف شي جديد أرسل صورته.");
+  }
+  if (action === "keep") return;
+  if (action === "photo") {
+    const fileId = cb.message?.photo?.at(-1)?.file_id;
+    if (!fileId) return;
+    const { data: current } = await db.from("telegram_drafts").select("photo_file_ids").eq("id", id).single();
+    const { data: changed } = await db.from("telegram_drafts").update({ photo_file_ids: [fileId, ...(current?.photo_file_ids ?? [])] })
+      .eq("id", id).eq("status", "draft").select("id").maybeSingle();
+    if (!changed) return;
+    return say(chat, "تم، بنستخدم الصورة اليديدة. إذا كل شي تمام اضغط انشر.", "🖼️ بنستخدم الصورة اليديدة. إذا كل شي تمام اضغط «انشر».",
+      { reply_markup: APPROVE_KB(id) });
   }
   if (action === "publish") {
     const done = await publish(chat, p, id, "ضغط زر: انشر");

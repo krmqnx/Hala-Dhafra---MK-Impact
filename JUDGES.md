@@ -15,6 +15,10 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 | Bot replies by voice; 41 of 41 end-to-end tests passing | Points and the membership card are a demo; card payment opens Stripe's page in test mode, for demo accounts and guests | Real producers selling (next step) |
 | 5 real testers (4 signed sheets, 1 written feedback); signed partner (Arabiers Holidays); Al Dhafra Honey agreed to partner in a recorded meeting | | |
 
+## What improved since 19 December
+
+Live and checked on 22 December 2026: **card payment with Stripe** in test mode (the server confirms with Stripe before an order is paid; a full test payment came back as paid), a **"Payment received" screen**, **Ask Hala** answering every part of a question with real products and prices, a **faster first reply** (the API is kept awake), an **"Order again"** button, and a **real printable QR code for every store**. Details in the [README](README.md#-what-improved-since-19-december).
+
 ## Check it in 3 minutes
 
 | Minute | Do this | You should see |

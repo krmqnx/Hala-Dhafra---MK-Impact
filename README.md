@@ -79,6 +79,20 @@ More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-
 | **Feasibility and impact** (15) | [Feasibility and deployment](#%EF%B8%8F-feasibility-and-deployment) · [business model](#-business-model) · [testable claims](#-impact-and-testable-claims) |
 | **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting where Al Dhafra Honey agreed to partner (the Youth Council emails are outreach only, not a partnership) |
 
+## 🆕 What improved since 19 December
+
+Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22 December 2026.
+
+| What | Why it matters | How to see it |
+|---|---|---|
+| **Card payment with Stripe** (test mode, no real money) | A visitor can pay by card on Stripe's own payment page. Our server asks Stripe before it marks an order paid, and we never see card numbers. A full test payment came back as paid. | [Store as visitor](https://hala-dhafra.pages.dev/?demo=visitor) → add a product → card → Stripe test card `4242 4242 4242 4242` |
+| **"Payment received" screen** | After Stripe confirms, a Qafila van drives in and shows the order number, so the buyer knows the payment went through. | Same test as above |
+| **Ask Hala answers the whole question** | A question like "Do you have honey, and how does delivery work?" now gets the matching products with prices *and* the delivery answer. If the AI service is down, it still answers from the store's own data. | Ask Hala button on any page |
+| **Faster first reply** | The free API server used to sleep, so the first answer took about a minute. A scheduled job now keeps it awake. | [keep-warm workflow](.github/workflows/keep-warm.yml) |
+| **"Order again"** | A visitor can repeat a past order in one tap; products no longer sold are skipped. | My orders |
+| **A real QR code for every store** | Each seller gets a printable QR label for their stall or packaging, which opens their own store page. | Any store page, or the seller dashboard |
+| **Clearer numbers** | The Qafila price is stated the same way everywhere: 12 AED for dry goods, 18 AED for chilled food (about 15 AED on average), free above 299 AED. The operator's 8% is its share of the 15% commission. | [Business model](#-business-model) |
+
 ## 🆕 Changes since Milestone 3
 
 What we changed after the Milestone 3 check-in (15 December 2026):
@@ -92,7 +106,7 @@ What we changed after the Milestone 3 check-in (15 December 2026):
 
 ## Contents
 
-[Changes since Milestone 3](#-changes-since-milestone-3) · [Scoring guide](#-where-to-find-each-scoring-criterion) · [Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
+[What improved since 19 December](#-what-improved-since-19-december) · [Changes since Milestone 3](#-changes-since-milestone-3) · [Scoring guide](#-where-to-find-each-scoring-criterion) · [Problem](#-the-problem) · [What already exists](#-existing-solutions-and-what-is-new) · [What we learned](#-what-we-learned) · [Solution](#-the-solution) · [Features](#-features) · [Testable claims](#-impact-and-testable-claims) · [Testers](#-real-people-who-tested-it) · [Feasibility](#%EF%B8%8F-feasibility-and-deployment) · [Scalability](#-scalability) · [How to verify](#%EF%B8%8F-how-to-run-or-verify-it) · [More ideas](#-more-ideas-planned-not-built-yet) · [Business model](#-business-model) · [Partners](#-partners--outreach) · [Evidence](#-evidence) · [Roadmap](#%EF%B8%8F-roadmap) · [Repository](#-repository-structure)
 
 ---
 

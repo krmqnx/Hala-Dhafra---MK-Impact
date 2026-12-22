@@ -36,7 +36,7 @@ async function call(model: string, body: any, tries = (Deno.env.get("GROQ_API_KE
     }
     last = `${r.status} ${JSON.stringify(j).slice(0, 300)}`;
     if (r.status < 500 && r.status !== 429) break;
-    await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
+    if (i < tries - 1) await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
   }
   throw new Error(`Gemini ${model} failed: ${last}`);
 }

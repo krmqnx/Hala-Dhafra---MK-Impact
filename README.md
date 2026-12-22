@@ -158,7 +158,7 @@ flowchart LR
 
 ### 5. Qafila (القافلة) – consolidated delivery
 - Orders from many homes are collected at one point in Al Dhafra and shipped together **every Thursday** to Abu Dhabi and Dubai.
-- Average delivery cost for the buyer: **about 15 AED** per order (our estimate), much lower than single-parcel courier prices from the region.
+- Average delivery cost for the buyer: **about 15 AED** per order (12 AED dry, 18 AED chilled; our estimate), much lower than single-parcel courier prices from the region.
 - A countdown shows the next Qafila. Planned: a chilled vehicle for food (not running yet).
 - Delivery itself will be done by a licensed courier partner (not signed yet; a letter-of-interest form is ready).
 
@@ -221,7 +221,7 @@ The full list, with what we changed for each lesson: **[LEARNED.md](LEARNED.md)*
 
 - **Already running:** store on Cloudflare Pages, backend on Render with a PostgreSQL database, Telegram bot on Supabase Edge Functions with Google Gemini, all on free or low-cost tiers.
 - **What sellers need:** only Telegram on their phone, and a voice note in their own dialect. No forms, no typing, no app to learn.
-- **Who runs it:** an operator (a local government entity or social enterprise) keeps 8% of each sale to cover hosting, payments and support; Dhafra youth help sellers with photos and Qafila collection.
+- **Who runs it:** an operator (a local government entity or social enterprise) keeps 8% of each sale (its share of the 15% platform commission) to cover hosting, payments and support; Dhafra youth help sellers with photos and Qafila collection.
 - **Known limits:** sellers in the demo are sample accounts; online payment and the Qafila courier contract are not live yet.
 
 ## 📈 Scalability
@@ -265,7 +265,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 | ↳ Al Dhafra Youth Fund | 2% *(+ donations, donated points and funding)* |
 
 - **Who pays for the points:** the platform, from its 15% commission. The seller still gets the full 85%, and the hotel or shop pays nothing. What they gain: visitors come back (points ×3 on a return within 90 days), and points can only be spent inside Al Dhafra.
-- **Qafila:** about 15 AED per order on average, paid by the buyer, never by the producer.
+- **Qafila:** 12 AED for dry goods and 18 AED for chilled food (about 15 AED per order on average), paid by the buyer, never by the producer. Free above 299 AED.
 - **Monthly basket:** free delivery above 299 AED.
 - Long-term: adoption by a local government entity or social enterprise as the operator.
 

@@ -89,5 +89,5 @@ Hala Dhafra is software only: there is no device. The working proof is the live 
 ## Known limits (we would rather you hear them from us)
 
 - No real producer has listed products yet; Al Dhafra Honey is the next step.
-- The Qafila's 15 AED per order is an estimate; no courier has signed.
+- The Qafila price in the store (12 AED dry, 18 AED chilled, about 15 AED on average) is an estimate; no courier has signed.
 - The Al Dhafra Youth Council is interested but has not signed anything.

@@ -13,7 +13,7 @@ Source: [written feedback and WhatsApp screenshots (PDF)](evidence/user-testing/
 | Producer photos must be real (with consent) or clearly labelled as illustrative | ✅ Sample sellers and illustrative photos are labelled; the README says sellers are sample accounts |
 | Prepare a clear answer: who pays for the points, and what does the seller and the hotel gain? | ✅ The platform pays for points from its 15% commission; the seller keeps the full 85% and gains returning visitors ([business model](README.md#-business-model)) |
 | Too many ideas in one pitch: start with the core problem (no outlet after the festival) and voice selling | ✅ README and video open with one story: Umm Salem sells by voice note |
-| Who runs the platform after the hackathon, and how does it cover its costs? | ✅ An operator keeps 8% of each sale; 85% goes to the Al Dhafra family ([business model](README.md#-business-model)) |
+| Who runs the platform after the hackathon, and how does it cover its costs? | ✅ An operator keeps 8% of each sale (its share of the 15% commission); 85% goes to the Al Dhafra family ([business model](README.md#-business-model)) |
 | The accessibility panel, the judges page and the bilingual design are strengths | Kept |
 
 ## 2. Teachers and a pharmacist who tried the store · 14–15 Dec 2026

@@ -78,6 +78,8 @@ export type Draft = {
   seasonal: boolean;
   chilled: boolean;
   heard_text: string;
+  photo_matches?: boolean;
+  photo_shows_ar?: string;
   spoken_ar: string;
 };
 
@@ -100,9 +102,11 @@ const DRAFT_SCHEMA = {
     seasonal: { type: "BOOLEAN" },
     chilled: { type: "BOOLEAN", description: "needs cooling in delivery" },
     heard_text: { type: "STRING", description: "verbatim transcript of the seller's voice note in Arabic (or their typed text)" },
-    spoken_ar: { type: "STRING", description: "spoken: tell the seller what you prepared (name, quantity, price; say if you suggested the price) and ask if they agree to publish it" },
+    photo_matches: { type: "BOOLEAN", description: "false if the photo clearly shows a different product from the one the seller described (e.g. a honey jar while the seller talks about maamoul); true if they match or the seller said nothing about the product" },
+    photo_shows_ar: { type: "STRING", description: "what the photo shows, in 2-4 Arabic words (e.g. 'برطمان عسل')" },
+    spoken_ar: { type: "STRING", description: "spoken: if photo_matches is false, say kindly that the photo looks like <photo_shows_ar> and ask the seller to send the right photo or confirm; otherwise tell the seller what you prepared (name, quantity, price; say if you suggested the price) and ask if they agree to publish it" },
   },
-  required: ["is_product", "name_ar", "name_en", "category", "description_ar", "description_en", "story_ar", "story_en", "unit_ar", "unit_en", "price_aed", "price_from_seller", "price_reason_ar", "seasonal", "chilled", "heard_text", "spoken_ar"],
+  required: ["is_product", "name_ar", "name_en", "category", "description_ar", "description_en", "story_ar", "story_en", "unit_ar", "unit_en", "price_aed", "price_from_seller", "price_reason_ar", "seasonal", "chilled", "heard_text", "photo_matches", "photo_shows_ar", "spoken_ar"],
 };
 
 export async function draftListing(input: {

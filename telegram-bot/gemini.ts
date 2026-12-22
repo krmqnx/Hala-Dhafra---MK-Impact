@@ -141,6 +141,29 @@ export async function askJson<T>(system: string, parts: Part[], schema: unknown,
     finally { timings.brain_ms = (timings.brain_ms ?? 0) + Date.now() - t0; }
   }
 }
+/** Starts each request at its time, or as soon as every earlier one has failed. The first good answer wins. */
+function firstAnswer<T>(requests: { at: number; ask: () => Promise<T> }[]): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const errors: unknown[] = [];
+    let started = 0, done = false, timer: ReturnType<typeof setTimeout> | undefined;
+    const t0 = Date.now();
+    const next = () => {
+      clearTimeout(timer);
+      if (done || started === requests.length) return;
+      requests[started++].ask().then(
+        (answer) => { if (!done) { done = true; clearTimeout(timer); if (started > 1) timings.brain_requests = started; resolve(answer); } },
+        (e) => {
+          errors.push(e);
+          console.error("brain request failed", e);
+          if (errors.length === requests.length) reject(new AggregateError(errors));
+          else if (errors.length === started) next();
+        },
+      );
+      if (started < requests.length) timer = setTimeout(next, Math.max(0, requests[started].at - (Date.now() - t0)));
+    };
+    next();
+  });
+}
 async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thinking: string): Promise<T> {
   const t0 = Date.now();
   const body = () => ({
@@ -153,18 +176,15 @@ async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thi
       ...(thinkingSupported ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
     },
   });
-  // The lite model answers first: 4-5 s and 500 free requests a day. The bigger model allows only 20 a day and was
-  // overloaded for whole afternoons (22 Dec: 8 of 8 calls failed). It joins only when lite fails or needs more than BRAIN_TIMEOUT_MS.
-  const lite = call(BRAIN_BACKUP(), body(), 2, 25_000);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const wait = new Promise<null>((res) => { timer = setTimeout(() => res(null), Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 10_000)); });
-  let j: any = await Promise.race([lite, wait]).catch((e) => { console.error("lite brain model failed", e); return null; });
-  clearTimeout(timer);
-  if (!j) {
-    timings.brain_second = 1;
-    j = await Promise.any([lite, call(BRAIN_MODEL(), body(), 1, 25_000)])
-      .catch((e) => { throw new Error(`Both brain models failed: ${(e.errors ?? [e]).map(String).join(" | ")}`); });
-  }
+  // The lite model answers first: 2-5 s and 500 free requests a day. The bigger model allows only 20 a day and was overloaded
+  // for whole afternoons. Sometimes Google leaves a single request hanging, so a slow one gets company: the same question goes
+  // out again after 5 s, to the bigger model after BRAIN_TIMEOUT_MS, and to lite once more after 16 s. The first answer wins.
+  const slow = Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 10_000);
+  const plan: [string, number][] = [[BRAIN_BACKUP(), 0], [BRAIN_BACKUP(), 5_000], [BRAIN_MODEL(), slow], [BRAIN_BACKUP(), Math.max(16_000, slow)]];
+  let j: any;
+  try {
+    j = await firstAnswer(plan.map(([model, at]) => ({ at, ask: () => call(model, body(), 1, 25_000) })));
+  } catch (e) { throw new Error(`All brain models failed: ${((e as AggregateError).errors ?? [e]).map(String).join(" | ")}`); }
   timings.brain_ms = (timings.brain_ms ?? 0) + Date.now() - t0;
   const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
   return JSON.parse(txt) as T;

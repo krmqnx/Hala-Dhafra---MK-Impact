@@ -247,7 +247,7 @@ async function onboard(chat: number, msg: any, _state: any, text?: string, _voic
 
 // ================================================================ clean product photo
 const PHOTO_BUCKET = "bot-photos";
-const PHOTO_SERVICE = Deno.env.get("PHOTO_SERVICE_URL") ?? "https://hala-photo.krm748a.workers.dev/";
+const PHOTO_SERVICE = Deno.env.get("PHOTO_SERVICE_URL") ?? ""; // address of the hala-photo Worker; without it the photo step is skipped
 
 /** The product on our Al Dhafra backdrop, or null if it could not be made. The photo service reads it through a private link that lives two minutes. */
 async function cleanPhoto(draftId: string, fileId: string): Promise<Uint8Array | null> {
@@ -321,7 +321,7 @@ async function makeDraft(chat: number, p: any, photos: string[], text?: string, 
   const warn = mismatch
     ? `\n\n⚠️ <b>الصورة لا تطابق الكلام</b>: تبدو ${esc(d.photo_shows_ar ?? "منتجًا آخر")}. أرسل الصورة الصحيحة، أو اضغط «انشر» إذا كانت صحيحة.`
     : "";
-  const clean = mismatch ? null : cleanPhoto(draft.id, photos[0]).catch((e) => { console.error("clean photo failed", e); return null; });
+  const clean = mismatch || !PHOTO_SERVICE ? null : cleanPhoto(draft.id, photos[0]).catch((e) => { console.error("clean photo failed", e); return null; });
   // The photo and the voice reply are sent together, so the seller waits for one step instead of two.
   await Promise.all([
     tg("sendPhoto", { chat_id: chat, photo: photos[0], caption: draftCaption(d) + warn, parse_mode: "HTML" }),

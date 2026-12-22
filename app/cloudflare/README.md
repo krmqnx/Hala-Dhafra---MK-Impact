@@ -11,3 +11,4 @@ The live store runs at **https://hala-dhafra.pages.dev** (moved from Netlify on 
 A separate free Worker, `hala-photo`, with one Images binding named `IMAGES`. The Telegram bot calls it when a seller sends a product photo.
 It cuts out the product and puts it on an Al Dhafra backdrop (`app/frontend/assets/photo-bg/`). The seller sees both pictures and chooses.
 It was deployed from the Cloudflare dashboard code editor, with the same code in minified form.
+The bot reads its address from the Supabase secret `PHOTO_SERVICE_URL` (with the final `/`). Without it, the bot works as before and skips this step.

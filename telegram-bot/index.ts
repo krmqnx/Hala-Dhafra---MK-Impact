@@ -422,12 +422,29 @@ async function notifyOrder(chat: number, p: any, orderId: string) {
     { reply_markup: { inline_keyboard: [[{ text: "✅ جاهز · Ready", callback_data: `ready:${o.id}` }]] } });
 }
 
-/** An order placed on the website in a demo store: tell a chat that is trying the bot as that seller. */
-async function notifyDemoOrder(chat: number, producerId: string, orderId: string) {
-  const p = await producerOf(chat);
-  if (!p?.demo || p.id !== producerId) return; // the chat moved to another store or was unlinked
-  chatLang.delete(chat);
-  await notifyOrder(chat, p, orderId);
+/** Voice notes are limited per day, so a demo order is announced to the few most recent demo chats only. */
+const DEMO_CHAT_LIMIT = 3;
+/** An order placed on the website in a demo store: tell the chats that used the bot as that seller in the last 24 hours. */
+async function notifyDemoOrder(producerId: string, orderId: string) {
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const { data: links } = await db.from("telegram_demo_links").select("chat_id, linked_at")
+    .eq("producer_id", producerId).is("sandbox_user", null);
+  const recent: { chat: number; at: string }[] = [];
+  for (const link of links ?? []) {
+    const { data: last } = await db.from("telegram_log").select("created_at").eq("chat_id", Number(link.chat_id))
+      .eq("direction", "in").gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const at = [last?.created_at, link.linked_at].filter(Boolean).map((d) => new Date(d).toISOString()).sort().at(-1)!;
+    if (at >= since) recent.push({ chat: Number(link.chat_id), at });
+  }
+  recent.sort((a, b) => b.at.localeCompare(a.at));
+  await Promise.all(recent.slice(0, DEMO_CHAT_LIMIT).map(async ({ chat }) => {
+    try {
+      const p = await producerOf(chat);
+      if (!p?.demo || p.id !== producerId) return; // the chat now belongs to a real store
+      chatLang.delete(chat);
+      await notifyOrder(chat, p, orderId);
+    } catch (e) { console.error("demo order notice failed", e); }
+  }));
 }
 
 async function deliver(job: any) {
@@ -727,9 +744,9 @@ Deno.serve(async (req) => {
   if (action === "site") {
     if (!BOT_WEBHOOK_KEY || req.headers.get("x-bot-key") !== BOT_WEBHOOK_KEY) return new Response("forbidden", { status: 403 });
     const ev = await req.json().catch(() => null);
-    if (ev?.event === "order.created" && ev.data?.demo_chat_id && ev.data?.order?.id) {
+    if (ev?.event === "order.created" && ev.data?.demo && ev.data?.producer_id && ev.data?.order?.id) {
       // @ts-ignore EdgeRuntime is provided by Supabase
-      EdgeRuntime.waitUntil(notifyDemoOrder(Number(ev.data.demo_chat_id), ev.data.producer_id, ev.data.order.id)
+      EdgeRuntime.waitUntil(notifyDemoOrder(ev.data.producer_id, ev.data.order.id)
         .catch((e) => console.error("demo order notice failed", e)));
     } else if (ev?.event === "order.created" && ev.data?.producer_id && ev.data?.order?.id) {
       // The outbox de-duplicates retries (unique producer/kind/ref); tick sends the voice note.

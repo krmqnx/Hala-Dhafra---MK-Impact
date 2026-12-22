@@ -209,7 +209,7 @@ async function hAsk(value) {
     const action=result?.action||localAction;
     const reply=result?.reply||(action==='funding'?t('I’ll ask a few questions about your project.','سأطرح عليك بعض الأسئلة عن مشروعك.'):QA.find(x=>x[0].test(q))?.[1]())||
       t('I can help with local products, visits, delivery, support and volunteering.','يمكنني مساعدتك في العثور على المنتجات المحلية، والتخطيط للزيارات، ومعرفة خيارات التوصيل والدعم والتطوّع.');
-    pending.textContent=reply;
+    pending.textContent=reply.replace(/^[ \t]*[*-][ \t]+/gm,'• ').replace(/\*\*/g,''); // the model answers in Markdown
     chatHistory.push({role:'user',text:q},{role:'assistant',text:reply.slice(0,600)});
     chatHistory=chatHistory.slice(-8);
 

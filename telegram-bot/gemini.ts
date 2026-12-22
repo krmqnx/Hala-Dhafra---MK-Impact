@@ -153,13 +153,17 @@ async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thi
       ...(thinkingSupported ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
     },
   });
-  // The main model is sometimes slow (10-30 s) or overloaded: give it 18 s (BRAIN_TIMEOUT_MS), then use the fast lite model.
-  let j: any;
-  try { j = await call(BRAIN_MODEL(), body(), 1, Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 18_000)); }
-  catch (e) {
-    console.error("brain model slow or failed, using backup model", e);
-    timings.brain_backup = 1;
-    j = await call(BRAIN_BACKUP(), body(), 2, 20_000);
+  // The lite model answers first: 4-5 s and 500 free requests a day. The bigger model allows only 20 a day and was
+  // overloaded for whole afternoons (22 Dec: 8 of 8 calls failed). It joins only when lite fails or needs more than BRAIN_TIMEOUT_MS.
+  const lite = call(BRAIN_BACKUP(), body(), 2, 25_000);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const wait = new Promise<null>((res) => { timer = setTimeout(() => res(null), Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 10_000)); });
+  let j: any = await Promise.race([lite, wait]).catch((e) => { console.error("lite brain model failed", e); return null; });
+  clearTimeout(timer);
+  if (!j) {
+    timings.brain_second = 1;
+    j = await Promise.any([lite, call(BRAIN_MODEL(), body(), 1, 25_000)])
+      .catch((e) => { throw new Error(`Both brain models failed: ${(e.errors ?? [e]).map(String).join(" | ")}`); });
   }
   timings.brain_ms = (timings.brain_ms ?? 0) + Date.now() - t0;
   const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";

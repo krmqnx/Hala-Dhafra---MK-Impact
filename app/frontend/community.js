@@ -49,8 +49,9 @@ function producerPage(id){
   return `<section class="fade"><a class="hala-back" href="#producers">${t('All producers','كل المنتجين')}</a>
     <header class="producer-hero photo-header producer-${id}"><div>${localityBadge()}${p.example&&id==='honey'?`<span class="pill gold">${t('Marketplace partner','شريك المتجر')}</span>`:''}<h1 class="serif">${htmlText(L2(p.name))}</h1>
     <p class="producer-meta">${htmlText(L2(p.trade))} · ${htmlText(L2(p.place))}</p><p>${htmlText(L2(p.story))}</p>
-    <div class="row wrapf">${items[0]?.story?pb(items[0].story,'btn line'):''}${experience?`<button class="btn gold" onclick="book('${experience}')">${t('Book a visit','احجز زيارة')}</button>`:''}</div></div><img src="${asset(p.image)}" alt="${htmlText(L2(p.name))}"></header>
-    <section class="sec"><h2 class="serif">${t('Their products','منتجاتهم')}</h2><div class="grid g3">${items.map(pCard).join('')}</div></section></section>`;
+    <div class="row wrapf"><a class="btn line" href="#store-qr" onclick="event.preventDefault();$('#store-qr').scrollIntoView({behavior:'smooth',block:'center'})">${t('Store QR code','رمز المتجر')}</a>${items[0]?.story?pb(items[0].story,'btn line'):''}${experience?`<button class="btn gold" onclick="book('${experience}')">${t('Book a visit','احجز زيارة')}</button>`:''}</div></div><img src="${asset(p.image)}" alt="${htmlText(L2(p.name))}"></header>
+    <section class="sec"><h2 class="serif">${t('Their products','منتجاتهم')}</h2><div class="grid g3">${items.map(pCard).join('')}</div></section>
+    ${storeQrPanel(id)}</section>`;
 }
 function sampleCertificate(){
   return `<figure class="card sample-certificate"><a href="${asset(certificateAsset)}" target="_blank" rel="noopener"><img src="${asset(certificateAsset)}" alt="${t('Sample Dhafra Youth participation certificate','نموذج شهادة مشاركة لشباب الظفرة')}" loading="lazy"></a><figcaption>${t('Sample participation certificate','نموذج شهادة مشاركة')}</figcaption></figure>`;

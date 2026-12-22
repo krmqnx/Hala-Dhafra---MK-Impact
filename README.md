@@ -68,17 +68,6 @@ More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-
 |---|---|
 | ![Home page](docs/screenshots/01-home.png) | ![Shop](docs/screenshots/02-shop.png) |
 
-## 🏅 Where to find each scoring criterion
-
-| Criterion | Where to look |
-|---|---|
-| **Working MVP** (30) | [Judges page](https://hala-dhafra.pages.dev/judges) · [live store](https://hala-dhafra.pages.dev) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
-| **Problem and fit** (20) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) |
-| **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
-| **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
-| **Feasibility and impact** (15) | [Feasibility and deployment](#%EF%B8%8F-feasibility-and-deployment) · [business model](#-business-model) · [testable claims](#-impact-and-testable-claims) |
-| **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting where Al Dhafra Honey agreed to partner (the Youth Council emails are outreach only, not a partnership) |
-
 ## 🆕 What improved since 19 December
 
 Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22 December 2026.
@@ -93,6 +82,17 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **A real QR code for every store** | Each seller gets a printable QR label for their stall or packaging, which opens their own store page. | Any store page, or the seller dashboard |
 | **Better product photos, still real** | When a seller sends a product photo, the bot also offers the same product cut out and placed on an Al Dhafra dunes backdrop. The seller picks that one or keeps their own; the product itself is never redrawn. Tested in Telegram from draft to store. | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo |
 | **Clearer numbers** | The Qafila price is stated the same way everywhere: 12 AED for dry goods, 18 AED for chilled food (about 15 AED on average), free above 299 AED. The operator's 8% is its share of the 15% commission. | [Business model](#-business-model) |
+
+## 🏅 Where to find each scoring criterion
+
+| Criterion | Where to look |
+|---|---|
+| **Working MVP** (30) | [Judges page](https://hala-dhafra.pages.dev/judges) · [live store](https://hala-dhafra.pages.dev) · [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) · [demo video](https://youtu.be/TpJrsq1IEYg) · [bot test: 41/41](evidence/bot-test-2026-12-12/) · [real data and tests, with charts](DATA-AND-TESTS.md) |
+| **Problem and fit** (20) | [The problem, with numbers](#-the-problem) · [shipping invoices and quotes](evidence/shipping/) |
+| **Evidence from real users** (20) | [Testers and signed sheets](#-real-people-who-tested-it) · [LEARNED.md](LEARNED.md): every note and what we did |
+| **Novelty** (15) | [Existing solutions and what is new](#-existing-solutions-and-what-is-new) |
+| **Feasibility and impact** (15) | [Feasibility and deployment](#%EF%B8%8F-feasibility-and-deployment) · [business model](#-business-model) · [testable claims](#-impact-and-testable-claims) |
+| **Partnership** (+10) | [partnership-proof/](partnership-proof/): signed letter from Arabiers Holidays, the recorded meeting where Al Dhafra Honey agreed to partner (the Youth Council emails are outreach only, not a partnership) |
 
 ## 🆕 Changes since Milestone 3
 

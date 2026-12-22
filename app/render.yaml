@@ -21,6 +21,9 @@ services:
         sync: false
       - key: BOT_API_KEY
         sync: false
+      # Card payments (Stripe Checkout). Use the test key sk_test_... for the demo.
+      - key: STRIPE_SECRET_KEY
+        sync: false
       - key: BOT_WEBHOOK_URL
         sync: false
       - key: BOT_WEBHOOK_KEY

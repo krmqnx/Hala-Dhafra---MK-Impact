@@ -7,6 +7,7 @@ import { pool, transaction, balance, ApiError, type DB } from './db.js';
 import { date, uid, requestId, orderInput, priceOrder, expectedStages, planInput, buildPlan } from './domain.js';
 import { catalog } from './catalog.js';
 import { isJudgeEmail } from './passwords.js';
+import { stripeOn, checkoutSession, readSession } from './stripe.js';
 const JUDGE_STORES=new Set(['judge-honey','judge-sadu']);
 
 export const ref=(prefix:string)=>prefix+'-'+randomUUID().slice(0,8).toUpperCase();
@@ -113,11 +114,31 @@ router.post('/orders',async(req,res)=>{
     await ledger(db,user.id,charge.points_earned,'purchase',order.ref);
     await db.query('UPDATE users SET last_visit=now() WHERE id=$1',[user.id]);
     await db.query("INSERT INTO order_events(order_id,stage) VALUES($1,'placed')",[order.id]);
-    if(charge.pay_method!=='cash') await db.query("INSERT INTO order_events(order_id,stage) VALUES($1,'paid')",[order.id]);
+    // With Stripe on, a card order is marked paid only after Stripe confirms the payment (see /payments/stripe/confirm).
+    if(charge.pay_method==='points'||(charge.pay_method==='card'&&!stripeOn())) await db.query("INSERT INTO order_events(order_id,stage) VALUES($1,'paid')",[order.id]);
     await notifyBotOfOrder(db,order);
-    return {order,balance:await balance(db,user.id)};
+    return {order,balance:await balance(db,user.id),due:charge.due};
   });
+  const paid=(await pool.query("SELECT 1 FROM order_events WHERE order_id=$1 AND stage='paid'",[output.order.id])).rowCount;
+  if(output.order.pay_method==='card'&&stripeOn()&&!paid) {
+    const due=Number('due' in output&&output.due!=null?output.due:Number(output.order.total)-Number(output.order.points_used)/100);
+    const checkout_url=await checkoutSession({id:output.order.id,ref:output.order.ref,due},user.id,String(req.body?.lang??'ar'));
+    res.status(201).json({...output,checkout_url});
+    return;
+  }
   res.status(201).json(output);
+});
+router.post('/payments/stripe/confirm',async(req,res)=>{
+  const user=await currentUser(req);
+  const {session_id}=z.object({session_id:z.string().max(300)}).parse(req.body);
+  if(!stripeOn()) throw new ApiError(404,'Card payments are off');
+  const session=await readSession(session_id);
+  if(session.userId!==user.id) throw new ApiError(403,'This payment belongs to another account');
+  const {rows:[order]}=await pool.query('SELECT id,ref FROM orders WHERE id=$1 AND user_id=$2',[session.orderId,user.id]);
+  if(!order) throw new ApiError(404,'Order not found');
+  if(session.paid) await pool.query(`INSERT INTO order_events(order_id,stage) SELECT $1,'paid'
+    WHERE NOT EXISTS (SELECT 1 FROM order_events WHERE order_id=$1 AND stage='paid')`,[order.id]);
+  res.json({ref:order.ref,paid:session.paid});
 });
 router.get('/orders/mine',async(req,res)=>{
   const user=await currentUser(req);

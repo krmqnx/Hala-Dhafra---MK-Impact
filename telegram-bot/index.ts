@@ -255,8 +255,16 @@ async function makeDraft(chat: number, p: any, photos: string[], text?: string, 
   }).select().single();
   if (error) throw error;
   await setState(chat, { pending_photos: [], pending_text: null, awaiting_draft_id: draft.id });
-  await tg("sendPhoto", { chat_id: chat, photo: photos[0], caption: draftCaption(d), parse_mode: "HTML" });
-  await say(chat, d.spoken_ar, `🎙️ ${esc(d.spoken_ar)}`, { reply_markup: APPROVE_KB(draft.id) });
+  const mismatch = d.photo_matches === false;
+  if (mismatch) await log(chat, "event", "photo_mismatch", `${d.name_ar} / photo: ${d.photo_shows_ar ?? ""}`, p.id);
+  const warn = mismatch
+    ? `\n\n⚠️ <b>الصورة لا تطابق الكلام</b>: تبدو ${esc(d.photo_shows_ar ?? "منتجًا آخر")}. أرسل الصورة الصحيحة، أو اضغط «انشر» إذا كانت صحيحة.`
+    : "";
+  // The photo and the voice reply are sent together, so the seller waits for one step instead of two.
+  await Promise.all([
+    tg("sendPhoto", { chat_id: chat, photo: photos[0], caption: draftCaption(d) + warn, parse_mode: "HTML" }),
+    say(chat, d.spoken_ar, `🎙️ ${esc(d.spoken_ar)}`, { reply_markup: APPROVE_KB(draft.id) }),
+  ]);
 }
 
 async function publish(chat: number, p: any, draftId: string, approvalText: string, voiceId?: string) {
@@ -623,10 +631,20 @@ async function applyProductChange(chat: number, p: any, action: string, id: stri
   }
 }
 
+const pressed = new Set<string>();
+const seenUpdates = new Set<number>();
 async function handleCallback(cb: any) {
   const chat = cb.message?.chat?.id;
   if (!chat || cb.from?.id !== chat) return;
   await tg("answerCallbackQuery", { callback_query_id: cb.id });
+  // One press only: remove the buttons at once, so a double tap or a late second tap cannot run the action twice.
+  if (cb.message?.message_id) {
+    await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => {});
+  }
+  const key = `${chat}:${cb.message?.message_id}:${cb.data}`;
+  if (pressed.has(key)) return;
+  pressed.add(key);
+  if (pressed.size > 500) pressed.clear();
   chatLang.delete(chat);
   const p = await producerOf(chat);
   if (!p) return;
@@ -700,6 +718,11 @@ Deno.serve(async (req) => {
     return new Response("forbidden", { status: 403 });
   }
   const update = await req.json();
+  if (typeof update?.update_id === "number") {
+    if (seenUpdates.has(update.update_id)) return new Response("ok");
+    seenUpdates.add(update.update_id);
+    if (seenUpdates.size > 1000) seenUpdates.clear();
+  }
   // @ts-ignore EdgeRuntime is provided by Supabase
   EdgeRuntime.waitUntil(handleUpdate(update));
   return new Response("ok");

@@ -153,9 +153,9 @@ async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thi
       ...(thinkingSupported ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
     },
   });
-  // The main model is sometimes slow (10-30 s) or overloaded: give it 18 s, then use the fast lite model.
+  // The main model is sometimes slow (10-30 s) or overloaded: give it 10 s (BRAIN_TIMEOUT_MS), then use the fast lite model.
   let j: any;
-  try { j = await call(BRAIN_MODEL(), body(), 1, 18_000); }
+  try { j = await call(BRAIN_MODEL(), body(), 1, Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 10_000)); }
   catch (e) {
     console.error("brain model slow or failed, using backup model", e);
     timings.brain_backup = 1;

@@ -1,0 +1,16 @@
+# Keeps the free Render server awake so the website and the Telegram bot answer fast
+# (a sleeping server takes about a minute to wake up). Runs every 10 minutes; costs nothing.
+name: Keep the API awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the API and the website
+        run: |
+          curl -s -o /dev/null -w "api %{http_code} in %{time_total}s\n" --max-time 90 https://hala-dhafra-api.onrender.com/healthz || true
+          curl -s -o /dev/null -w "site %{http_code} in %{time_total}s\n" --max-time 30 https://hala-dhafra.pages.dev/ || true

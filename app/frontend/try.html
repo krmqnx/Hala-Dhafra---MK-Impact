@@ -110,10 +110,10 @@ footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.6;text-al
     document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l);});
     btn.textContent=l==='ar'?'English':'العربية';
     document.title=l==='ar'?'جرّب هلا ظفرة':'Try Hala Dhafra';
-    try{localStorage.setItem('lang',l);}catch(e){}
+    try{localStorage.setItem('hd_lang',l);}catch(e){}
   }
   var start=new URLSearchParams(location.search).get('lang');
-  if(!start){try{start=localStorage.getItem('lang');}catch(e){}}
+  if(!start){try{start=localStorage.getItem('hd_lang');}catch(e){}}
   if(start==='ar')set('ar');
   btn.addEventListener('click',function(){set(document.documentElement.lang==='ar'?'en':'ar');});
 })();

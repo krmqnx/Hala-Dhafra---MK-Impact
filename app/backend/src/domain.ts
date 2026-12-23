@@ -55,7 +55,8 @@ export function priceOrder(input:OrderInput, products:PricedProduct[], available
   const farm = items.some(item=>item.ship==='farm');
   if (farm && (!input.visit_date || !input.pickup_place || input.visit_date<new Date(+now+DUBAI).toISOString().slice(0,10))) throw new ApiError(400,'Select a valid pickup date and location');
   // Hotel pick-up: the sample partner hotel, or the name of the hotel the buyer is staying at.
-  const hotel = ship==='hotel';
+  // Read per item, because in a mixed cart the chilled food still goes by Qafila.
+  const hotel = items.some(item=>item.ship==='hotel');
   if (hotel && !input.pickup_place) throw new ApiError(400,'Choose the hotel for pick-up');
   return {items,subtotal,delivery_fee,total,due,points_used:input.points_used,points_earned,chilled:cold,ship,
     pay_method:due===0?'points':input.pay_method,visit_date:farm?input.visit_date:null,pickup_place:farm||hotel?input.pickup_place:null,

@@ -444,7 +444,7 @@ function cq(k,d){const quantity=Math.min(99,(S.cart[k]||0)+d);if(quantity>0)S.ca
 /* Everyone except real email accounts uses the demo checkout (card, points or cash). */
 function demoCheckout(){return storeDemoMode&&(!S.user||S.user.demo===true);}
 function payStep(pts,tot,cold){
-if(demoCheckout()&&ship==='hotel'&&HP==='own'&&!HN.trim()){toast(t('Write the name of your hotel.','اكتب اسم الفندق.'));return;}
+if(demoCheckout()&&ship==='hotel'&&HP==='own'&&!HN.trim()&&Object.keys(S.cart).some(k=>S.cart[k]>0&&prod(k)&&!prod(k).cold)){toast(t('Write the name of your hotel.','اكتب اسم الفندق.'));return;}
 if(!demoCheckout()){
   PAY='cash';UP=0;ship='qafila';
   openSheet(`<div class="in"><div class="row between"><h2 class="serif">${t('Payment','الدفع')}</h2><button class="x" onclick="openCart()">x</button></div>
@@ -477,7 +477,7 @@ const chosenShip=ship, pay=tot-disc;
 const result=await write('/orders',{items,ship:chosenShip,pay_method:pay<=0?'points':PAY,points_used:disc*100,visit_date:chosenShip==='farm'?VD:undefined,pickup_place:chosenShip==='farm'?VP:chosenShip==='hotel'?(HP==='own'?HN.trim():'sample_hotel'):undefined,lang:LANG});
 if(result?.checkout_url){S.cart={};save();location.href=result.checkout_url;return;}
 if(!result&&!demoCheckout())throw new Error('Order service unavailable');
-const o=result?toOrder(result.order):{ref:'Q-'+Math.random().toString(36).slice(2,6).toUpperCase(),items,tot,cold,ship:chosenShip,pay:pay<=0?'points':PAY,disc,visit:chosenShip==='farm'?VD:'',vp:chosenShip==='hotel'?(HP==='own'?HN.trim():'sample_hotel'):VP,at:Date.now(),eta:(chosenShip==='farm'&&VD?new Date(VD+'T12:00'):nextThu()).toISOString()};
+const o=result?toOrder(result.order):{ref:'Q-'+Math.random().toString(36).slice(2,6).toUpperCase(),items,tot,cold,ship:chosenShip,pay:pay<=0?'points':PAY,disc,visit:chosenShip==='farm'?VD:'',vp:chosenShip==='hotel'?(HP==='own'?HN.trim():'sample_hotel'):chosenShip==='farm'?VP:'',at:Date.now(),eta:(chosenShip==='farm'&&VD?new Date(VD+'T12:00'):nextThu()).toISOString()};
 disc=o.disc;
 if(result)pts=result.order.points_earned;
 S.orders.push(o);S.pts=result?.balance??S.pts+pts-disc*100;UP=0;S.cart={};S.last=Date.now();save();

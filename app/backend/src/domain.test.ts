@@ -5,7 +5,7 @@ const honey:PricedProduct={id:'sidr',price_aed:'132',type:'partner',producer_id:
 const rutab:PricedProduct={id:'rutab',price_aed:'55',type:'elder',producer_id:'farm',chilled:true,stock:3};
 const now=new Date('2026-12-09T15:00:00Z');
 test('prices mixed baskets using the catalog and routes fresh items to chilled Qafila',()=>{
-  const input=orderInput.parse({items:[['sidr',1],['rutab',2]],ship:'hotel',pay_method:'cash',subtotal:1});
+  const input=orderInput.parse({items:[['sidr',1],['rutab',2]],ship:'hotel',pickup_place:'sample_hotel',pay_method:'cash',subtotal:1});
   const result=priceOrder(input,[honey,rutab],0,null,now);
   assert.equal(result.subtotal,242);
   assert.equal(result.delivery_fee,18);
@@ -13,6 +13,14 @@ test('prices mixed baskets using the catalog and routes fresh items to chilled Q
   assert.equal(result.ship,'qafila');
   assert.deepEqual(result.items.map(p=>p.ship),['hotel','qafila']);
   assert.equal(result.points_earned,1760);
+});
+test('hotel pick-up needs a place, and keeps it when chilled food in the same cart goes by Qafila',()=>{
+  const order=(pickup_place?:string,ship='hotel')=>orderInput.parse({items:[['sidr',1],['rutab',1]],ship,pickup_place,pay_method:'cash'});
+  assert.equal(priceOrder(order(' Liwa Hotel '),[honey,rutab],0,null,now).pickup_place,'Liwa Hotel');
+  assert.throws(()=>priceOrder(order(),[honey,rutab],0,null,now),/Choose the hotel/);
+  assert.equal(priceOrder(order(undefined,'qafila'),[honey,rutab],0,null,now).pickup_place,null);
+  assert.throws(()=>order('<b>x</b>'));
+  assert.throws(()=>order('Liwa Hotel','farm'));
 });
 test('uses free delivery at AED 299 and checks stock',()=>{
   const input=orderInput.parse({items:[['sidr',1]],ship:'qafila',pay_method:'card'});

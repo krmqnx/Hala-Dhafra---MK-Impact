@@ -225,7 +225,7 @@ function paidAnimation(ref) {
 
 /* Where an order is picked up, with a map link: farm, apiary, the sample partner hotel, or the buyer's own hotel. */
 function pickupPlace(order) {
-  const vp=order?.vp; if(!vp||!['farm','hotel'].includes(order.ship))return null;
+  const vp=order?.vp; if(!vp||(order.ship==='qafila'&&!order.server))return null;
   const known={
     farm:[t('Abu Saeed’s farm, Liwa','مزرعة أبو سعيد، ليوا'),'Liwa, Al Dhafra'],
     apiary:[t('Al Dhafra Honey apiary, Al Sila','منحل عسل الظفرة، السلع'),"Al Sila', Al Dhafra"],

@@ -70,7 +70,7 @@ More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-
 
 ## 🆕 What improved since 19 December
 
-Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22 December 2026.
+Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22–23 December 2026.
 
 | What | Why it matters | How to see it |
 |---|---|---|
@@ -82,6 +82,11 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **A real QR code for every store** | Each seller gets a printable QR label for their stall or packaging, which opens their own store page. | Any store page, or the seller dashboard |
 | **Better product photos, still real** | When a seller sends a product photo, the bot also offers the same product cut out and placed on an Al Dhafra dunes backdrop. The seller picks that one or keeps their own; the product itself is never redrawn. Tested in Telegram from draft to store. | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo |
 | **Clearer numbers** | The Qafila price is stated the same way everywhere: 12 AED for dry goods, 18 AED for chilled food (about 15 AED on average), free above 299 AED. The operator's 8% is its share of the 15% commission. | [Business model](#-business-model) |
+| **Order alerts spoken to the seller** | When a visitor orders on the website, the seller hears it as a voice message in Telegram, so a seller who does not read much still knows at once. | Order as a visitor, with the demo seller open in Telegram |
+| **Faster, steadier bot** | A fast model answers first and a bigger one joins only if needed; a stuck AI request no longer blocks the reply, and the backup voice starts about 3 seconds sooner. | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot) |
+| **Hotel pick-up with a map** | A visitor staying in a hotel can choose it and see the pick-up place on a map; chilled-only carts skip this step. | Checkout in the [store](https://hala-dhafra.pages.dev/?demo=visitor) |
+| **One QR code for everything** | A single page behind the booth QR code opens the bot, the store, the video and the judges' guide, in English and Arabic. | [hala-dhafra.pages.dev/try](https://hala-dhafra.pages.dev/try) |
+| **Written feedback from Al Dhafra** | Fatima Al Mansouri sent written feedback on 23 December and agreed that we publish it: *"A positive and innovative idea with important social and economic value… One of its strongest points is involving Al Dhafra's youth as an active link… Using voice messages reflects a real understanding of the target groups' needs."* | [Full text in Arabic](partnership-proof/fatima-al-mansouri-feedback.md) |
 
 ## 🏅 Where to find each scoring criterion
 

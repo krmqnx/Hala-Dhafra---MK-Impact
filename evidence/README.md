@@ -2,7 +2,7 @@
 
 Real material from our work. Testers' names are shown with their consent; other personal names and phone numbers are removed.
 
-**Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](Hala-Dhafra-Evidence-Pack.pdf) (updated 17 Dec 2026): partner, shipping, outreach, meetings, **email outreach log**, partner status, Milestone 3 testers, bot test and demo video.
+**Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](Hala-Dhafra-Evidence-Pack.pdf) (updated 24 Dec 2026): sections 1–8 as submitted on 19 December (partner, shipping, outreach, meetings, email outreach log, partner status, Milestone 3 testers, bot test and demo video), plus **section 9: what changed after 19 December**, in English and Arabic.
 
 | Folder | What is inside |
 |---|---|

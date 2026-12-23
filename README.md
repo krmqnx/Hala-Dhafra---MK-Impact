@@ -70,7 +70,7 @@ More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-
 
 ## 🆕 What improved since 19 December
 
-Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22–23 December 2026.
+Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22–24 December 2026.
 
 | What | Why it matters | How to see it |
 |---|---|---|
@@ -87,6 +87,9 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **Hotel pick-up with a map** | A visitor staying in a hotel can choose it and see the pick-up place on a map; chilled-only carts skip this step. | Checkout in the [store](https://hala-dhafra.pages.dev/?demo=visitor) |
 | **One QR code for everything** | A single page behind the booth QR code opens the bot, the store, the video and the judges' guide, in English and Arabic. | [hala-dhafra.pages.dev/try](https://hala-dhafra.pages.dev/try) |
 | **Written feedback from Al Dhafra** | Fatima Al Mansouri sent written feedback on 23 December and agreed that we publish it: *"A positive and innovative idea with important social and economic value… One of its strongest points is involving Al Dhafra's youth as an active link… Using voice messages reflects a real understanding of the target groups' needs."* | [Full text in Arabic](partnership-proof/fatima-al-mansouri-feedback.md) |
+| **Livelier booth page** | The /try page now has light motion: the Qafila drives in, a typed line, a voice wave on the seller card, numbers that count up (85% to the family, 41/41 bot tests), and on phones a "Try selling by voice" button that stays at the bottom. Anyone who turns motion off on their phone sees it still. | [hala-dhafra.pages.dev/try](https://hala-dhafra.pages.dev/try) |
+| **Ready for Al Dhafra families at the final** | A roll-up banner (85×205 cm) with the same QR code, and a one-page consent form so families who try the platform at the final can agree to photos, video and use of their feedback before we record anything. | Booth at the final |
+| **Evidence Pack updated** | Sections 1–8 are as submitted on 19 December; the new section 9, "What changed after 19 December", lists every change in English and Arabic, with screenshots, the /try page, Fatima Al Mansouri's feedback, and QR codes for the meeting recordings and demo video. Al Dhafra Honey is shown as "agreed, not signed yet". | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) |
 
 ## 🏅 Where to find each scoring criterion
 

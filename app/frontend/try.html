@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try Hala Dhafra</title>
+<meta name="description" content="Try Hala Dhafra: sell by voice on Telegram, shop Al Dhafra as a visitor, and see the judges' guide.">
+<link rel="icon" href="assets/hala-logo.png">
+<style>
+@font-face{font-family:Cairo;src:url(assets/cairo-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Cairo;src:url(assets/cairo-700.woff2) format("woff2");font-weight:700 900}
+:root{--deep:#072e25;--teal:#0E5E4B;--cream:#fcf3e6;--line:#e8dcc6;--muted:#55635e;--honey:#F5A300}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Cairo,Arial,sans-serif;background:var(--cream);color:var(--deep);-webkit-font-smoothing:antialiased}
+html[lang=ar] body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{height:58px;width:auto}
+.lang{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;font-size:14px;color:var(--deep);cursor:pointer;min-height:44px}
+h1{font-size:30px;line-height:1.15;margin:22px 0 6px}
+.lead{color:var(--muted);font-size:16px;line-height:1.55;margin:0 0 20px}
+.list{display:flex;flex-direction:column;gap:12px}
+a.card{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;min-height:76px}
+a.card:hover,a.card:focus-visible{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(14,94,75,.18)}
+a.card.main{background:var(--deep);color:#fff;border-color:var(--deep)}
+a.card.main .sub{color:#cfe9de}
+.ic{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center}
+.main .ic{background:rgba(255,255,255,.14)}
+.ic svg{width:24px;height:24px}
+.t{font-weight:800;font-size:17px;line-height:1.25}
+.sub{color:var(--muted);font-size:14px;line-height:1.45;margin-top:2px}
+.go{margin-inline-start:auto;flex:0 0 auto;opacity:.55}
+html[dir=rtl] .go{transform:scaleX(-1)}
+.sec{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:26px 0 10px}
+html[lang=ar] .sec{letter-spacing:0}
+footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/hala-logo.png" alt="Hala Dhafra">
+    <button class="lang" id="lang" type="button">العربية</button>
+  </header>
+
+  <h1 data-en="Try Hala Dhafra" data-ar="جرّب هلا ظفرة">Try Hala Dhafra</h1>
+  <p class="lead" data-en="One platform for Al Dhafra’s families, youth and visitors. Pick what you want to try." data-ar="منصة واحدة لأهل الظفرة وشبابها وزوّارها. اختر ما تريد تجربته.">One platform for Al Dhafra’s families, youth and visitors. Pick what you want to try.</p>
+
+  <div class="list">
+    <a class="card main" href="https://t.me/HalaBilDhafrabot?start=552026" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></span>
+      <span><span class="t" data-en="Sell by voice on Telegram" data-ar="بِع برسالة صوتية على تيليجرام">Sell by voice on Telegram</span>
+      <span class="sub" style="display:block" data-en="Send a photo and a voice note as our sample seller, Umm Salem." data-ar="أرسل صورة ورسالة صوتية باسم البائعة التجريبية أم سالم.">Send a photo and a voice note as our sample seller, Umm Salem.</span></span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card" href="./?demo=visitor">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#072e25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>
+      <span><span class="t" data-en="Shop as a visitor" data-ar="تسوّق كزائر">Shop as a visitor</span>
+      <span class="sub" style="display:block" data-en="Browse Al Dhafra products, order, and see the Qafila delivery." data-ar="تصفّح منتجات الظفرة، اطلب، وشاهد توصيل القافلة.">Browse Al Dhafra products, order, and see the Qafila delivery.</span></span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card" href="https://youtu.be/TpJrsq1IEYg" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#072e25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></span>
+      <span><span class="t" data-en="Watch it working (1:51)" data-ar="شاهده وهو يعمل (١:٥١)">Watch it working (1:51)</span>
+      <span class="sub" style="display:block" data-en="One voice note, and the listing goes live in the store." data-ar="رسالة صوتية واحدة، ويظهر المنتج في المتجر.">One voice note, and the listing goes live in the store.</span></span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <div class="sec" data-en="For judges" data-ar="للجنة التحكيم">For judges</div>
+  <div class="list">
+    <a class="card" href="./judges">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#072e25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>
+      <span><span class="t" data-en="Judges’ guide" data-ar="دليل لجنة التحكيم">Judges’ guide</span>
+      <span class="sub" style="display:block" data-en="What works, what is a sample, and what improved since 19 December." data-ar="ما يعمل، وما هو تجريبي، وما تحسّن بعد ١٩ ديسمبر.">What works, what is a sample, and what improved since 19 December.</span></span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card" href="./deck">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#072e25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4"/><path d="M8 20h8"/></svg></span>
+      <span><span class="t" data-en="Presentation" data-ar="العرض التقديمي">Presentation</span>
+      <span class="sub" style="display:block" data-en="The idea, the evidence and the business model." data-ar="الفكرة والأدلة ونموذج العمل.">The idea, the evidence and the business model.</span></span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card" href="https://github.com/krmqnx/Hala-Dhafra---MK-Impact" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#072e25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg></span>
+      <span><span class="t" data-en="Code and evidence (GitHub)" data-ar="الكود والأدلة (GitHub)">Code and evidence (GitHub)</span>
+      <span class="sub" style="display:block" data-en="Tests, tester sheets, partner letters and shipping invoices." data-ar="الاختبارات، وأوراق المختبرين، وخطابات الشركاء، وفواتير الشحن.">Tests, tester sheets, partner letters and shipping invoices.</span></span>
+      <svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <footer data-en="Team MK Impact · Moaz Ibrahim &amp; Kareem Bahgat · Tatweer Hackathon, Edition 2" data-ar="فريق MK Impact · معاذ إبراهيم وكريم بهجت · هاكاثون تطوير، النسخة الثانية">Team MK Impact · Moaz Ibrahim &amp; Kareem Bahgat · Tatweer Hackathon, Edition 2</footer>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('lang');
+  function set(l){
+    document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+    document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l);});
+    btn.textContent=l==='ar'?'English':'العربية';
+    document.title=l==='ar'?'جرّب هلا ظفرة':'Try Hala Dhafra';
+    try{localStorage.setItem('lang',l);}catch(e){}
+  }
+  var start=new URLSearchParams(location.search).get('lang');
+  if(!start){try{start=localStorage.getItem('lang');}catch(e){}}
+  if(start==='ar')set('ar');
+  btn.addEventListener('click',function(){set(document.documentElement.lang==='ar'?'en':'ar');});
+})();
+</script>
+</body>
+</html>

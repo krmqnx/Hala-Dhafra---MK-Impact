@@ -73,6 +73,41 @@ a.row .go{width:auto;height:auto;background:none;opacity:.5}
 footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
 footer.team{margin-top:4px}
 
+
+/* hero extras */
+.hero .van{position:absolute;right:18px;top:16px;z-index:2;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(7,46,37,.25);animation:drive 1.3s cubic-bezier(.2,.8,.2,1) .2s both}
+html[dir=rtl] .hero .van{right:auto;left:18px;animation-name:drivertl}
+.hero .van svg{width:30px;height:30px}
+.rot{display:block;margin-top:8px;font-weight:800;font-size:15px;color:var(--honey);min-height:22px}
+.rot::after{content:"";display:inline-block;width:2px;height:16px;background:var(--honey);margin-inline-start:3px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+/* voice wave */
+.wave{display:inline-flex;align-items:center;gap:3px;height:18px;margin-inline-start:8px;vertical-align:middle}
+.wave i{display:block;width:3px;border-radius:2px;background:var(--honey);height:6px;animation:wv 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}.wave i:nth-child(6){animation-delay:.6s}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.st{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center}
+.st b{display:block;font-size:24px;line-height:1.1;color:var(--teal);font-variant-numeric:tabular-nums}
+.st span{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:4px;font-weight:700}
+.st:nth-child(2) b{color:#b36b00}.st:nth-child(3) b{color:var(--deep)}
+/* chips */
+.chip{transition:transform .2s ease}
+.chip .ci{display:flex;width:42px;height:42px;border-radius:14px;margin:0 auto 7px;align-items:center;justify-content:center}
+.chip .ci svg{margin:0;width:24px;height:24px}
+.chips.in .chip{animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+.chips.in .chip:nth-child(2){animation-delay:.07s}.chips.in .chip:nth-child(3){animation-delay:.14s}.chips.in .chip:nth-child(4){animation-delay:.21s}.chips.in .chip:nth-child(5){animation-delay:.28s}.chips.in .chip:nth-child(6){animation-delay:.35s}
+.c1 .ci{background:#e3f1ec}.c2 .ci{background:#fdebc8}.c3 .ci{background:#e4eefa}.c4 .ci{background:#fbe3d6}.c5 .ci{background:#ece6f7}.c6 .ci{background:#e6f4e2}
+/* sticky CTA */
+.cta{position:fixed;left:50%;bottom:14px;z-index:20;transform:translate(-50%,140%);display:flex;align-items:center;gap:10px;background:var(--deep);color:#fff;text-decoration:none;font-weight:800;font-size:15px;border-radius:999px;padding:12px 20px 12px 14px;box-shadow:0 10px 28px rgba(7,46,37,.35);transition:transform .35s cubic-bezier(.2,.8,.2,1);white-space:nowrap;min-height:48px}
+.cta.show{transform:translate(-50%,0)}
+.cta .mic{width:30px;height:30px;border-radius:50%;background:var(--honey);color:var(--deep);display:flex;align-items:center;justify-content:center;animation:pulse 2.2s ease-in-out infinite}
+.wrap{padding-bottom:90px}
+@keyframes drive{from{opacity:0;transform:translateX(-340px) rotate(-8deg)}70%{opacity:1;transform:translateX(8px)}to{opacity:1;transform:none}}
+@keyframes drivertl{from{opacity:0;transform:translateX(340px) rotate(8deg)}70%{opacity:1;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes wv{0%,100%{height:5px}50%{height:18px}}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(10px)}to{opacity:1;transform:none}}
+
 /* motion */
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translateY(-8px)}}
 @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -94,10 +129,12 @@ footer.team{margin-top:4px}
 
   <div class="hero">
     <img src="assets/try/qafila.webp" alt="">
+    <span class="van" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
     <div class="txt">
       <span class="pill" data-en="Made in Al Dhafra" data-ar="صُنع في الظفرة">Made in Al Dhafra</span>
       <h1 data-en="Try Hala Dhafra" data-ar="جرّب هلا ظفرة">Try Hala Dhafra</h1>
       <p data-en="One platform for Al Dhafra’s families, youth and visitors." data-ar="منصة واحدة لأهل الظفرة وشبابها وزوّارها.">One platform for Al Dhafra’s families, youth and visitors.</p>
+      <span class="rot" id="rot" aria-live="off"></span>
     </div>
   </div>
 
@@ -105,7 +142,7 @@ footer.team{margin-top:4px}
     <a class="pc main rv" href="https://t.me/HalaBilDhafrabot?start=552026" target="_blank" rel="noopener">
       <div class="img"><img src="assets/try/seller-voice.webp" alt="" style="object-position:50% 30%"></div>
       <div class="body">
-        <span><span class="tag" data-en="For sellers" data-ar="للبائعين">For sellers</span>
+        <span><span class="tag" data-en="For sellers" data-ar="للبائعين">For sellers</span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="t" style="display:block" data-en="Sell by voice on Telegram" data-ar="بِع برسالة صوتية على تيليجرام">Sell by voice on Telegram</span>
         <span class="sub" data-en="Send a photo and a voice note as our sample seller, Umm Salem." data-ar="أرسل صورة ورسالة صوتية باسم البائعة التجريبية أم سالم.">Send a photo and a voice note as our sample seller, Umm Salem.</span></span>
         <span class="go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -131,14 +168,21 @@ footer.team{margin-top:4px}
     </a>
   </div>
 
+
+  <div class="stats rv" id="stats">
+    <div class="st"><b data-n="85" data-suf="%">0%</b><span data-en="of each sale goes to the family" data-ar="من كل بيعة للأسرة">of each sale goes to the family</span></div>
+    <div class="st"><b data-n="41" data-pre="" data-suf="/41">0/41</b><span data-en="bot tests passed" data-ar="اختبار ناجح للبوت">bot tests passed</span></div>
+    <div class="st"><b data-en="Thu" data-ar="الخميس">Thu</b><span data-en="one shared Qafila every week" data-ar="قافلة مشتركة كل أسبوع">one shared Qafila every week</span></div>
+  </div>
+
   <div class="sec rv" data-en="Inside the platform" data-ar="داخل المنصة">Inside the platform</div>
   <div class="chips rv">
-    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-en="QR store" data-ar="متجر QR">QR store</span></div>
-    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span data-en="Sell by voice" data-ar="البيع بالصوت">Sell by voice</span></div>
-    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-en="Qafila delivery" data-ar="توصيل القافلة">Qafila delivery</span></div>
-    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><span data-en="Trips &amp; stays" data-ar="رحلات وإقامات">Trips &amp; stays</span></div>
-    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 20a4 4 0 0 1 6 0"/></svg><span data-en="Dhafra Youth" data-ar="شباب الظفرة">Dhafra Youth</span></div>
-    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg><span data-en="Ask Hala" data-ar="اسأل هلا">Ask Hala</span></div>
+    <div class="chip c1"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><span data-en="QR store" data-ar="متجر QR">QR store</span></div>
+    <div class="chip c2"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span><span data-en="Sell by voice" data-ar="البيع بالصوت">Sell by voice</span></div>
+    <div class="chip c3"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span data-en="Qafila delivery" data-ar="توصيل القافلة">Qafila delivery</span></div>
+    <div class="chip c4"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg></span><span data-en="Trips &amp; stays" data-ar="رحلات وإقامات">Trips &amp; stays</span></div>
+    <div class="chip c5"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 20a4 4 0 0 1 6 0"/></svg></span><span data-en="Dhafra Youth" data-ar="شباب الظفرة">Dhafra Youth</span></div>
+    <div class="chip c6"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg></span><span data-en="Ask Hala" data-ar="اسأل هلا">Ask Hala</span></div>
   </div>
 
   <div class="sec rv" data-en="For judges" data-ar="للجنة التحكيم">For judges</div>
@@ -166,6 +210,7 @@ footer.team{margin-top:4px}
   <footer data-en="Pictures on this page are illustrative." data-ar="الصور في هذه الصفحة توضيحية.">Pictures on this page are illustrative.</footer>
   <footer class="team" data-en="Team MK Impact · Moaz Ibrahim &amp; Kareem Bahgat · Tatweer Hackathon, Edition 2" data-ar="فريق MK Impact · معاذ إبراهيم وكريم بهجت · هاكاثون تطوير، النسخة الثانية">Team MK Impact · Moaz Ibrahim &amp; Kareem Bahgat · Tatweer Hackathon, Edition 2</footer>
 </div>
+<a class="cta" id="cta" href="https://t.me/HalaBilDhafrabot?start=552026" target="_blank" rel="noopener"><span class="mic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span><span data-en="Try selling by voice" data-ar="جرّب البيع بالصوت">Try selling by voice</span></a>
 <script>
 (function(){
   var btn=document.getElementById('lang');
@@ -179,11 +224,33 @@ footer.team{margin-top:4px}
   var start=new URLSearchParams(location.search).get('lang');
   if(!start){try{start=localStorage.getItem('hd_lang');}catch(e){}}
   if(start==='ar')set('ar');
-  btn.addEventListener('click',function(){set(document.documentElement.lang==='ar'?'en':'ar');});
+  btn.addEventListener('click',function(){set(document.documentElement.lang==='ar'?'en':'ar');ci=0;del=false;if(document.getElementById('stats').classList.contains('in'))count();});
+
+  // rotating line
+  var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W={en:['Sell by voice.','Shop from Al Dhafra.','Visit the farms.','One Qafila every Thursday.'],ar:['بِع بصوتك.','اشترِ من الظفرة.','زُر المزارع والمناحل.','قافلة واحدة كل خميس.']};
+  var rot=document.getElementById('rot'),wi=0,ci=0,del=false;
+  function L(){return document.documentElement.lang==='ar'?'ar':'en';}
+  function tick(){var w=W[L()][wi%W[L()].length];
+    if(RM){rot.textContent=w;wi++;return setTimeout(tick,2600);}
+    if(!del){ci++;rot.textContent=w.slice(0,ci);if(ci>=w.length){del=true;return setTimeout(tick,1600);}return setTimeout(tick,55);}
+    ci--;rot.textContent=w.slice(0,ci);if(ci<=0){del=false;wi++;return setTimeout(tick,250);}setTimeout(tick,28);}
+  setTimeout(tick,900);
+  // count up
+  function fmt(v){return L()==='ar'?v.toLocaleString('ar-EG'):String(v);}
+  function count(){document.querySelectorAll('#stats b[data-n]').forEach(function(b){var n=+b.dataset.n,suf=b.dataset.suf,t0=null;
+    if(suf==='/41')suf='/'+fmt(41);
+    if(RM){b.textContent=fmt(n)+(suf==='%'&&L()==='ar'?'٪':suf);return;}
+    function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1200),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=fmt(v)+(suf==='%'&&L()==='ar'?'٪':suf);if(k<1)requestAnimationFrame(f);}
+    requestAnimationFrame(f);});}
+  // sticky CTA after hero
+  var cta=document.getElementById('cta'),hero=document.querySelector('.hero');
+  function onS(){var past=hero.getBoundingClientRect().bottom<0;var nearEnd=(innerHeight+scrollY)>=document.body.scrollHeight-40;cta.classList.toggle('show',past&&!nearEnd);}
+  addEventListener('scroll',onS,{passive:true});onS();
   // reveal on scroll
   var els=document.querySelectorAll('.rv');
-  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});count();return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='stats')count();io.unobserve(e.target);}});},{threshold:.12});
   els.forEach(function(e,i){e.style.transitionDelay=(Math.min(i,3)*90)+'ms';io.observe(e);});
 })();
 </script>

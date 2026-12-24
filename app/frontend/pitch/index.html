@@ -513,10 +513,11 @@ var started=false,startEl=document.getElementById('start');
 function unlock(){[document.getElementById('vaudio'),document.getElementById('demoVid')].forEach(function(m){m.muted=true;var q=m.play();if(q)q.then(function(){if(S[i].dataset.step!='voice'&&S[i].dataset.step!='demo')m.pause();m.muted=false}).catch(function(){m.muted=false})});try{document.documentElement.requestFullscreen()}catch(e){}}
 function start(){if(started)return;started=true;unlock();startEl.style.display='none';go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1))}
 // hooks for the phone remote (live.js, only with ?live)
-window.DECK={state:function(){var n=Date.now();return {i:i,n:S.length,started:started,total:started?n-T0:0,slide:started?n-TS:0,vol:V}},go:go,unlock:unlock,begin:function(n){started=true;startEl.style.display='none';go(n)},stop:function(){clear();started=false},
+var ALL=S.slice();
+window.DECK={arrange:function(ids){ALL.forEach(function(s){s.classList.remove('on')});S=ids.map(function(k){return ALL[k]});S.forEach(function(s,j){var n=s.querySelector('.num');if(n)n.textContent=j+1});i=0;S[0].classList.add('on')},state:function(){var n=Date.now();return {i:i,n:S.length,started:started,total:started?n-T0:0,slide:started?n-TS:0,vol:V}},go:go,unlock:unlock,begin:function(n){started=true;startEl.style.display='none';go(n)},stop:function(){clear();started=false},
  vol:function(k,v){V[k]=v;document.getElementById('vaudio').volume=V.voice;document.getElementById('demoVid').volume=V.demo;if(ringNode){try{ringNode.g.gain.cancelScheduledValues(AC.currentTime);ringNode.g.gain.setValueAtTime(.3*v,AC.currentTime)}catch(e){}}}};
 addEventListener('resize',fit);
-addEventListener('keydown',function(e){var k=e.key;if(DECK.onKeyFirst&&DECK.onKeyFirst(e)){e.preventDefault();return}if(!started){start();return}
+addEventListener('keydown',function(e){var k=e.key;if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;var h=DECK.onKeyFirst&&DECK.onKeyFirst(e);if(h){if(h!='pass')e.preventDefault();return}if(!started){start();return}
  if(['ArrowLeft','PageDown',' ','Enter','ArrowDown'].indexOf(k)>-1){e.preventDefault();next()}
  else if(['ArrowRight','PageUp','ArrowUp','Backspace'].indexOf(k)>-1){e.preventDefault();prev()}
  else if(k=='Home')go(0);else if(k=='End')go(S.length-1);
@@ -527,7 +528,7 @@ addEventListener('contextmenu',function(e){e.preventDefault()});
 var t0=null;addEventListener('touchstart',function(e){t0=e.touches[0].clientX});addEventListener('touchend',function(e){if(DECK.onKeyFirst&&!started)return;lastTouch=Date.now();if(!started){start();return}if(t0==null)return;var d=e.changedTouches[0].clientX-t0;if(Math.abs(d)>40){d>0?next():prev()}t0=null});
 fit();S[0].classList.add('on');
 })();
-if(/[?&]live\b/.test(location.search))['mqtt.min.js','qrcode.js','link.js','live.js'].forEach(function(f){var e=document.createElement('script');e.async=false;e.src=f;document.body.appendChild(e)});
+if(/[?&]live\b/.test(location.search)||/\/screen(\.html)?$/.test(location.pathname))['mqtt.min.js','qrcode.js','link.js','script.js','live.js'].forEach(function(f){var e=document.createElement('script');e.async=false;e.src=f;document.body.appendChild(e)});
 </script>
 
 </body></html>

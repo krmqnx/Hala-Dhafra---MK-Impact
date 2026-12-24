@@ -41,14 +41,14 @@ body:not(.me) #tx{opacity:.62}
 #next{width:27%;max-width:260px;background:#F5A300;color:#072e25;font-size:38px;font-weight:900;touch-action:none}
 #next small{display:block;font-size:17px;font-weight:700;margin-top:4px}
 #next.w{background:#b98a2a}
-#bad{display:none;position:absolute;top:0;left:0;right:0;background:#c62828;font-size:18px;font-weight:700;text-align:center;padding:9px;z-index:5}#bad.v{display:block}
+#app.em #live{padding-top:46px}#bad{display:none;position:absolute;top:0;left:0;right:0;background:#c62828;font-size:18px;font-weight:700;text-align:center;padding:9px;z-index:5}#bad.v{display:block}
 @media (prefers-reduced-motion:reduce){.me #sp i{animation:none}}
 </style></head><body>
 <div id="app">
  <div id="bad" role="alert"></div>
  <section id="who" class="pg v"><h1>أنت معاذ أم كريم؟</h1><div class="two"><button data-w="m">معاذ</button><button data-w="k">كريم</button></div></section>
  <section id="pin" class="pg"><h1>اكتب الكود الظاهر على اللابتوب</h1><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="الكود"><div><button class="ok" id="pair">ربط</button><button class="lk" data-back>تغيير الاسم</button></div></section>
- <section id="msg" class="pg"><h1 id="mt"></h1><p id="mp"></p><button class="ok" id="go0">ابدأ العرض</button><button class="lk" data-back id="mb">رجوع</button></section>
+ <section id="msg" class="pg"><h1 id="mt"></h1><p id="mp"></p><button class="ok" id="go0">ابدأ العرض</button><button class="lk" id="solo">السكريبت فقط بدون ربط</button><button class="lk" data-back id="mb">رجوع</button></section>
  <section id="live" class="pg">
   <div id="main"><div id="top"><div id="sp"><i></i><span id="spn"></span></div><div id="ti"></div><div class="tm" id="t1"><b></b><span>السلايد</span></div><div class="tm" id="t2"><b></b><span>من 3:00</span></div></div>
   <div id="pb"><i></i></div><div id="tx"></div><div id="nx"></div>
@@ -59,13 +59,13 @@ body:not(.me) #tx{opacity:.62}
 <script src="mqtt.min.js"></script><script src="link.js"></script><script src="script.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},S=SCRIPT,N={m:'معاذ',k:'كريم',b:'معاذ وكريم'},st=LINK.store;
+var $=function(i){return document.getElementById(i)},st0=LINK.store.get('rcfg'),S=st0&&st0.a||SCRIPT,cv=st0&&st0.v||'',cvT=0,N={m:'معاذ',k:'كريم',b:'معاذ وكريم'},st=LINK.store;
 var who=st.get('who'),code=st.get('rc'),id=st.get('id'),lp=st.get('lp'),kp,key,net,up=0,cur=null,got=0,want=null,wantAt=0,lock=0,phase='',lastWho=null,shown=-1,mute={},buzzed=-1;
 if(!id){id=LINK.rid();st.set('id',id)}
 function size(){var w=innerWidth,h=innerHeight,a=$('app'),typing=document.activeElement==$('code');if(typing&&size.w){return}if(w>=h){a.style.cssText='width:'+w+'px;height:'+h+'px'}else{a.style.cssText='width:'+h+'px;height:'+w+'px;transform:translateX('+w+'px) rotate(90deg)'}size.w=w;shown=-1;if(cur)draw()}
 addEventListener('resize',size);
 function page(p){phase=p;['who','pin','msg','live'].forEach(function(x){$(x).className='pg'+(x==p?' v':'')})}
-function say(t,p,b){$('mt').textContent=t;$('mp').textContent=p;$('go0').style.display=b?'':'none';$('mb').style.display=b?'none':'';page('msg')}
+function say(t,p,b){$('mt').textContent=t;$('mp').textContent=p;$('go0').style.display=b?'':'none';$('mb').style.display=b?'none':'';$('solo').style.display=cur?'none':'';page('msg')}
 // keep the screen on
 var wl=null;async function wake(){try{if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){wake();hello()}});document.addEventListener('pointerdown',wake);
@@ -73,6 +73,12 @@ document.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){w
 document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){if(net)net.end();net=null;code=null;st.set('rc',null);lp=null;st.set('lp',null);key=null;page('who')}});
 $('code').oninput=function(){this.value=this.value.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'')};
 $('pair').onclick=function(){var v=$('code').value;if(v.length!=6){$('code').focus();return}$('code').blur();if(v!=code){lp=null;st.set('lp',null);key=null}code=v;st.set('rc',code);size.w=0;size();join()};
+// emergency: the script and timers carry on here, the laptop is moved by mouse
+var badT=0;function off(){var n=Date.now();return n-got>6000||n-badT<4000}
+function local(to){cur.total+=performance.now()-cur.rx;cur.slide=0;cur.rx=performance.now();cur.i=to;want=null;draw()}
+$('solo').onclick=function(){cur={i:0,n:S.length,started:true,total:0,slide:0,vol:{ring:.6,voice:1,demo:.2},now:0,rx:performance.now(),solo:true};shown=-1;draw()};
+// direct channel to the laptop
+var pc=null,pcT=0;async function rtc(){if(!key||!net||!up||net.direct('pc')||Date.now()-pcT<9000)return;pcT=Date.now();try{if(pc)pc.close();pc=new RTCPeerConnection(LINK.ice);net.use('pc',pc.createDataChannel('hd'));await pc.setLocalDescription(await pc.createOffer());net.send({t:'rtc',id:id,x:await LINK.seal(key,await LINK.sdp(pc))})}catch(e){}}
 function hello(){if(net)net.send({t:'hello',id:id,who:who,pub:kp.pub})}
 async function join(){if(net)net.end();cur=null;got=0;say('جارٍ الاتصال…','تأكد أن شاشة الربط مفتوحة على اللابتوب.',false);if(lp)key=await LINK.shared(kp.prv,lp);
  net=LINK.connect(await LINK.room(code),msg,function(n){up=n;if(n)hello()})}
@@ -80,23 +86,25 @@ async function msg(m){if(m.to!=id)return;
  if(m.t=='wait'&&!cur)say('بانتظار الموافقة','اضغطوا «موافق» على اللابتوب.',false);
  else if(m.t=='no'){cur=null;say('لم تُقبل من اللابتوب','اضغطوا P على اللابتوب ثم أعيدوا الربط.',false)}
  else if(m.t=='ok'&&m.pub){if(lp&&lp.x!=m.pub.x)return;if(!lp){lp=m.pub;st.set('lp',lp)}if(!key)key=await LINK.shared(kp.prv,lp)}
- else if(m.t=='st'&&key){var s;try{s=await LINK.open(key,m.x)}catch(e){return}if(cur&&s.now<cur.now)return;s.rx=performance.now();cur=s;got=Date.now();if(want!=null&&s.i==want)want=null;draw()}}
+ else if(m.t=='rtc'&&key&&pc){try{await pc.setRemoteDescription(await LINK.open(key,m.x))}catch(e){}}
+ else if(m.t=='cfg'&&key){var c;try{c=await LINK.open(key,m.x)}catch(e){return}if(!Array.isArray(c.a)||!c.a.length)return;S=c.a;cv=c.v;st.set('rcfg',c);shown=-1;if(cur&&cur.n==S.length)draw()}
+ else if(m.t=='st'&&key){var s;try{s=await LINK.open(key,m.x)}catch(e){return}if(cur&&s.now<cur.now)return;badT=0;rtc();got=Date.now();if(s.cv!=cv){if(got-cvT>1000){cvT=got;cmd({k:'cfg'})}if(s.n!=S.length)return}s.rx=performance.now();if(!cur||cur.i!=s.i){want=null;lock=Math.max(lock,got+600)}cur=s;draw()}}
 async function cmd(o){if(!net||!key)return;o.seq=Math.max(Date.now(),(cmd.s||0)+1);cmd.s=o.seq;net.send({t:'cmd',id:id,x:await LINK.seal(key,o)})}
-function move(d){var n=Date.now();if(!cur||!cur.started||n<lock)return;var to=cur.i+d;if(to<0||to>=cur.n)return;lock=n+700;want=to;wantAt=n;cmd({k:'go',to:to});if(navigator.vibrate)navigator.vibrate(25);tick()}
+function move(d){var n=Date.now();if(!cur||!cur.started||n<lock)return;var to=cur.i+d;if(to<0||to>=cur.n)return;lock=n+700;if(off()){local(to);return}want=to;wantAt=n;cmd({k:'go',to:to});if(navigator.vibrate)navigator.vibrate(25);tick()}
 $('next').onclick=function(){move(1)};$('prev').onclick=function(){move(-1)};$('go0').onclick=function(){cmd({k:'start'})};
-var badT=0,rsT=0;$('rs').onclick=function(){if(Date.now()-rsT<2500){rsT=0;this.textContent='إعادة';cmd({k:'reset'})}else{rsT=Date.now();this.textContent='اضغط ثانية للتأكيد';setTimeout(function(){$('rs').textContent='إعادة'},2500)}};
+var rsT=0;$('rs').onclick=function(){if(Date.now()-rsT<2500){rsT=0;this.textContent='إعادة';cmd({k:'reset'})}else{rsT=Date.now();this.textContent='اضغط ثانية للتأكيد';setTimeout(function(){$('rs').textContent='إعادة'},2500)}};
 // volume: acts on the sound of this slide, or the next one that has sound
 var SND={0:['ring','الرنة'],3:['voice','فويس أم سالم'],4:['demo','فيديو البوت']};
-function snd(){for(var j=cur?cur.i:0;j<5;j++)if(SND[j])return SND[j];return SND[4]}
+function snd(){for(var j=cur?cur.i:0;j<S.length;j++)if(SND[S[j].id])return SND[S[j].id];return SND[4]}
 function vol(v){var n=snd()[0];v=Math.round(Math.min(1,Math.max(0,v))*20)/20;cur.vol[n]=v;cmd({k:'vol',n:n,v:v});dv()}
 $('vu').onclick=function(){if(cur)vol(cur.vol[snd()[0]]+.1)};$('vd').onclick=function(){if(cur)vol(cur.vol[snd()[0]]-.1)};
 $('vm').onclick=function(){if(!cur)return;var n=snd()[0],v=cur.vol[n];if(v>0){mute[n]=v;vol(0)}else vol(mute[n]||.5)};
 function dv(){var s=snd(),v=cur.vol[s[0]];$('vl').innerHTML='';$('vl').append(s[1]+' ');var b=document.createElement('b');b.textContent=Math.round(v*100)+'٪';$('vl').append(b);$('vm').textContent=v>0?'كتم':'تشغيل'}
-function draw(){if(!cur.started){shown=-1;if(cur.armed)say('جاهزون يا '+N[who]+'؟','الشعار ظاهر على الشاشة. اضغط لتبدأ المكالمة.',true);else say('تم الربط يا '+N[who],'اضغطوا «جاهزون» على اللابتوب.',false);return}
+function draw(){if(!cur.started){shown=-1;if(cur.armed)say('جاهزون يا '+N[who]+'؟','الشعار ظاهر على الشاشة. اضغط لتبدأ المكالمة.'+(net&&net.direct('pc')?' الربط يكمل حتى لو قطع الإنترنت.':''),true);else say('تم الربط يا '+N[who],'اضغطوا «جاهزون» على اللابتوب.',false);return}
  if(phase!='live')page('live');dv();tick();if(shown==cur.i)return;shown=cur.i;var x=S[cur.i],me=x.who==who||x.who=='b';
  document.body.className=me?'me':'';$('spn').textContent=x.who=='b'?'أنتما لايف':N[x.who]+' لايف';$('ti').textContent=(cur.i+1)+' / '+cur.n+'  '+x.t;
- var B=$('tx'),T=document.createElement('section');B.textContent='';B.append(T);x.l.forEach(function(l){var d=document.createElement('div'),m=/^([mk]):(.*)$/.exec(l);if(l[0]=='#'){d.className='cue';d.textContent=l.slice(1)}else if(m){if(m[1]!=who)d.className='ot';var b=document.createElement('span');b.className='nm';b.textContent=N[m[1]]+': ';d.append(b,m[2])}else d.textContent=l;T.append(d)});
- var y=S[cur.i+1],n=$('nx');n.textContent='';if(y){var b=document.createElement('b');b.textContent='التالي '+(y.who==who?'أنت':N[y.who])+': ';n.append(b,y.l.filter(function(l){return l[0]!='#'})[0].replace(/^[mk]:/,''))}else n.textContent='آخر سلايد';
+ var B=$('tx'),T=document.createElement('section');B.textContent='';B.append(T);x.l.forEach(function(l){var d=document.createElement('div'),m=/^(معاذ|كريم)\s*:\s*(.*)$/.exec(l);if(m)m[1]=m[1]=='كريم'?'k':'m';if(l[0]=='#'){d.className='cue';d.textContent=l.slice(1)}else if(m){if(m[1]!=who)d.className='ot';var b=document.createElement('span');b.className='nm';b.textContent=N[m[1]]+': ';d.append(b,m[2])}else d.textContent=l;T.append(d)});
+ var y=S[cur.i+1],n=$('nx');n.textContent='';if(y){var b=document.createElement('b');b.textContent='التالي '+(y.who==who?'أنت':N[y.who])+': ';n.append(b,(y.l.filter(function(l){return l[0]!='#'})[0]||y.t).replace(/^(معاذ|كريم)\s*:\s*/,''))}else n.textContent='آخر سلايد';
  $('next').querySelector('small').textContent=y?y.t:'';$('next').style.visibility=y?'':'hidden';
  for(var f=42;f>13;f--){T.style.fontSize=f+'px';if(T.offsetHeight<=B.clientHeight-4)break}
  if(lastWho!==null&&!lastWho&&me&&navigator.vibrate)navigator.vibrate([80,60,80]);lastWho=me}
@@ -105,10 +113,11 @@ function tick(){var bad='',n=Date.now();
  if(cur&&phase=='live'){var e=(performance.now()-cur.rx)/1000,tot=cur.total/1000+e,sl=cur.slide/1000+e,p=S[cur.i].s,l=Math.ceil(p-sl);
   $('t1').firstChild.textContent=l>=0?l:'+'+(-l);$('t1').className='tm'+(l<0?' over':l<=3?' warn':'');$('t2').firstChild.textContent=mm(tot);$('t2').className='tm'+(tot>=170?' over':tot>=150?' warn':'');$('pb').firstChild.style.width=Math.min(100,sl/p*100)+'%';
   if(l<0&&buzzed!=cur.i){buzzed=cur.i;if(navigator.vibrate)navigator.vibrate(120)}if(l>0)buzzed=-1;
-  $('next').className=want!=null?'w':'';if(want!=null&&n-wantAt>1200){wantAt=n;cmd({k:'go',to:want});tick.r=(tick.r||0)+1;if(tick.r>3){want=null;badT=n}}if(want==null)tick.r=0;}
- if(cur&&(n-got>7000||n-badT<4000))bad='انقطع الاتصال. استخدموا الماوس على اللابتوب.';$('bad').textContent=bad;$('bad').className=bad?'v':''}
+  $('next').className=want!=null?'w':'';if(want!=null&&n-wantAt>1200){wantAt=n;cmd({k:'go',to:want});tick.r=(tick.r||0)+1;if(tick.r>2){badT=n;local(want)}}if(want==null)tick.r=0;}
+ if(cur&&cur.started&&off())bad=cur.solo?'السكريبت فقط. انقلوا السلايدات من اللابتوب.':'طوارئ: انقلوا السلايد من اللابتوب. السكريبت والتايمر مكمّلين هنا.';$('bad').textContent=bad;$('bad').className=bad?'v':'';if(($('app').className=='em')!=!!bad){$('app').className=bad?'em':'';shown=-1;if(cur&&phase=='live')draw()}}
 setInterval(tick,200);setInterval(function(){if(net&&up&&(!cur||Date.now()-got>5000))hello();else if(cur)cmd({k:'ping'})},3500);
 ['400','700','900'].forEach(function(w){document.fonts.load(w+' 20px Th','ا')});document.fonts.onloadingdone=function(){shown=-1;if(cur)draw()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('live-sw.js').catch(function(){});
 size();LINK.keys().then(function(k){kp=k;if(who&&code)join();else if(who)page('pin')});
 })();
 </script></body></html>

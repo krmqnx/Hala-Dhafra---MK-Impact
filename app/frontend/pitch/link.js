@@ -6,7 +6,8 @@ function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))}
 function un(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function rid(){return b64(crypto.getRandomValues(new Uint8Array(9))).replace(/[+/=]/g,'x')}
 var EC={name:'ECDH',namedCurve:'P-256'};
-window.LINK={rid:rid,
+async function sdp(pc){await new Promise(function(r){if(pc.iceGatheringState=='complete')return r();pc.addEventListener('icegatheringstatechange',function(){if(pc.iceGatheringState=='complete')r()});setTimeout(r,2500)});return {type:pc.localDescription.type,sdp:pc.localDescription.sdp}}
+window.LINK={rid:rid,sdp:sdp,ice:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]},
  store:{get:function(k){try{return JSON.parse(localStorage.getItem('hdl-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('hdl-'+k,JSON.stringify(v))}catch(e){}}},
  keys:async function(){var s=LINK.store.get('kp');if(!s){var k=await C.generateKey(EC,true,['deriveKey']);s={pub:await C.exportKey('jwk',k.publicKey),prv:await C.exportKey('jwk',k.privateKey)};LINK.store.set('kp',s)}
   return {pub:{kty:'EC',crv:'P-256',x:s.pub.x,y:s.pub.y},prv:await C.importKey('jwk',s.prv,EC,false,['deriveKey'])}},
@@ -17,14 +18,17 @@ window.LINK={rid:rid,
  connect:function(topic,onMsg,onStatus){
   var q=new URLSearchParams(location.search).get('b'),local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var urls=q&&local?q.split(','):['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-  var seen=[],up=0,cl=urls.map(function(u){
+  var seen=[],up=0,dcs={},cl=urls.map(function(u){
    var c=mqtt.connect(u,{clientId:'hd'+rid(),keepalive:15,reconnectPeriod:1500,connectTimeout:8000,clean:true}),on=false;
    function st(v){if(v!==on){on=v;up+=v?1:-1;onStatus(up)}}
    c.on('connect',function(){c.subscribe(topic,{qos:0},function(){st(true)})});
    c.on('close',function(){st(false)});c.on('offline',function(){st(false)});c.on('error',function(){});
-   c.on('message',function(t,p){var m;try{if(p.length>6000)return;m=JSON.parse(p.toString())}catch(e){return}
-    if(!m||typeof m.mid!='string'||seen.indexOf(m.mid)>-1)return;seen.push(m.mid);if(seen.length>400)seen.splice(0,200);onMsg(m)});
+   c.on('message',function(t,p){take(p.toString())});
    return c});
-  return {send:function(o){o.mid=rid();seen.push(o.mid);var s=JSON.stringify(o);cl.forEach(function(c){if(c.connected)c.publish(topic,s,{qos:0})})},end:function(){cl.forEach(function(c){c.end(true)})}}}
+  function take(p){var m;try{if(p.length>16000)return;m=JSON.parse(p)}catch(e){return}
+   if(!m||typeof m.mid!='string'||seen.indexOf(m.mid)>-1)return;seen.push(m.mid);if(seen.length>400)seen.splice(0,200);onMsg(m)}
+  // direct phone-to-laptop channel on the same Wi-Fi: once open it keeps working if the internet drops
+  function use(id,dc){dc.onopen=function(){dcs[id]=dc};dc.onclose=function(){if(dcs[id]==dc)delete dcs[id]};dc.onmessage=function(e){if(typeof e.data=='string')take(e.data)};if(dc.readyState=='open')dcs[id]=dc}
+  return {use:use,direct:function(id){return !!dcs[id]&&dcs[id].readyState=='open'},send:function(o){o.mid=rid();seen.push(o.mid);var s=JSON.stringify(o);Object.keys(dcs).forEach(function(i){try{if(dcs[i].readyState=='open'&&(!o.to||o.to==i||i=='pc'))dcs[i].send(s)}catch(e){}});cl.forEach(function(c){if(c.connected)c.publish(topic,s,{qos:0})})},end:function(){Object.keys(dcs).forEach(function(i){try{dcs[i].close()}catch(e){}});dcs={};cl.forEach(function(c){c.end(true)})}}}
 };
 })();

@@ -205,6 +205,7 @@ async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thi
   const t0 = Date.now();
   const voice = parts.some((p) => "inlineData" in p && p.inlineData.mimeType.startsWith("audio/"));
   const ask = async (model: string): Promise<T> => {
+    if (resting(model)) throw new Error(`Gemini ${model} is resting`);
     const j = await call(model, {
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts }],
@@ -214,12 +215,13 @@ async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thi
         temperature: 0.4,
         ...(noThinking.has(model) || model.startsWith("gemma") ? {} : { thinkingConfig: { thinkingLevel: thinking } }),
       },
-    }, 1, 25_000);
+    }, 1, 18_000);
     const txt = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "").join("");
     return JSON.parse(txt) as T;
   };
   // A lite model answers first (0.7-5 s); the two take turns, so their limits add up. Sometimes Google leaves a request hanging,
-  // so a slow one gets company: the other lite model after 5 s, a bigger one after BRAIN_TIMEOUT_MS. The first answer wins.
+  // so a slow one gets company: the other lite model after 5 s, the first one again after 9 s, a bigger one after BRAIN_TIMEOUT_MS.
+  // The first answer wins.
   // A model that is out of quota is skipped at once, and Gemma helps with typed messages and photos when the others are full.
   // When everything is full we wait for the next minute's quota instead of failing.
   const slow = Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 10_000);
@@ -228,8 +230,8 @@ async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thi
     while (true) {
       const lite = LITE_MODELS().filter((m) => !resting(m)).sort(() => Math.random() - 0.5);
       const others = [...BIG_MODELS(), ...(voice ? [] : TEXT_MODELS())].filter((m) => !resting(m));
-      const models = [...lite, ...others];
-      const at = (i: number) => i === 0 ? 0 : i < lite.length ? 5_000 * i : Math.max(slow, 5_000 * lite.length) + 4_000 * (i - lite.length);
+      const models = [...lite, ...lite.slice(0, 1), ...others];
+      const at = (i: number) => i <= lite.length ? [0, 5_000, 9_000][i] ?? 12_000 : Math.max(slow, 12_000) + 3_000 * (i - lite.length - 1);
       if (models.length) {
         try { return await firstAnswer(models.map((model, i) => ({ at: at(i), ask: () => ask(model) }))); }
         catch (e) { errors = (e as AggregateError).errors ?? [e]; }

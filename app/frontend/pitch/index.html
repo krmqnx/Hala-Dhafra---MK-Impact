@@ -497,7 +497,7 @@ function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;
  var pc=document.getElementById('pcard'),st=document.getElementById('steps');pc.className='pcard hide';st.className='hide';w.className='wave go';
  var n=0;T(function(){timers.push(setInterval(function(){n++;ty.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timers[timers.length-1])}},35))},700);
  T(function(){w.className='wave'},6400);T(function(){st.className='show'},2700);T(function(){pc.className='pcard show'},3600)}
-function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
+function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.volume=0.2;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
  var im=[].slice.call(document.querySelectorAll('#shots img')),cap=['المتجر الحقيقي: الصفحة الرئيسية','المتجر: منتجات الأسر','السلة: الاستلام من فندق شريك','تأكيد الطلب مع الخريطة','القافلة: توصيل كل خميس','لوحة البائع'],k=0,c=document.getElementById('shotCap');
  timers.push(setInterval(function(){im[k].className='';k=(k+1)%im.length;im[k].className='v';c.textContent=cap[k]},1600))}
 function enterAud(){var c=document.getElementById('cd'),n=5;c.textContent=n;timers.push(setInterval(function(){n--;c.textContent=Math.max(n,0);if(n<=0){clearInterval(timers[timers.length-1])}},1000))}

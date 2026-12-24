@@ -3,6 +3,7 @@
 // Deploy with verify_jwt = false. Endpoints:
 //   POST /telegram-bot                 Telegram webhook (header X-Telegram-Bot-Api-Secret-Token)
 //   POST /telegram-bot?action=tick     every minute from pg_cron (header x-cron-key): weekly reports + outbox
+//   POST /telegram-bot?action=resume   from pg_cron when a message still waits for its answer (header x-cron-key)
 //   POST /telegram-bot?action=site     webhook from the store backend (header x-bot-key): order.created
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { b64encode, BusyError, isArabic, Part, speak, timings, toEnglish } from "./gemini.ts";
@@ -63,7 +64,7 @@ const chatLang = new Map<number, string>();
 const BUTTONS_EN: Record<string, string> = {
   "✅ انشر": "✅ Publish", "✏️ عدّل": "✏️ Edit", "❌ الغِ": "❌ Cancel", "✅ تأكيد": "✅ Confirm", "❌ لا": "❌ No",
   "🔗 افتح موقع هلا ظفرة": "🔗 Open Hala Dhafra", "✅ جاهز · Ready": "✅ Ready", "🖼️ استخدم هالصورة": "🖼️ Use this photo", "📷 خل صورتي": "📷 Keep mine",
-  "📊 كيف البيع؟": "📊 My sales", "🛍️ منتجاتي": "🛍️ My products", "🛒 طلب تجريبي": "🛒 Test order", "🇬🇧 English": "🇦🇪 عربي",
+  "📊 كيف البيع؟": "📊 My sales", "🛍️ منتجاتي": "🛍️ My products", "🛒 طلب تجريبي": "🛒 Test order", "🇬🇧 English": "🇦🇪 عربي", "🧪 جرّب الحين": "🧪 Try it now",
 };
 function detectLang(text?: string): string | undefined {
   if (!text || text.startsWith("/")) return undefined;
@@ -296,9 +297,9 @@ async function onboard(chat: number, msg: any, _state: any, text?: string, _voic
   const digits = text?.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g, "");
   if (digits && /^\d{6}$/.test(digits)) return linkFromSite(chat, msg, digits);
   return say(chat,
-    "هلا والله وحياك الله. أنا مساعدك في هلا ظفرة. عشان أعرفك، ادخل لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام، وبيرجعك لي على طول. وإذا طلع لك رقم من ست خانات، أرسله لي هنا.",
-    "👋 <b>هلا والله!</b>\nافتح لوحة متجرك في الموقع واضغط «اربط حسابي على تيليجرام».\nأو أرسل الرقم (6 خانات) هنا.",
-    { reply_markup: { inline_keyboard: [[{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } });
+    "هلا والله وحياك الله. أنا مساعدك في هلا ظفرة. عشان أعرفك، ادخل لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام، وبيرجعك لي على طول. وإذا طلع لك رقم من ست خانات، أرسله لي هنا. وإذا تبى تجرب بس، اضغط جرّب الحين.",
+    "👋 <b>هلا والله!</b>\nافتح لوحة متجرك في الموقع واضغط «اربط حسابي على تيليجرام».\nأو أرسل الرقم (6 خانات) هنا.\n\n🧪 تبى تجرب بس؟ اضغط «جرّب الحين».",
+    { reply_markup: { inline_keyboard: [[{ text: "🧪 جرّب الحين", callback_data: "ask:demo" }], [{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } });
 }
 
 // ================================================================ clean product photo
@@ -853,6 +854,7 @@ async function handleCallback(cb: any) {
   if (pressed.size > 500) pressed.clear();
   chatLang.delete(chat);
   const p = await producerOf(chat);
+  if (!p && cb.data === "ask:demo") return linkDemoStore(chat); // someone who opened the bot without the QR
   if (!p) return;
   const [action, id, raw] = String(cb.data).split(":");
   await log(chat, "in", "button", cb.data, p.id);
@@ -899,7 +901,7 @@ async function handleCallback(cb: any) {
 }
 
 /** Every message is written down before we tell Telegram "received", and ticked off once answered. If the free AI is full or this
- *  worker is stopped half way, the minute tick picks the message up again. Nobody is left without an answer. */
+ *  worker is stopped half way, a database job (every 15 s) picks the message up again. Nobody is left without an answer. */
 const MAX_ATTEMPTS = 4;
 async function finish(id: number, patch: Record<string, unknown>) {
   const { error } = await db.from("telegram_updates").update(patch).eq("update_id", id);
@@ -916,6 +918,8 @@ async function handleUpdate(u: any, attempt = 1) {
       : "⏳ وايد ناس يجربون البوت الحين. رسالتك وصلت، والرد ياي." }).catch(() => {});
     log(chat, "event", "patience", String(u.update_id)).catch(() => {});
   }, 20_000) : undefined;
+  // While we work, say so every 10 s. A message whose worker went silent is picked up by another one.
+  const alive = setInterval(() => finish(u.update_id, { started_at: new Date().toISOString() }), 10_000);
   try {
     if (u.message) await handleMessage(u.message, attempt > 1);
     else if (u.callback_query) await handleCallback(u.callback_query);
@@ -931,7 +935,7 @@ async function handleUpdate(u: any, attempt = 1) {
       await say(chat, "صار خطأ بسيط عندي، جرّب مرة ثانية بعد شوي الله يحفظك.").catch(() => {});
     }
     await finish(u.update_id, { status: "failed", body: null });
-  } finally { clearTimeout(patience); }
+  } finally { clearTimeout(patience); clearInterval(alive); }
 }
 /** Messages that are waiting for free quota, or whose worker was stopped before answering. */
 async function resumeUpdates() {
@@ -949,8 +953,11 @@ Deno.serve(async (req) => {
   const action = new URL(req.url).searchParams.get("action");
   if (action === "tick") {
     if (!CRON_KEY || req.headers.get("x-cron-key") !== CRON_KEY) return new Response("forbidden", { status: 403 });
-    const resumed = await resumeUpdates();
-    return Response.json({ ...(await tick()), resumed });
+    return Response.json(await tick());
+  }
+  if (action === "resume") {
+    if (!CRON_KEY || req.headers.get("x-cron-key") !== CRON_KEY) return new Response("forbidden", { status: 403 });
+    return Response.json({ resumed: await resumeUpdates() });
   }
   if (action === "site") {
     if (!BOT_WEBHOOK_KEY || req.headers.get("x-bot-key") !== BOT_WEBHOOK_KEY) return new Response("forbidden", { status: 403 });

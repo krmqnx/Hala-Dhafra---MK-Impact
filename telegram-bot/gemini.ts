@@ -1,5 +1,5 @@
 // Gemini helpers: understanding (image + voice + text -> JSON) and voice replies (TTS -> MP3).
-import { Mp3Encoder } from "npm:@breezystack/lamejs@1.2.7";
+import { createMp3Encoder } from "npm:wasm-media-encoders@0.7.0";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const KEY = () => Deno.env.get("GEMINI_API_KEY") ?? "";
@@ -311,19 +311,20 @@ async function speakInner(text: string): Promise<Uint8Array> {
   return pcmToMp3(bytes, rate);
 }
 
-function pcmToMp3(pcm: Uint8Array, rate: number): Uint8Array {
-  const copy = pcm.slice(); // ensure alignment
-  const s = new Int16Array(copy.buffer, 0, Math.floor(copy.byteLength / 2));
-  const enc = new Mp3Encoder(1, rate, 48);
-  const chunks: Uint8Array[] = [];
-  for (let i = 0; i < s.length; i += 1152) {
-    const b = enc.encodeBuffer(s.subarray(i, i + 1152));
-    if (b.length) chunks.push(new Uint8Array(b));
-  }
-  chunks.push(new Uint8Array(enc.flush()));
-  const out = new Uint8Array(chunks.reduce((a, b) => a + b.length, 0));
-  let o = 0;
-  for (const c of chunks) { out.set(c, o); o += c.length; }
+// Supabase stops a worker after 2 s of computing, with everyone's messages in it. The old JavaScript encoder took 0.3-0.7 s for
+// each voice, so a few voices at once were enough. This WebAssembly one takes about 0.07 s and is kept for the next voice.
+let mp3Encoder: ReturnType<typeof createMp3Encoder> | undefined;
+async function pcmToMp3(pcm: Uint8Array, rate: number): Promise<Uint8Array> {
+  const encoder = await (mp3Encoder ??= createMp3Encoder());
+  const s = new Int16Array(pcm.slice().buffer, 0, pcm.length >> 1); // slice() ensures alignment
+  const samples = new Float32Array(s.length);
+  for (let i = 0; i < s.length; i++) samples[i] = s[i] / 32768;
+  // No await from here on: the encoder is shared by all voices of this worker.
+  encoder.configure({ sampleRate: rate as 24000, channels: 1, bitrate: 48 });
+  const body = encoder.encode([samples]).slice(), end = encoder.finalize();
+  const out = new Uint8Array(body.length + end.length);
+  out.set(body);
+  out.set(end, body.length);
   return out;
 }
 

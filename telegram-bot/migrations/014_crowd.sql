@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS telegram_cache (
 -- The presenters' phones: always get the demo order alert, and have no message limit.
 ALTER TABLE telegram_demo_links ADD COLUMN IF NOT EXISTS presenter boolean NOT NULL DEFAULT false;
 
--- Waiting for free quota, or the worker stopped (a worker lives 150 s). At most 4 tries, for 15 minutes.
+-- Waiting for free quota, or the worker stopped (a working one refreshes started_at every 10 s). At most 4 tries, for 15 minutes.
 CREATE OR REPLACE FUNCTION telegram_claim_updates(n int)
 RETURNS TABLE(update_id bigint, body jsonb, attempts int) LANGUAGE sql AS $$
   DELETE FROM telegram_updates WHERE created_at < now() - interval '1 day';
@@ -30,7 +30,7 @@ RETURNS TABLE(update_id bigint, body jsonb, attempts int) LANGUAGE sql AS $$
    WHERE u.update_id IN (
      SELECT x.update_id FROM telegram_updates x
       WHERE x.body IS NOT NULL AND x.attempts < 4 AND x.created_at > now() - interval '15 minutes'
-        AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '170 seconds'))
+        AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '30 seconds'))
       ORDER BY x.created_at LIMIT n FOR UPDATE SKIP LOCKED)
   RETURNING u.update_id, u.body, u.attempts
 $$;
@@ -55,3 +55,15 @@ REVOKE EXECUTE ON FUNCTION telegram_claim_updates(int) FROM PUBLIC, anon, authen
 REVOKE EXECUTE ON FUNCTION telegram_demo_alert_chats(text,int) FROM PUBLIC, anon, authenticated;
 GRANT ALL ON telegram_updates, telegram_cache TO service_role;
 GRANT EXECUTE ON FUNCTION telegram_claim_updates(int), telegram_demo_alert_chats(text,int) TO service_role;
+
+-- Every 15 seconds, and only when a message is really waiting: call the bot to answer it.
+SELECT cron.schedule('telegram-resume', '15 seconds', $$
+  SELECT net.http_post(
+    url := 'https://bafgfwqgxfzaqcvsrkze.supabase.co/functions/v1/telegram-bot?action=resume&forceFunctionRegion=ap-southeast-1',
+    headers := jsonb_build_object('content-type','application/json','x-cron-key',
+      (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'telegram_cron_key')),
+    body := '{}'::jsonb, timeout_milliseconds := 60000)
+   WHERE EXISTS (SELECT 1 FROM telegram_updates x WHERE x.body IS NOT NULL AND x.attempts < 4
+     AND x.created_at > now() - interval '15 minutes'
+     AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '30 seconds')))
+$$);

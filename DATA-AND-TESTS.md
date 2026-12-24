@@ -38,6 +38,20 @@
 
 These are rendered from the bot's real message log (not phone screenshots). The seller account in the test was a demo seller.
 
+### Load tests, 24 December 2026
+
+Can the free plans carry a hall full of people who scan the QR code together? All visitors and sellers here are **simulated by a script**, not real people. Test accounts, orders and products were deleted afterwards.
+
+| Test | Where | Result |
+|---|---|---|
+| 150 visitors sign in within 10 s, **before** the fix | Live store | Only **37 of 150** got in: the API counted all visitors as a few shared addresses |
+| The same, **after** the fix | Live store | **150 of 150**, half within 0.5 s |
+| 300 visitors sign in within 15 s | Live store | **300 of 300**, half within 1.1 s, slowest 3.4 s |
+| 40 people send 120 messages within 60 s | Separate copy of the bot, simulated Telegram | **All answered**, half within 4.5 s, 9 in 10 within 10.2 s |
+| 150 visitors with 150 orders **and** 40 bot users in the same minute | Live store + bot copy | All orders accepted, all messages answered; bot: half within 3 s, 9 in 10 within 30 s, slowest 53 s |
+
+**Limits:** more than 300 visitors in 15 seconds was not tested, and free services can slow down or stop at any time. What we changed: [`app/backend/src/crowd.ts`](app/backend/src/crowd.ts), [`app/cloudflare/_worker.js`](app/cloudflare/_worker.js) and [`telegram-bot/`](telegram-bot/#ready-for-an-audience).
+
 ## 2. The same results on the live judges page (screenshot, 19 Dec 2026)
 
 ![Live judges page, voice selling and test results](docs/data-and-tests/04-live-judges-voice-selling.png)

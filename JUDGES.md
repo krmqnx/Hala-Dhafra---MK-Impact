@@ -17,7 +17,7 @@ A one-page guide to checking our work in a few minutes. Web version with one-cli
 
 ## What improved since 19 December
 
-Live and checked on 22 December 2026: **card payment with Stripe** in test mode (the server confirms with Stripe before an order is paid; a full test payment came back as paid), a **"Payment received" screen**, **Ask Hala** answering every part of a question with real products and prices, a **faster first reply** (the API is kept awake), an **"Order again"** button, a **real printable QR code for every store**, and **better product photos** (the bot offers the product on an Al Dhafra backdrop; the seller chooses, and the product is never redrawn). Details in the [README](README.md#-what-improved-since-19-december).
+Live and checked on 22–24 December 2026: **card payment with Stripe** in test mode (the server confirms with Stripe before an order is paid; a full test payment came back as paid), a **"Payment received" screen**, **Ask Hala** answering every part of a question with real products and prices, a **faster first reply** (the API is kept awake), an **"Order again"** button, a **real printable QR code for every store**, and **better product photos** (the bot offers the product on an Al Dhafra backdrop; the seller chooses, and the product is never redrawn), and **ready for a crowd** ([load tests](DATA-AND-TESTS.md#load-tests-24-december-2026) with simulated visitors). Details in the [README](README.md#-what-improved-since-19-december).
 
 ## Check it in 3 minutes
 

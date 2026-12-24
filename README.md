@@ -47,7 +47,7 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 | 🛒 **Live store** | [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) · one click as [seller](https://hala-dhafra.pages.dev/?demo=family) or [visitor](https://hala-dhafra.pages.dev/?demo=visitor) |
 | 🤝 **Partnership proof** | [partnership-proof/](partnership-proof/): signed letter from **Arabiers Holidays**, a tour operator running trips to Liwa and Al Dhafra, and the 🎥 [recording of the meeting](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing) where **Al Dhafra Honey**, a producer in Al Dhafra, agreed to partner with us |
 | 🔍 **What already exists** | [4 existing solutions and what is new in Hala Dhafra](#-existing-solutions-and-what-is-new) |
-| 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (15 pages) |
+| 📄 **All evidence in one PDF** | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (19 pages) |
 | 🧑‍⚖️ **Judges guide** | [JUDGES.md](JUDGES.md): what to check, what is real, what is sample |
 | 📊 **Real data & tests (with charts)** | [DATA-AND-TESTS.md](DATA-AND-TESTS.md): every test on the live system, real delivery invoices, real conversations, and what is sample |
 | 🧪 **Bot test report** | [41 of 41 tests passing, median reply 13.3 s](evidence/bot-test-2026-12-12/) |
@@ -77,7 +77,8 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **Card payment with Stripe** (test mode, no real money) | A visitor can pay by card on Stripe's own payment page. Our server asks Stripe before it marks an order paid, and we never see card numbers. A full test payment came back as paid. | [Store as visitor](https://hala-dhafra.pages.dev/?demo=visitor) → add a product → card → Stripe test card `4242 4242 4242 4242` |
 | **"Payment received" screen** | After Stripe confirms, a Qafila van drives in and shows the order number, so the buyer knows the payment went through. | Same test as above |
 | **Ask Hala answers the whole question** | A question like "Do you have honey, and how does delivery work?" now gets the matching products with prices *and* the delivery answer. If the AI service is down, it still answers from the store's own data. | Ask Hala button on any page |
-| **Faster first reply** | The free API server used to sleep, so the first answer took about a minute. A scheduled job now keeps it awake. | [keep-warm workflow](.github/workflows/keep-warm.yml) |
+| **Faster first reply** | The free API server used to sleep, so the first answer took about a minute. A job in our database now visits it every 5 minutes to keep it awake; a GitHub workflow is the backup. | [scheduled jobs](telegram-bot/migrations/015_scheduled_jobs.sql) · [keep-warm workflow](.github/workflows/keep-warm.yml) |
+| **Ready for a crowd** | Many people can scan the QR code at the same moment, on free plans. Load tests on 24 December with **simulated** visitors: 300 of 300 signed in to the live store within a 15-second rush (slowest 3.4 s), and 40 simulated people sent 120 messages to a separate copy of the bot in one minute, all answered (9 in 10 within 10.2 s). | [Load tests](DATA-AND-TESTS.md#load-tests-24-december-2026) |
 | **"Order again"** | A visitor can repeat a past order in one tap; products no longer sold are skipped. | My orders |
 | **A real QR code for every store** | Each seller gets a printable QR label for their stall or packaging, which opens their own store page. | Any store page, or the seller dashboard |
 | **Better product photos, still real** | When a seller sends a product photo, the bot also offers the same product cut out and placed on an Al Dhafra dunes backdrop. The seller picks that one or keeps their own; the product itself is never redrawn. Tested in Telegram from draft to store. | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo |
@@ -88,7 +89,7 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **One QR code for everything** | A single page behind the booth QR code opens the bot, the store, the video and the judges' guide, in English and Arabic. | [hala-dhafra.pages.dev/try](https://hala-dhafra.pages.dev/try) |
 | **Written feedback from Al Dhafra** | Fatima Al Mansouri sent written feedback on 23 December and agreed that we publish it: *"A positive and innovative idea with important social and economic value… One of its strongest points is involving Al Dhafra's youth as an active link… Using voice messages reflects a real understanding of the target groups' needs."* | [Full text in Arabic](partnership-proof/fatima-al-mansouri-feedback.md) |
 | **Livelier booth page** | The /try page now has light motion: the Qafila drives in, a typed line, a voice wave on the seller card, numbers that count up (85% to the family, 41/41 bot tests), and on phones a "Try selling by voice" button that stays at the bottom. Anyone who turns motion off on their phone sees it still. | [hala-dhafra.pages.dev/try](https://hala-dhafra.pages.dev/try) |
-| **Ready for Al Dhafra families at the final** | A roll-up banner (85×205 cm) with the same QR code, and a one-page consent form so families who try the platform at the final can agree to photos, video and use of their feedback before we record anything. | Booth at the final |
+| **Ready for Al Dhafra families at the final** | A roll-up banner (85×205 cm) with the same QR code, and a one-page consent form so families who try the platform at the final can agree to photos, video and use of their feedback before we record anything. | At the final |
 | **Evidence Pack updated** | Sections 1–8 are as submitted on 19 December; the new section 9, "What changed after 19 December", lists every change in English and Arabic, with screenshots, the /try page, Fatima Al Mansouri's feedback, and QR codes for the meeting recordings and demo video. Al Dhafra Honey is shown as "agreed, not signed yet". | [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) |
 
 ## 🏅 Where to find each scoring criterion
@@ -310,7 +311,7 @@ Ideas from our research and our talks with partners that are not in the store ye
 
 ## 📊 Evidence
 
-All evidence is in [`/evidence`](evidence). Testers' names are shown with their consent; other personal names and phone numbers are removed. **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 17 Dec 2026).
+All evidence is in [`/evidence`](evidence). Testers' names are shown with their consent; other personal names and phone numbers are removed. **Everything in one PDF:** [Hala-Dhafra-Evidence-Pack.pdf](evidence/Hala-Dhafra-Evidence-Pack.pdf) (updated 24 Dec 2026).
 
 - **Partners:** [signed partnership letter with Arabiers Holidays](evidence/partner/Signed-Partnership-Letter-Arabiers-Holidays.pdf) and WhatsApp messages · 🎥 [recording of our first meeting with Arabiers Holidays](https://drive.google.com/file/d/1UleyGW_svyzZyS76DV1ALf7GV9_-PFni/view?usp=sharing) · 🎥 [recording of our 9 Dec meeting where Al Dhafra Honey agreed to partner](https://drive.google.com/file/d/1-dg9QW8qMwUS4zqWMlNn3bWPKJmZbg06/view?usp=sharing)
 - **Shipping:** [courier quotes and invoices](evidence/shipping) showing delivery from Al Dhafra is costly or not offered

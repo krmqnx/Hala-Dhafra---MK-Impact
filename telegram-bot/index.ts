@@ -107,6 +107,7 @@ async function keep(key: string, value: unknown) {
   await db.from("telegram_cache").upsert({ key, value });
 }
 
+const TEXT_FIRST_MS = 9_000;
 async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}) {
   await tg("sendChatAction", { chat_id: chat, action: "record_voice" });
   if ((await loadLang(chat)) === "en") {
@@ -126,6 +127,7 @@ async function say(chat: number, spoken: string, caption?: string, extra: Record
   }
   await log(chat, "out", "voice", spoken);
   const text = (caption ?? esc(spoken)).slice(0, 1024);
+  let textSent = false;
   try {
     // The same words were recorded before (welcome, help, reports): Telegram already has the voice, so it goes out at once and for free.
     const key = await cacheKey("voice", spoken);
@@ -134,11 +136,20 @@ async function say(chat: number, spoken: string, caption?: string, extra: Record
       timings.voice_cached = (timings.voice_cached ?? 0) + 1;
       return;
     }
-    const mp3 = await speakOnce(spoken);
+    // In a crowd the voices wait in a line. Nobody waits for that: the written answer (with its buttons) goes out first, the voice follows.
+    const recording = speakOnce(spoken);
+    const late = await Promise.race([recording.then(() => false), new Promise<boolean>((res) => setTimeout(() => res(true), TEXT_FIRST_MS))]);
+    if (late) {
+      textSent = !!(await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra }));
+      answeredAt.set(chat, Date.now());
+      timings.text_first = (timings.text_first ?? 0) + 1;
+    }
+    const mp3 = await recording;
     const form = () => {
       const fd = new FormData();
       fd.append("chat_id", String(chat));
       fd.append("voice", new Blob([mp3 as BlobPart], { type: "audio/mpeg" }), "hala.mp3");
+      if (textSent) return fd;
       fd.append("caption", text);
       fd.append("parse_mode", "HTML");
       for (const [k, v] of Object.entries(extra)) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
@@ -152,6 +163,7 @@ async function say(chat: number, spoken: string, caption?: string, extra: Record
     if (fileId) await keep(key, { file_id: fileId });
   } catch (e) {
     console.error("voice failed, sending text", e);
+    if (textSent) return;
     timings.text_fallback = (timings.text_fallback ?? 0) + 1;
     await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra });
   }
@@ -911,6 +923,7 @@ async function handleCallback(cb: any) {
  *  worker is stopped half way, a database job (every 15 s) picks the message up again. Nobody is left without an answer. */
 const MAX_ATTEMPTS = 4;
 const working = new Set<number>();
+const answeredAt = new Map<number, number>();
 let heartbeat: ReturnType<typeof setInterval> | undefined;
 async function finish(id: number, patch: Record<string, unknown>) {
   const { error } = await db.from("telegram_updates").update(patch).eq("update_id", id);
@@ -922,6 +935,7 @@ async function handleUpdate(u: any, attempt = 1) {
   const chat = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
   // A long wait is explained once, so the person does not think the bot has stopped.
   const patience = chat && attempt === 1 ? setTimeout(() => {
+    if ((answeredAt.get(chat) ?? 0) >= t0) return; // the written answer is already there
     tg("sendMessage", { chat_id: chat, text: chatLang.get(chat) === "en"
       ? "⏳ Many people are trying the bot right now. Your message is safe, the answer is coming."
       : "⏳ وايد ناس يجربون البوت الحين. رسالتك وصلت، والرد ياي." }).catch(() => {});

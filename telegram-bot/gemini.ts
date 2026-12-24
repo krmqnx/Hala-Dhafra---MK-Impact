@@ -118,11 +118,11 @@ const FISH_VOICE = () => Deno.env.get("FISH_VOICE_ID") ?? "";
 const FISH_MODELS = () => (Deno.env.get("FISH_MODEL") ?? "s3-pro-free,s2.1-pro-free").split(",").map((m) => m.trim()).filter(Boolean);
 
 // Fish allows 5 recordings at the same moment for the whole account. The rest wait for their turn.
-const FISH_AT_ONCE = 3;
+const FISH_AT_ONCE = 5;
 let fishBusy = 0;
 async function fishSpeak(text: string): Promise<Uint8Array> {
   const t0 = Date.now();
-  while (fishBusy >= FISH_AT_ONCE && Date.now() - t0 < 20_000) await pause(200);
+  while (fishBusy >= FISH_AT_ONCE && Date.now() - t0 < 45_000) await pause(200);
   fishBusy++;
   try {
     for (let i = 0; ; i++) {

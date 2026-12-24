@@ -3,10 +3,11 @@
 // Deploy with verify_jwt = false. Endpoints:
 //   POST /telegram-bot                 Telegram webhook (header X-Telegram-Bot-Api-Secret-Token)
 //   POST /telegram-bot?action=tick     every minute from pg_cron (header x-cron-key): weekly reports + outbox
+//   POST /telegram-bot?action=resume   from pg_cron when a message still waits for its answer (header x-cron-key)
 //   POST /telegram-bot?action=site     webhook from the store backend (header x-bot-key): order.created
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { b64encode, isArabic, Part, speak, timings, toEnglish } from "./gemini.ts";
-import { classify, draftListing, interpretReply } from "./brain.ts";
+import { b64encode, BusyError, isArabic, Part, speak, timings, toEnglish } from "./gemini.ts";
+import { classify, draftListing, interpretReply, READY_ANSWERS } from "./brain.ts";
 
 const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
@@ -28,13 +29,18 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 
 // ================================================================ Telegram helpers
+/** One Telegram request. When Telegram says "too many requests", wait as long as it asks (up to 20 s) and send again. */
+async function telegram(method: string, init: () => RequestInit): Promise<any> {
+  for (let i = 0; ; i++) {
+    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${method}`, { method: "POST", ...init() });
+    const j = await r.json();
+    const wait = Number(j?.parameters?.retry_after ?? 0);
+    if (j.ok || !wait || wait > 20 || i === 2) return j;
+    await new Promise((res) => setTimeout(res, wait * 1000 + 200));
+  }
+}
 async function tg(method: string, body: Record<string, unknown>) {
-  const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const j = await r.json();
+  const j = await telegram(method, () => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
   if (!j.ok) console.error(method, JSON.stringify(j).slice(0, 300));
   return j.result;
 }
@@ -58,6 +64,7 @@ const chatLang = new Map<number, string>();
 const BUTTONS_EN: Record<string, string> = {
   "✅ انشر": "✅ Publish", "✏️ عدّل": "✏️ Edit", "❌ الغِ": "❌ Cancel", "✅ تأكيد": "✅ Confirm", "❌ لا": "❌ No",
   "🔗 افتح موقع هلا ظفرة": "🔗 Open Hala Dhafra", "✅ جاهز · Ready": "✅ Ready", "🖼️ استخدم هالصورة": "🖼️ Use this photo", "📷 خل صورتي": "📷 Keep mine",
+  "📊 كيف البيع؟": "📊 My sales", "🛍️ منتجاتي": "🛍️ My products", "🛒 طلب تجريبي": "🛒 Test order", "🇬🇧 English": "🇦🇪 عربي", "🧪 جرّب الحين": "🧪 Try it now",
 };
 function detectLang(text?: string): string | undefined {
   if (!text || text.startsWith("/")) return undefined;
@@ -87,11 +94,31 @@ function speakOnce(text: string) {
   return audio;
 }
 
-async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}) {
+/** Small store for work that never needs doing twice: recorded voices (as Telegram file ids) and translations. */
+async function cacheKey(kind: string, text: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return `${kind}:${Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+async function cached(key: string) {
+  const { data } = await db.from("telegram_cache").select("value").eq("key", key).maybeSingle();
+  return data?.value as any;
+}
+async function keep(key: string, value: unknown) {
+  await db.from("telegram_cache").upsert({ key, value });
+}
+
+let voiceMs = 0; // how long the last recording took: when the voices are slow, the next person gets the text sooner
+/** `english`: ready English for the fixed replies everyone hears first, so they need no AI. The others are translated when needed. */
+async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}, english?: { spoken: string; caption: string }) {
   await tg("sendChatAction", { chat_id: chat, action: "record_voice" });
   if ((await loadLang(chat)) === "en") {
     if (isArabic(spoken) || (caption && isArabic(caption))) {
-      const t = await toEnglish(spoken, caption);
+      const key = await cacheKey("en", `${spoken}\n${caption ?? ""}`);
+      let t = english ?? await cached(key);
+      if (!t) {
+        t = await toEnglish(spoken, caption);
+        if (t && !isArabic(t.spoken + t.caption)) await keep(key, t);
+      }
       if (t) { spoken = t.spoken; caption = caption ? t.caption : undefined; }
     }
     const rm = extra.reply_markup as any;
@@ -101,21 +128,45 @@ async function say(chat: number, spoken: string, caption?: string, extra: Record
   }
   await log(chat, "out", "voice", spoken);
   const text = (caption ?? esc(spoken)).slice(0, 1024);
+  let textSent = false;
   try {
-    const mp3 = await speakOnce(spoken);
-    const fd = new FormData();
-    fd.append("chat_id", String(chat));
-    fd.append("voice", new Blob([mp3 as BlobPart], { type: "audio/mpeg" }), "hala.mp3");
-    fd.append("caption", text);
-    fd.append("parse_mode", "HTML");
-    for (const [k, v] of Object.entries(extra)) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
+    // The same words were recorded before (welcome, help, reports): Telegram already has the voice, so it goes out at once and for free.
+    const key = await cacheKey("voice", spoken);
+    const known = await cached(key);
+    if (known?.file_id && await tg("sendVoice", { chat_id: chat, voice: known.file_id, caption: text, parse_mode: "HTML", ...extra })) {
+      timings.voice_cached = (timings.voice_cached ?? 0) + 1;
+      return;
+    }
+    // In a crowd the voices wait in a line. Nobody waits for that: the written answer (with its buttons) goes out first, the voice follows.
+    const asked = Date.now();
+    const recording = speakOnce(spoken);
+    const late = await Promise.race([recording.then(() => false), new Promise<boolean>((res) => setTimeout(() => res(true), voiceMs > 9_000 ? 2_500 : 9_000))]);
+    if (late) {
+      textSent = !!(await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra }));
+      answeredAt.set(chat, Date.now());
+      timings.text_first = (timings.text_first ?? 0) + 1;
+    }
+    const mp3 = await recording;
+    voiceMs = Date.now() - asked;
+    const form = () => {
+      const fd = new FormData();
+      fd.append("chat_id", String(chat));
+      fd.append("voice", new Blob([mp3 as BlobPart], { type: "audio/mpeg" }), "hala.mp3");
+      if (textSent) return fd;
+      fd.append("caption", text);
+      fd.append("parse_mode", "HTML");
+      for (const [k, v] of Object.entries(extra)) fd.append(k, typeof v === "string" ? v : JSON.stringify(v));
+      return fd;
+    };
     const tu = Date.now();
-    const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendVoice`, { method: "POST", body: fd });
-    const j = await r.json();
+    const j = await telegram("sendVoice", () => ({ body: form() }));
     timings.tg_send_ms = (timings.tg_send_ms ?? 0) + Date.now() - tu;
     if (!j.ok) throw new Error(JSON.stringify(j));
+    const fileId = (j.result?.voice ?? j.result?.audio)?.file_id;
+    if (fileId) await keep(key, { file_id: fileId });
   } catch (e) {
     console.error("voice failed, sending text", e);
+    if (textSent) return;
     timings.text_fallback = (timings.text_fallback ?? 0) + 1;
     await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra });
   }
@@ -138,9 +189,9 @@ async function producerOf(chat: number) {
   const { data } = await db.from("producers").select("*").eq("telegram_chat_id", chat).maybeSingle();
   if (data) return data;
   // Demo chats: linked to the shared demo store (sandbox_user is null) or to a judge account's private sandbox.
-  const { data: demo } = await db.from("telegram_demo_links").select("sandbox_user, producers(*)").eq("chat_id", String(chat)).maybeSingle();
+  const { data: demo } = await db.from("telegram_demo_links").select("sandbox_user, presenter, producers(*)").eq("chat_id", String(chat)).maybeSingle();
   if (!demo?.producers) return null;
-  return { ...(demo.producers as any), sandbox_user: demo.sandbox_user, demo: true };
+  return { ...(demo.producers as any), sandbox_user: demo.sandbox_user, presenter: demo.presenter, demo: true };
 }
 /** Public products, plus a demo account's own private products. */
 function scoped(q: any, p: any) {
@@ -206,7 +257,27 @@ const APPROVE_KB = (id: string) => ({
 // ================================================================ account linking
 
 
+/** The public code in the QR: everyone tries the bot as this shared demo store. Same rule as DEMO_STORE_CODE in the API. */
+const DEMO_STORE = "umm-salem", DEMO_STORE_CODE = "552026";
+const MENU_KB = { inline_keyboard: [
+  [{ text: "📊 كيف البيع؟", callback_data: "ask:report" }, { text: "🛍️ منتجاتي", callback_data: "ask:products" }],
+  [{ text: "🛒 طلب تجريبي", callback_data: "ask:order" }, { text: "🇬🇧 English", callback_data: "ask:lang" }],
+] };
+
+/** Joins the demo store in the database itself, so the QR works even while the store's server is asleep or down. */
+async function linkDemoStore(chat: number) {
+  const { error: e1 } = await db.from("producers").update({ telegram_chat_id: null }).eq("telegram_chat_id", chat);
+  const { error: e2 } = await db.from("telegram_demo_links").upsert(
+    { chat_id: String(chat), producer_id: DEMO_STORE, sandbox_user: null, linked_at: new Date().toISOString() }, { onConflict: "chat_id" });
+  if (e1 || e2) throw e1 ?? e2;
+  await setState(chat, { onboarding: null });
+  const p = await producerOf(chat);
+  await log(chat, "event", "linked", `demo store -> ${p?.id}`, p?.id);
+  return welcomeLinked(chat, p);
+}
+
 async function linkFromSite(chat: number, msg: any, c: string) {
+  if (c === DEMO_STORE_CODE) return linkDemoStore(chat);
   if (!/^\d{6}$/.test(c)) {
     return say(chat, "هالرابط قديم. افتح لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام.");
   }
@@ -228,7 +299,11 @@ async function welcomeLinked(chat: number, p: any) {
   if (p?.demo) return say(chat,
     `هلا والله وحياك الله. هذي نسخة تجريبية من مساعد هلا ظفرة، وأنت الحين تبيع باسم ${p?.name_ar ?? ""}. ` +
       "جرّب تصوّر أي منتج وترسل الصورة وبعدها فويس عنه، أو اسألني كيف البيع، أو اضغط على الأمر تست أوردر عشان يجيك طلب تجريبي. وأي منتج تنشره هنا يطلع في متجر هلا ظفرة على طول.",
-    `🧪 <b>وضع التجربة</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد يظهر في المتجر\n🎙️ «كيف البيع؟» = تقرير\n/testorder = طلب تجريبي يوصلك`);
+    `🧪 <b>وضع التجربة</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد يظهر في المتجر\n🎙️ «كيف البيع؟» = تقرير\n/testorder = طلب تجريبي يوصلك`,
+    { reply_markup: MENU_KB },
+    { spoken: `Welcome! This is a trial of the Hala Dhafra assistant, and right now you are selling as ${p?.name_en ?? "our sample seller"}. ` +
+        "Take a photo of any product, send it, then tell me about it by voice. Or ask me how sales are going, or press Test order to get a trial order. Anything you publish here appears in the Hala Dhafra store right away.",
+      caption: `🧪 <b>Trial mode</b>\nStore: ${esc(p?.name_en)}\n\n📸 photo + 🎙️ voice = a new product in the store\n🎙️ “How are my sales?” = report\n/testorder = a trial order comes to you` });
   return say(chat,
     `هلا والله يا ${p?.name_ar ?? ""}. تم ربط حسابك في هلا ظفرة. الحين إذا تبى تبيع شي، صوّره وأرسل لي الصورة وبعدها فويس عنه. ` +
       "وأي طلب يجيك بقولك عنه، وكل أسبوع برسل لك تقرير بيعك.",
@@ -240,9 +315,11 @@ async function onboard(chat: number, msg: any, _state: any, text?: string, _voic
   const digits = text?.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s/g, "");
   if (digits && /^\d{6}$/.test(digits)) return linkFromSite(chat, msg, digits);
   return say(chat,
-    "هلا والله وحياك الله. أنا مساعدك في هلا ظفرة. عشان أعرفك، ادخل لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام، وبيرجعك لي على طول. وإذا طلع لك رقم من ست خانات، أرسله لي هنا.",
-    "👋 <b>هلا والله!</b>\nافتح لوحة متجرك في الموقع واضغط «اربط حسابي على تيليجرام».\nأو أرسل الرقم (6 خانات) هنا.",
-    { reply_markup: { inline_keyboard: [[{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } });
+    "هلا والله وحياك الله. أنا مساعدك في هلا ظفرة. عشان أعرفك، ادخل لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام، وبيرجعك لي على طول. وإذا طلع لك رقم من ست خانات، أرسله لي هنا. وإذا تبى تجرب بس، اضغط جرّب الحين.",
+    "👋 <b>هلا والله!</b>\nافتح لوحة متجرك في الموقع واضغط «اربط حسابي على تيليجرام».\nأو أرسل الرقم (6 خانات) هنا.\n\n🧪 تبى تجرب بس؟ اضغط «جرّب الحين».",
+    { reply_markup: { inline_keyboard: [[{ text: "🧪 جرّب الحين", callback_data: "ask:demo" }], [{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } },
+    { spoken: "Welcome! I am your assistant at Hala Dhafra. If you just want to try me, press Try it now. If you have a store, open your store dashboard on our website and press Link my Telegram.",
+      caption: "👋 <b>Welcome!</b>\n🧪 Just want to try? Press “Try it now”.\n🔗 Have a store? Press “Link my Telegram” in your store dashboard, or send the 6-digit code here." });
 }
 
 // ================================================================ clean product photo
@@ -295,8 +372,24 @@ async function offerCleanPhoto(chat: number, p: any, draftId: string, photo: Uin
   await log(chat, "event", "photo_offered", draftId, p.id);
 }
 
+/** One phone can't use up the free quota of the whole audience. The presenters' phones have no limit. */
+const LIMIT_MINUTE = 8, LIMIT_DAY = 60;
+async function overLimit(chat: number, p: any): Promise<boolean> {
+  if (p.presenter) return false;
+  const used = async (ms: number) => (await db.from("telegram_log").select("id", { count: "exact", head: true })
+    .eq("chat_id", chat).eq("kind", "heard").gte("created_at", new Date(Date.now() - ms).toISOString())).count ?? 0;
+  const [minute, day] = await Promise.all([used(60_000), used(864e5)]);
+  if (minute < LIMIT_MINUTE && day < LIMIT_DAY) return false;
+  await log(chat, "event", "limited", `${minute} a minute, ${day} a day`, p.id);
+  await say(chat, day >= LIMIT_DAY
+    ? "ما شاء الله عليك، جربت وايد اليوم. خلنا نكمل باجر، والأزرار تحت شغالة."
+    : "شوي شوي الله يحفظك، عطني دقيقة وأرسل لي مرة ثانية.", undefined, { reply_markup: MENU_KB });
+  return true;
+}
+
 // ================================================================ listing flow
 async function makeDraft(chat: number, p: any, photos: string[], text?: string, voiceId?: string) {
+  if (await overLimit(chat, p)) return;
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
   const { data: similar } = await db.from("products").select("name_ar, price_aed").eq("archived", false).limit(40);
   const d = await draftListing({
@@ -376,16 +469,32 @@ async function publishClaimed(chat: number, p: any, draftId: string, draft: any,
   return { productId, name: l.name_ar };
 }
 
+/** The store did not take the product (its server is slow or down): the draft is kept and the publish button comes back. */
+function publishFailed(chat: number, draftId: string, e: unknown) {
+  console.error("publish failed", e);
+  return log(chat, "event", "publish_failed", String(e)).then(() =>
+    say(chat, "الموقع بطيء شوي الحين، بس منتجك محفوظ عندي. جرّب تضغط انشر بعد شوي.",
+      "⏳ الموقع بطيء الحين، والمنتج محفوظ.\nاضغط «انشر» بعد شوي.", { reply_markup: APPROVE_KB(draftId) }));
+}
+const YES = /^(انشر|انشره|انشرها|نعم|اي|إي|ايوه|أيوه|موافق|موافقة|تمام|زين|اوكي|أوكي|ok|okay|yes|publish)[\s.!،]*$/i;
+
 async function handleApprovalReply(chat: number, p: any, state: any, text?: string, voiceId?: string) {
   const { data: draft } = await db.from("telegram_drafts").select("*").eq("id", state.awaiting_draft_id).single();
   if (!draft) {
     await setState(chat, { awaiting_draft_id: null });
     return say(chat, "ما لقيت المسودة. أرسل صورة المنتج مرة ثانية الله يحفظك.");
   }
-  const r = await interpretReply(draft.listing, voiceId ? await voicePart(voiceId) : undefined, text);
+  const quickYes = !!text && YES.test(text.trim());
+  if (!quickYes && await overLimit(chat, p)) return;
+  // A plain "yes" needs no AI.
+  const r = quickYes
+    ? { decision: "approve", heard_text: text!, updated: null, spoken_ar: `تم، الله يبارك لك. ${draft.listing.name_ar} صار الحين على موقع هلا ظفرة.` }
+    : await interpretReply(draft.listing, voiceId ? await voicePart(voiceId) : undefined, text);
   await log(chat, "in", "heard", `${r.decision}: ${r.heard_text}`, p.id);
   if (r.decision === "approve") {
-    const done = await publish(chat, p, draft.id, r.heard_text || text || "", voiceId);
+    let done;
+    try { done = await publish(chat, p, draft.id, r.heard_text || text || "", voiceId); }
+    catch (e) { return publishFailed(chat, draft.id, e); }
     if (!done) return; // already published by another update: don't announce twice
     return say(chat, r.spoken_ar, `✅ <b>${esc(done?.name ?? draft.listing.name_ar)}</b> صار على موقع هلا ظفرة\n${SITE_URL}/#shop`);
   }
@@ -486,23 +595,15 @@ async function notifyOrder(chat: number, p: any, orderId: string) {
     { reply_markup: { inline_keyboard: [[{ text: "✅ جاهز · Ready", callback_data: `ready:${o.id}` }]] } });
 }
 
-/** A demo order is announced to the few most recent demo chats only. */
+/** A demo order is announced to the presenters' phones, always, plus the few most recent demo chats. */
 const DEMO_CHAT_LIMIT = 3;
-/** An order placed on the website in a demo store: tell the chats that used the bot as that seller in the last 24 hours. */
+/** An order placed on the website in a demo store: tell the presenters and the chats that used the bot as that seller in the last 24 hours. */
 async function notifyDemoOrder(producerId: string, orderId: string) {
-  const since = new Date(Date.now() - 864e5).toISOString();
-  const { data: links } = await db.from("telegram_demo_links").select("chat_id, linked_at")
-    .eq("producer_id", producerId).is("sandbox_user", null);
-  const recent: { chat: number; at: string }[] = [];
-  for (const link of links ?? []) {
-    const { data: last } = await db.from("telegram_log").select("created_at").eq("chat_id", Number(link.chat_id))
-      .eq("direction", "in").gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const at = [last?.created_at, link.linked_at].filter(Boolean).map((d) => new Date(d).toISOString()).sort().at(-1)!;
-    if (at >= since) recent.push({ chat: Number(link.chat_id), at });
-  }
-  recent.sort((a, b) => b.at.localeCompare(a.at));
+  const { data: recent, error } = await db.rpc("telegram_demo_alert_chats", { p_producer: producerId, n: DEMO_CHAT_LIMIT });
+  if (error) throw error;
   const t0 = Date.now();
-  await Promise.all(recent.slice(0, DEMO_CHAT_LIMIT).map(async ({ chat }) => {
+  await Promise.all((recent ?? []).map(async (row: { chat_id: string }) => {
+    const chat = Number(row.chat_id);
     try {
       const p = await producerOf(chat);
       if (!p?.demo || p.id !== producerId) return; // the chat now belongs to a real store
@@ -579,6 +680,11 @@ const HELP_SPOKEN =
 const HELP_CAPTION =
   "🌴 <b>هلا ظفرة</b>\n📸 صورة + 🎙️ فويس ← منتج جديد\n🎙️ «كيف البيع؟» ← تقرير\n🎙️ «شو أجهز للقافلة؟» ← طلبات الخميس\n🎙️ «شو عندي على الموقع؟» ← منتجاتك";
 
+const HELP_EN = {
+  spoken: "I am your assistant at Hala Dhafra. To sell something, take a photo and send it, then tell me by voice what it is and the price. You can also ask me about your sales, your products, or what to prepare for the Qafila.",
+  caption: "🌴 <b>Hala Dhafra</b>\n📸 photo + 🎙️ voice → a new product\n🎙️ “How are my sales?” → report\n🎙️ “What should I prepare for the Qafila?” → Thursday's orders\n🎙️ “What do I have in the store?” → your products",
+};
+
 /** The seller's real data for free questions. */
 async function sellerFacts(p: any) {
   const period = async (days: number) => {
@@ -594,7 +700,7 @@ async function sellerFacts(p: any) {
   const names = await productNames([...new Set(recent.map((l) => l.product_id))]);
   let productsQuery = scoped(db.from("products").select("id, name_ar, price_aed, stock, archived").eq("producer_id", p.id), p);
   // Demo stores: removed products are gone for good, so talking about them again means adding a new product.
-  if (p.demo) productsQuery = productsQuery.eq("archived", false);
+  if (p.demo) productsQuery = productsQuery.eq("archived", false).limit(40); // an audience adds many trial products
   const { data: products } = await productsQuery;
   return {
     seller: { name: p.name_ar, area: p.area }, next_qafila: nextThursday(),
@@ -615,13 +721,29 @@ async function chatHistory(chat: number) {
     .map((l: any) => `${l.direction === "in" ? "Seller" : "Assistant"}: ${String(l.content).slice(0, 300)}`).join("\n");
 }
 
-async function handleMessage(msg: any) {
+/** What the menu buttons and the plain commands do. No AI is needed for any of them. */
+async function runShortcut(chat: number, p: any, what: string) {
+  if (what === "report") return salesReport(chat, p, 7);
+  if (what === "products") return productsReport(chat, p);
+  if (what === "order") return testOrder(chat, p);
+  if (what === "lang") {
+    await setLang(chat, (await loadLang(chat)) === "en" ? "ar" : "en");
+    return p.demo ? welcomeLinked(chat, p) : say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
+  }
+}
+/** The two questions everyone copies from the welcome message. */
+const COMMON: [RegExp, string][] = [
+  [/^(كيف|شو|وش)\s+(البيع|المبيعات|مبيعاتي|بيعي)(\s+هالأسبوع|\s+هالاسبوع)?[\s؟?.!]*$/, "report"],
+  [/^(شو|وش|ايش)\s+(عندي|منتجاتي)(\s+(على|في)\s+الموقع)?[\s؟?.!]*$/, "products"],
+];
+
+async function handleMessage(msg: any, retry = false) {
   if (msg.chat?.type !== "private") return;
   const chat = msg.chat.id;
   const text: string | undefined = msg.text ?? msg.caption;
   const voiceId: string | undefined = msg.voice?.file_id ?? msg.audio?.file_id;
   const p = await producerOf(chat);
-  await log(chat, "in", msg.photo ? "photo" : voiceId ? "voice" : "text", text ?? voiceId ?? "", p?.id);
+  if (!retry) await log(chat, "in", msg.photo ? "photo" : voiceId ? "voice" : "text", text ?? voiceId ?? "", p?.id);
 
   // /start <code> from the website's "Connect Telegram" button
   const start = text?.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{6,64})$/);
@@ -634,7 +756,7 @@ async function handleMessage(msg: any) {
 
   if (text?.startsWith("/")) {
     const cmd = text.split(/[\s@]/)[0].toLowerCase();
-    if (cmd === "/start" || cmd === "/help") return say(chat, `هلا والله يا ${p.name_ar}. ${HELP_SPOKEN}`, HELP_CAPTION);
+    if (cmd === "/start" || cmd === "/help") return p.demo ? welcomeLinked(chat, p) : say(chat, `هلا والله يا ${p.name_ar}. ${HELP_SPOKEN}`, HELP_CAPTION);
     if (cmd === "/report") return salesReport(chat, p, 7);
     if (cmd === "/products") return productsReport(chat, p);
     if (cmd === "/qafila") return prepareReport(chat, p);
@@ -649,24 +771,38 @@ async function handleMessage(msg: any) {
 
   if (msg.photo) {
     const fileId = msg.photo[msg.photo.length - 1].file_id;
-    const { data } = await db.rpc("telegram_append_photo", { p_chat: chat, p_file: fileId, p_group: msg.media_group_id ?? null });
-    if (!data?.[0]?.first_in_group) return; // rest of an album
+    if (!retry || !state.pending_photos?.includes(fileId)) {
+      const { data } = await db.rpc("telegram_append_photo", { p_chat: chat, p_file: fileId, p_group: msg.media_group_id ?? null });
+      if (!data?.[0]?.first_in_group) return; // rest of an album
+    }
     if (msg.media_group_id) await new Promise((r) => setTimeout(r, 2500));
     const fresh = await getState(chat);
     const desc = text || state.pending_text || undefined;
     if (desc) return makeDraft(chat, p, fresh.pending_photos, desc);
     return say(chat,
       "وصلتني الصورة، ما شاء الله. الحين أرسل لي فويس، قول فيه شو هذا المنتج وكم الكمية، والسعر إذا تعرفه، وإذا ما تعرفه أنا أقترح لك سعر زين.",
-      "📸 وصلت الصورة.\n🎙️ الحين أرسل فويس: شو المنتج؟ كم الكمية؟ كم السعر (اختياري)؟");
+      "📸 وصلت الصورة.\n🎙️ الحين أرسل فويس: شو المنتج؟ كم الكمية؟ كم السعر (اختياري)؟", {},
+      { spoken: "I got the photo, it looks lovely. Now send me a voice note: what is it, how much is in it, and the price if you know it. If you don't, I will suggest a fair one.",
+        caption: "📸 Photo received.\n🎙️ Now send a voice note: what is it? How much is in it? The price (optional)?" });
   }
 
-  if (!text && !voiceId) return say(chat, HELP_SPOKEN, HELP_CAPTION);
+  if (!text && !voiceId) return say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   if (state.awaiting_draft_id) return handleApprovalReply(chat, p, state, text, voiceId);
   if (state.pending_photos?.length) return makeDraft(chat, p, state.pending_photos, text, voiceId);
 
+  const common = text && COMMON.find(([words]) => words.test(text.trim()));
+  if (common) return runShortcut(chat, p, common[1]);
+  if (await overLimit(chat, p)) return;
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
   const [facts, history] = await Promise.all([sellerFacts(p), chatHistory(chat)]);
-  const it = await classify(voiceId ? await voicePart(voiceId) : undefined, text, facts, history);
+  const ready = text ? READY_ANSWERS.find((a) => a.ask.test(text)) : undefined;
+  let it;
+  try { it = await classify(voiceId ? await voicePart(voiceId) : undefined, text, facts, history, ready ? 1 : undefined); }
+  catch (e) {
+    if (!ready || !(e instanceof BusyError)) throw e;
+    await log(chat, "event", "ready_answer", text!, p.id);
+    return say(chat, ready.spoken, ready.caption);
+  }
   await log(chat, "in", "heard", `${it.intent}: ${it.heard_text}`, p.id);
   if (voiceId) await setLang(chat, it.lang === "en" ? "en" : "ar");
   if (it.intent === "sales_report") return salesReport(chat, p, it.period_days || 7);
@@ -674,7 +810,7 @@ async function handleMessage(msg: any) {
   if (it.intent === "orders_to_prepare") return prepareReport(chat, p);
   if (it.intent === "change_product") return askProductChange(chat, p, it);
   if (it.intent === "new_product") await setState(chat, { pending_text: it.heard_text });
-  if (it.intent === "help") return say(chat, HELP_SPOKEN, HELP_CAPTION);
+  if (it.intent === "help") return say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   if (it.intent === "question" || it.intent === "other") {
     return say(chat, it.spoken_ar || HELP_SPOKEN, it.caption_ar ? `💬 ${esc(it.caption_ar)}` : undefined);
   }
@@ -739,21 +875,24 @@ const seenUpdates = new Set<number>();
 async function handleCallback(cb: any) {
   const chat = cb.message?.chat?.id;
   if (!chat || cb.from?.id !== chat) return;
-  const isPublish = String(cb.data).startsWith("publish:");
+  const isPublish = String(cb.data).startsWith("publish:"), isMenu = String(cb.data).startsWith("ask:");
   await tg("answerCallbackQuery", { callback_query_id: cb.id, ...(isPublish ? { text: "⏳ جاري النشر..." } : {}) });
   // One press only: remove the buttons at once, so a double tap or a late second tap cannot run the action twice.
-  if (cb.message?.message_id) {
+  if (cb.message?.message_id && !isMenu) { // the menu stays, it can be used again
     await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => {});
   }
   const key = `${chat}:${cb.message?.message_id}:${cb.data}`;
   if (pressed.has(key)) return;
   pressed.add(key);
+  if (isMenu) setTimeout(() => pressed.delete(key), 4_000);
   if (pressed.size > 500) pressed.clear();
   chatLang.delete(chat);
   const p = await producerOf(chat);
+  if (!p && cb.data === "ask:demo") return linkDemoStore(chat); // someone who opened the bot without the QR
   if (!p) return;
   const [action, id, raw] = String(cb.data).split(":");
   await log(chat, "in", "button", cb.data, p.id);
+  if (action === "ask") return runShortcut(chat, p, id);
   if (["rm", "rs", "pr", "st", "no"].includes(action)) return applyProductChange(chat, p, action, id, raw);
   if (action === "ready") {
     const ok = (await db.rpc("telegram_producer_ready", { p_order: id, p_producer: p.id })).data;
@@ -777,7 +916,9 @@ async function handleCallback(cb: any) {
       { reply_markup: APPROVE_KB(id) });
   }
   if (action === "publish") {
-    const done = await publish(chat, p, id, "ضغط زر: انشر");
+    let done;
+    try { done = await publish(chat, p, id, "ضغط زر: انشر"); }
+    catch (e) { return publishFailed(chat, id, e); }
     if (!done) return; // another tap already published it: announce once only
     return say(chat, `تم، الله يبارك لك. ${done?.name ?? "المنتج"} صار الحين على موقع هلا ظفرة.`,
       `✅ <b>${esc(done?.name ?? "")}</b> صار على الموقع\n${SITE_URL}/#shop`);
@@ -793,22 +934,62 @@ async function handleCallback(cb: any) {
   }
 }
 
-async function handleUpdate(u: any) {
+/** Every message is written down before we tell Telegram "received", and ticked off once answered. If the free AI is full or this
+ *  worker is stopped half way, a database job (every 15 s) picks the message up again. Nobody is left without an answer. */
+const MAX_ATTEMPTS = 4;
+const working = new Set<number>();
+const answeredAt = new Map<number, number>();
+let heartbeat: ReturnType<typeof setInterval> | undefined;
+async function finish(id: number, patch: Record<string, unknown>) {
+  const { error } = await db.from("telegram_updates").update(patch).eq("update_id", id);
+  if (error) console.error("update status not saved", error);
+}
+async function handleUpdate(u: any, attempt = 1) {
   const t0 = Date.now();
   for (const k of Object.keys(timings)) delete timings[k];
+  const chat = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
+  // A long wait is explained once, so the person does not think the bot has stopped.
+  const patience = chat && attempt === 1 ? setTimeout(() => {
+    if ((answeredAt.get(chat) ?? 0) >= t0) return; // the written answer is already there
+    tg("sendMessage", { chat_id: chat, text: chatLang.get(chat) === "en"
+      ? "⏳ Many people are trying the bot right now. Your message is safe, the answer is coming."
+      : "⏳ وايد ناس يجربون البوت الحين. رسالتك وصلت، والرد ياي." }).catch(() => {});
+    log(chat, "event", "patience", String(u.update_id)).catch(() => {});
+  }, 20_000) : undefined;
+  // While we work, say so every 5 s, once for all messages of this worker. A message whose worker went silent is picked up by another one.
+  working.add(u.update_id);
+  heartbeat ??= setInterval(async () => {
+    if (!working.size) return;
+    const { error } = await db.from("telegram_updates").update({ started_at: new Date().toISOString() }).in("update_id", [...working]);
+    if (error) console.error("heartbeat failed", error);
+  }, 5_000);
   try {
-    if (u.message) await handleMessage(u.message);
+    if (u.message) await handleMessage(u.message, attempt > 1);
     else if (u.callback_query) await handleCallback(u.callback_query);
-    const chat = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
-    if (chat) await log(chat, "event", "timing", JSON.stringify({ total_ms: Date.now() - t0, ...timings }));
+    if (chat) await log(chat, "event", "timing", JSON.stringify({ total_ms: Date.now() - t0, ...((answeredAt.get(chat) ?? 0) >= t0 ? { text_ms: answeredAt.get(chat)! - t0 } : {}), ...(attempt > 1 ? { attempt } : {}), ...timings }));
+    await finish(u.update_id, { status: "done", body: null });
   } catch (e) {
     console.error("update failed", e);
-    const chat = u.message?.chat?.id ?? u.callback_query?.message?.chat?.id;
+    if (chat) await log(chat, "event", "error", String(e));
+    // Full quota: wait for the next minute's. Any other error (a dropped connection): one more try before we say sorry.
+    if (attempt < (e instanceof BusyError ? MAX_ATTEMPTS : 2)) {
+      return finish(u.update_id, { status: "waiting", run_after: new Date(Date.now() + (e instanceof BusyError ? 10_000 : 1_000)).toISOString() });
+    }
     if (chat) {
       await say(chat, "صار خطأ بسيط عندي، جرّب مرة ثانية بعد شوي الله يحفظك.").catch(() => {});
-      await log(chat, "event", "error", String(e));
     }
+    await finish(u.update_id, { status: "failed", body: null });
+  } finally { clearTimeout(patience); working.delete(u.update_id); }
+}
+/** Messages that are waiting for free quota, or whose worker was stopped before answering. */
+async function resumeUpdates() {
+  const { data, error } = await db.rpc("telegram_claim_updates", { n: 12 });
+  if (error) { console.error("resume failed", error); return 0; }
+  for (const row of data ?? []) {
+    // @ts-ignore EdgeRuntime is provided by Supabase
+    EdgeRuntime.waitUntil(handleUpdate(row.body, row.attempts));
   }
+  return data?.length ?? 0;
 }
 
 // ================================================================ HTTP entry
@@ -817,6 +998,10 @@ Deno.serve(async (req) => {
   if (action === "tick") {
     if (!CRON_KEY || req.headers.get("x-cron-key") !== CRON_KEY) return new Response("forbidden", { status: 403 });
     return Response.json(await tick());
+  }
+  if (action === "resume") {
+    if (!CRON_KEY || req.headers.get("x-cron-key") !== CRON_KEY) return new Response("forbidden", { status: 403 });
+    return Response.json({ resumed: await resumeUpdates() });
   }
   if (action === "site") {
     if (!BOT_WEBHOOK_KEY || req.headers.get("x-bot-key") !== BOT_WEBHOOK_KEY) return new Response("forbidden", { status: 403 });
@@ -843,6 +1028,9 @@ Deno.serve(async (req) => {
     if (seenUpdates.has(update.update_id)) return new Response("ok");
     seenUpdates.add(update.update_id);
     if (seenUpdates.size > 1000) seenUpdates.clear();
+    const { error } = await db.from("telegram_updates").insert({ update_id: update.update_id, body: update });
+    if (error?.code === "23505") return new Response("ok"); // another worker already has it
+    if (error) console.error("update not written down, answering anyway", error);
   }
   // @ts-ignore EdgeRuntime is provided by Supabase
   EdgeRuntime.waitUntil(handleUpdate(update));

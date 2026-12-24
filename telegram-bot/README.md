@@ -20,11 +20,23 @@ Bot: **@HalaBilDhafrabot**. A voice-first assistant for Al Dhafra sellers: elder
 | Brain | Google Gemini (main model + faster backup model) |
 | Voice | Gemini text-to-speech, with Fish Audio as an automatic backup |
 | Store connection | The store's Bot API (`app/backend/src/bot-api.ts`), so the store stays the owner of its data |
-| Scheduled jobs | `pg_cron` every minute: order notifications (outbox) and weekly reports |
+| Scheduled jobs | `pg_cron` every minute: order notifications (outbox) and weekly reports; every 15 s: messages still waiting for an answer |
 
 Files: `index.ts` (Telegram webhook, flows), `brain.ts` (understanding messages, drafting listings), `gemini.ts` (AI calls, voice, fallbacks), `migrations/` (bot tables and functions).
 
 All keys and tokens are read from environment variables (`TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `BOT_API_KEY`, ...). **No secrets are stored in this repository.**
+
+## Ready for an audience
+
+The bot runs on free plans, so it is built for many phones at the same moment:
+
+- **No message is lost.** Every message is written down first (`telegram_updates`). If the AI is full or a server worker stops half way, another worker answers it.
+- **Free limits are shared out.** Two lite AI models take turns, larger models and Gemma help when they are full, and a model that reached its limit is skipped until it opens again. If all are full, common typed questions get a ready answer from the same knowledge.
+- **Voices are reused.** The same words are recorded once, then Telegram sends the saved recording. If a voice is late, the written answer goes out first and the voice follows.
+- **One phone can't use up everyone's quota** (8 AI messages a minute, 60 a day; the presenters' phones have no limit).
+- **The QR works without the store's server**, and a product that could not be published is kept with its Publish button.
+
+Load test, 24 December 2026, on a separate copy of the bot with a simulated Telegram: 40 simulated people sent 120 messages in 60 seconds. All of them were received and none was lost; half were answered within 4.5 s and 9 in 10 within 10.2 s. The slowest waited about a minute for free AI quota.
 
 ## Test results
 

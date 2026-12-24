@@ -40,6 +40,26 @@ export const KNOWLEDGE = `How Hala Dhafra (هلا ظفرة) works, for answering
 - When the seller gets paid: the plan is that the money is split after the buyer receives the order. The exact method and timing (cash, transfer, which day) are not final yet, so say the plan and that the Hala Dhafra team will confirm the details.
 - Things not decided yet (say the team will confirm): the exact payout method and day, returns and refunds.`;
 
+/** Ready answers for the most common questions, taken from the knowledge above. Used only when every AI model is full,
+ *  so a typed question in a crowd still gets a right answer at once. The first match wins. */
+export const READY_ANSWERS: { ask: RegExp; spoken: string; caption: string }[] = [
+  { ask: /15|خمس[ةه]?\s?عشر|عمول|بالمي|نسب|نصيب|85|commission|percent|share|\bfees?\b|keep/i,
+    spoken: "لك خمسة وثمانين بالمية من كل بيعة، والباقي خمسة عشر بالمية عمولة، منها جزء لصندوق شباب الظفرة.",
+    caption: "💰 لك <b>85%</b> من كل بيعة\nالعمولة 15%: تشغيل المنصة 8%، صندوق شباب الظفرة 2%، الشريك اللي جاب الزبون 5%" },
+  { ask: /توصيل|القافل|قافل|شحن|يوصل|deliver|shipping|qafila/i,
+    spoken: "التوصيل يدفعه المشتري مب أنت. القافلة تطلع كل خميس وتجمع الطلبات من البيوت.",
+    caption: "🚚 القافلة كل خميس\nالتوصيل على المشتري: 12 درهم، والمبرّد 18 درهم، ومجاني فوق 299 درهم" },
+  { ask: /فلوس|تدفع|الدفع|متى.*(استلم|توصلني)|paid|payment|money/i,
+    spoken: "الخطة إن المبلغ ينقسم بعد ما يستلم المشتري طلبه، وفريق هلا ظفرة بيأكد لك التفاصيل.",
+    caption: "💵 الخطة: التقسيم بعد استلام المشتري للطلب\nلك 85%، وفريق هلا ظفرة يأكد طريقة وموعد التحويل" },
+  { ask: /سل[ةه]|شهري|basket|monthly/i,
+    spoken: "السلة الشهرية طلب يتكرر كل شهر، يختار فيها المشتري المنتجات والكميات اللي يباها.",
+    caption: "🧺 السلة الشهرية: طلب يتكرر كل شهر\nالتوصيل مجاني فوق 299 درهم" },
+  { ask: /أبيع|ابيع|بيع|أضيف|اضيف|منتج|how.*(sell|add|work)|sell/i,
+    spoken: "صوّر منتجك وأرسل لي الصورة، وبعدها قول لي شو هو وكم سعره، وأنا أكتب الإعلان وأسألك قبل ما أنشره.",
+    caption: "📸 أرسل صورة المنتج\n🎙️ قول شو هو وكم سعره\n✅ أكتب لك الإعلان، وما ينشر إلا بموافقتك" },
+];
+
 export type Answer = { heard_text: string; spoken_ar: string; caption_ar: string };
 
 /** Free question answering with the knowledge above + the seller's real data + recent chat. */
@@ -86,7 +106,7 @@ export type Draft = {
 const DRAFT_SCHEMA = {
   type: "OBJECT",
   properties: {
-    is_product: { type: "BOOLEAN", description: "false if the photo/message is clearly not a product for sale" },
+    is_product: { type: "BOOLEAN", description: "false if the photo/message is clearly not a product for sale, or if it must not appear in a public family store: weapons, alcohol, tobacco or vapes, drugs, medicine, nudity, insults or bad words, politics, a person or an animal as a joke" },
     name_ar: { type: "STRING", description: "Short product name from what the seller SAID (e.g. تمر، عسل سدر). Never add a variety, brand or origin (like خلاص or برحي) unless the seller said it." },
     name_en: { type: "STRING" },
     category: { type: "STRING", enum: ["dates", "honey", "food", "crafts"], description: "dates = dates and date products; food = home food, sweets, spices; crafts = weaving, palm work, incense, perfume" },
@@ -184,7 +204,7 @@ export type Intent = {
 };
 
 /** One fast call: understand the message AND, for questions, answer it with the knowledge + the seller's data. */
-export async function classify(voice?: Part, text?: string, facts?: unknown, history?: string): Promise<Intent> {
+export async function classify(voice?: Part, text?: string, facts?: unknown, history?: string, patienceMs?: number): Promise<Intent> {
   const parts: Part[] = [];
   if (facts) {
     parts.push({ text: `${KNOWLEDGE}\n\nThe seller's real data (JSON, exact numbers):\n${JSON.stringify(facts)}\n\nRecent conversation (oldest first):\n${history || "(none)"}` });
@@ -220,7 +240,7 @@ export async function classify(voice?: Part, text?: string, facts?: unknown, his
       lang: { type: "STRING", enum: ["ar", "en"] },
     },
     required: ["heard_text", "intent", "period_days", "spoken_ar", "caption_ar", "lang"],
-  }, "low");
+  }, "low", patienceMs);
 }
 
 /** Turn real numbers into a short spoken report. The model only phrases; it must not change numbers. */

@@ -107,7 +107,7 @@ async function keep(key: string, value: unknown) {
   await db.from("telegram_cache").upsert({ key, value });
 }
 
-const TEXT_FIRST_MS = 9_000;
+let voiceMs = 0; // how long the last recording took: when the voices are slow, the next person gets the text sooner
 async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}) {
   await tg("sendChatAction", { chat_id: chat, action: "record_voice" });
   if ((await loadLang(chat)) === "en") {
@@ -137,14 +137,16 @@ async function say(chat: number, spoken: string, caption?: string, extra: Record
       return;
     }
     // In a crowd the voices wait in a line. Nobody waits for that: the written answer (with its buttons) goes out first, the voice follows.
+    const asked = Date.now();
     const recording = speakOnce(spoken);
-    const late = await Promise.race([recording.then(() => false), new Promise<boolean>((res) => setTimeout(() => res(true), TEXT_FIRST_MS))]);
+    const late = await Promise.race([recording.then(() => false), new Promise<boolean>((res) => setTimeout(() => res(true), voiceMs > 9_000 ? 2_500 : 9_000))]);
     if (late) {
       textSent = !!(await tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", ...extra }));
       answeredAt.set(chat, Date.now());
       timings.text_first = (timings.text_first ?? 0) + 1;
     }
     const mp3 = await recording;
+    voiceMs = Date.now() - asked;
     const form = () => {
       const fd = new FormData();
       fd.append("chat_id", String(chat));

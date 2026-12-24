@@ -193,6 +193,9 @@ body.en .sadu.t{right:0;left:auto}
 .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bgfade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,46,37,.95) 0%,rgba(7,46,37,.75) 40%,rgba(7,46,37,.1) 75%,rgba(7,46,37,0) 100%)}
 .feats .tile{min-height:340px}.feats .tile h3{font-size:44px}.feats .tile p{font-size:30px}
+
+#tapSound{display:none}
+@media screen{#tapSound.v{display:block;position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:16;font:700 26px Th,sans-serif;background:#F5A300;color:#072e25;border:0;padding:16px 34px;cursor:pointer}#vplay,#demoVid{cursor:pointer}}
 </style></head><body>
 <div id="start"><img src="hala-logo.png" alt="هلا ظفرة"><b>اضغط للبدء</b><span>الأسهم على الشاشة أو لوحة المفاتيح أو الكليكر للتنقّل · F = ملء الشاشة</span></div>
 <div class="deck">
@@ -443,7 +446,7 @@ body.en .sadu.t{right:0;left:auto}
 var S=[].slice.call(document.querySelectorAll('.s')),i=0,bar=document.getElementById('bar'),timers=[],AC=null,ringNode=null;
 // wave bars
 var w=document.getElementById('wave');for(var k=0;k<26;k++){var b=document.createElement('i');b.style.animationDelay=(k*0.07%1)+'s';w.appendChild(b)}
-function clear(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];stopRing();try{var au=document.getElementById('vaudio');au.pause()}catch(e){}var v=document.getElementById('demoVid');v.pause();}
+function clear(){if(tapB)tapB.className='';timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];stopRing();try{var au=document.getElementById('vaudio');au.pause()}catch(e){}var v=document.getElementById('demoVid');v.pause();}
 function T(f,ms){timers.push(setTimeout(f,ms))}
 // ringtone with Web Audio (no file needed)
 function ring(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var g=AC.createGain();g.gain.value=0;g.connect(AC.destination);
@@ -451,16 +454,22 @@ function ring(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(
  var t=AC.currentTime;for(var r=0;r<12;r++){var s=t+r*3;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.18,s+.05);g.gain.setValueAtTime(.18,s+1.6);g.gain.linearRampToValueAtTime(0,s+1.7)}
  ringNode={o1:o1,o2:o2,g:g}}catch(e){}}
 function stopRing(){if(ringNode){try{ringNode.o1.stop();ringNode.o2.stop()}catch(e){}ringNode=null}}
+// if the browser blocks sound, show one clear button
+var tapB=document.createElement('button');tapB.id='tapSound';tapB.textContent='تشغيل الصوت';document.body.appendChild(tapB);var tapEl=null;
+function needTap(el){tapEl=el;tapB.className='v'}
+tapB.addEventListener('click',function(e){e.stopPropagation();if(tapEl){tapEl.muted=false;tapEl.play()}tapB.className=''});
+document.getElementById('vplay').addEventListener('click',function(e){e.stopPropagation();var a=document.getElementById('vaudio');a.currentTime=0;a.play()});
+document.getElementById('demoVid').addEventListener('click',function(e){e.stopPropagation();this.muted=false;if(this.paused)this.play();else this.pause()});
 // call step: first click answers, second goes next
 var phone=document.getElementById('phone'),answered=false;
 function enterCall(){answered=false;phone.className='scr ring';document.getElementById('callTimer').textContent='00:00';ring();T(function(){if(!answered)answer()},2000)}
 function answer(){answered=true;stopRing();phone.className='scr answered';var sec=0,el=document.getElementById('callTimer');
  timers.push(setInterval(function(){sec++;el.textContent='00:'+(sec<10?'0':'')+sec},1000))}
-function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;T(function(){au.play().catch(function(){})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';
+function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;T(function(){au.play().catch(function(){needTap(au)})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';
  var pc=document.getElementById('pcard'),st=document.getElementById('steps');pc.className='pcard hide';st.className='hide';w.className='wave go';
  var n=0;T(function(){timers.push(setInterval(function(){n++;ty.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timers[timers.length-1])}},45))},6400);
  T(function(){w.className='wave'},6400);T(function(){st.className='show'},6400+full.length*45+200);T(function(){pc.className='pcard show'},6400+full.length*45+700)}
-function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
+function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){});needTap(v)});
  var im=[].slice.call(document.querySelectorAll('#shots img')),cap=['المتجر الحقيقي: الصفحة الرئيسية','المتجر: منتجات الأسر','السلة: الاستلام من فندق شريك','تأكيد الطلب مع الخريطة','القافلة: توصيل كل خميس','لوحة البائع'],k=0,c=document.getElementById('shotCap');
  timers.push(setInterval(function(){im[k].className='';k=(k+1)%im.length;im[k].className='v';c.textContent=cap[k]},1600))}
 function enterAud(){var c=document.getElementById('cd'),n=5;c.textContent=n;timers.push(setInterval(function(){n--;c.textContent=Math.max(n,0);if(n<=0){clearInterval(timers[timers.length-1])}},1000))}

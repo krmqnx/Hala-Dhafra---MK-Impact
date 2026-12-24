@@ -475,7 +475,7 @@ body.en .sadu.t{right:0;left:auto}
 
 <script>
 (function(){
-var S=[].slice.call(document.querySelectorAll('.s')),i=0,bar=document.getElementById('bar'),timers=[],AC=null,ringNode=null;
+var S=[].slice.call(document.querySelectorAll('.s')),i=0,bar=document.getElementById('bar'),timers=[],AC=null,ringNode=null,V={ring:.6,voice:1,demo:.2},T0=0,TS=0;
 // wave bars
 var w=document.getElementById('wave');for(var k=0;k<26;k++){var b=document.createElement('i');b.style.animationDelay=(k*0.07%1)+'s';w.appendChild(b)}
 function clear(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];stopRing();try{var au=document.getElementById('vaudio');au.pause()}catch(e){}var v=document.getElementById('demoVid');v.pause();}
@@ -483,7 +483,7 @@ function T(f,ms){timers.push(setTimeout(f,ms))}
 // ringtone with Web Audio (no file needed)
 function ring(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var g=AC.createGain();g.gain.value=0;g.connect(AC.destination);
  var o1=AC.createOscillator(),o2=AC.createOscillator();o1.frequency.value=440;o2.frequency.value=480;o1.connect(g);o2.connect(g);o1.start();o2.start();
- var t=AC.currentTime;for(var r=0;r<12;r++){var s=t+r*3;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.18,s+.05);g.gain.setValueAtTime(.18,s+1.6);g.gain.linearRampToValueAtTime(0,s+1.7)}
+ var t=AC.currentTime,pk=.3*V.ring;for(var r=0;r<12;r++){var s=t+r*3;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(pk,s+.05);g.gain.setValueAtTime(pk,s+1.6);g.gain.linearRampToValueAtTime(0,s+1.7)}
  ringNode={o1:o1,o2:o2,g:g}}catch(e){}}
 function stopRing(){if(ringNode){try{ringNode.o1.stop();ringNode.o2.stop()}catch(e){}ringNode=null}}
 document.getElementById('vplay').addEventListener('click',function(e){e.stopPropagation();var a=document.getElementById('vaudio');a.currentTime=0;a.play()});
@@ -493,26 +493,30 @@ var phone=document.getElementById('phone'),answered=false;
 function enterCall(){answered=false;phone.className='scr ring';document.getElementById('callTimer').textContent='00:00';ring();T(function(){if(!answered)answer()},2000)}
 function answer(){answered=true;stopRing();phone.className='scr answered';var sec=0,el=document.getElementById('callTimer');
  timers.push(setInterval(function(){sec++;el.textContent='00:'+(sec<10?'0':'')+sec},1000))}
-function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;T(function(){au.play().catch(function(){})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';
+function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;au.volume=V.voice;T(function(){au.play().catch(function(){})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';
  var pc=document.getElementById('pcard'),st=document.getElementById('steps');pc.className='pcard hide';st.className='hide';w.className='wave go';
  var n=0;T(function(){timers.push(setInterval(function(){n++;ty.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timers[timers.length-1])}},35))},700);
  T(function(){w.className='wave'},6400);T(function(){st.className='show'},2700);T(function(){pc.className='pcard show'},3600)}
-function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.volume=0.2;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
+function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.volume=V.demo;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
  var im=[].slice.call(document.querySelectorAll('#shots img')),cap=['المتجر الحقيقي: الصفحة الرئيسية','المتجر: منتجات الأسر','السلة: الاستلام من فندق شريك','تأكيد الطلب مع الخريطة','القافلة: توصيل كل خميس','لوحة البائع'],k=0,c=document.getElementById('shotCap');
  timers.push(setInterval(function(){im[k].className='';k=(k+1)%im.length;im[k].className='v';c.textContent=cap[k]},1600))}
 function enterAud(){var c=document.getElementById('cd'),n=5;c.textContent=n;timers.push(setInterval(function(){n--;c.textContent=Math.max(n,0);if(n<=0){clearInterval(timers[timers.length-1])}},1000))}
 function counts(s){[].forEach.call(s.querySelectorAll('.count'),function(el){var to=+el.dataset.to,from=el.dataset.from,t0=null;if(!el.dataset.orig)el.dataset.orig=el.textContent;
  function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1100),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=from?(from+'–'+Math.max(+from,v)):v;if(k<1)requestAnimationFrame(f);else el.textContent=el.dataset.orig}requestAnimationFrame(f)})}
 function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);S.forEach(function(s){s.style.transform='translate(-50%,-50%) scale('+k+')'})}
-function go(n){if(n<0||n>=S.length)return;clear();i=n;S.forEach(function(s,j){s.classList.toggle('on',j==i)});bar.style.width=((i+1)/S.length*100)+'%';
+function go(n){if(n<0||n>=S.length)return;clear();i=n;TS=Date.now();if(n==0)T0=TS;S.forEach(function(s,j){s.classList.toggle('on',j==i)});bar.style.width=((i+1)/S.length*100)+'%';
  var st=S[i].dataset.step;if(st=='call')enterCall();if(st=='voice')enterVoice();if(st=='demo')enterDemo();if(st=='aud')enterAud();counts(S[i]);
- try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+ try{history.replaceState(null,'',location.search+'#'+(i+1))}catch(e){}if(window.DECK.onChange)DECK.onChange()}
 function next(){if(S[i].dataset.step=='call'&&!answered){answer();return}go(i+1)}
 function prev(){go(i-1)}
 var started=false,startEl=document.getElementById('start');
-function start(){if(started)return;started=true;[document.getElementById('vaudio'),document.getElementById('demoVid')].forEach(function(m){m.muted=true;var q=m.play();if(q)q.then(function(){if(S[i].dataset.step!='voice'&&S[i].dataset.step!='demo')m.pause();m.muted=false}).catch(function(){m.muted=false})});startEl.style.display='none';try{document.documentElement.requestFullscreen()}catch(e){}go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1))}
+function unlock(){[document.getElementById('vaudio'),document.getElementById('demoVid')].forEach(function(m){m.muted=true;var q=m.play();if(q)q.then(function(){if(S[i].dataset.step!='voice'&&S[i].dataset.step!='demo')m.pause();m.muted=false}).catch(function(){m.muted=false})});try{document.documentElement.requestFullscreen()}catch(e){}}
+function start(){if(started)return;started=true;unlock();startEl.style.display='none';go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1))}
+// hooks for the phone remote (live.js, only with ?live)
+window.DECK={state:function(){var n=Date.now();return {i:i,n:S.length,started:started,total:started?n-T0:0,slide:started?n-TS:0,vol:V}},go:go,unlock:unlock,begin:function(n){started=true;startEl.style.display='none';go(n)},stop:function(){clear();started=false},
+ vol:function(k,v){V[k]=v;document.getElementById('vaudio').volume=V.voice;document.getElementById('demoVid').volume=V.demo;if(ringNode){try{ringNode.g.gain.cancelScheduledValues(AC.currentTime);ringNode.g.gain.setValueAtTime(.3*v,AC.currentTime)}catch(e){}}}};
 addEventListener('resize',fit);
-addEventListener('keydown',function(e){var k=e.key;if(!started){start();return}
+addEventListener('keydown',function(e){var k=e.key;if(DECK.onKeyFirst&&DECK.onKeyFirst(e)){e.preventDefault();return}if(!started){start();return}
  if(['ArrowLeft','PageDown',' ','Enter','ArrowDown'].indexOf(k)>-1){e.preventDefault();next()}
  else if(['ArrowRight','PageUp','ArrowUp','Backspace'].indexOf(k)>-1){e.preventDefault();prev()}
  else if(k=='Home')go(0);else if(k=='End')go(S.length-1);
@@ -520,9 +524,10 @@ addEventListener('keydown',function(e){var k=e.key;if(!started){start();return}
  else if(k=='m'||k=='M'){var v=document.getElementById('demoVid');v.muted=!v.muted}});
 var lastTouch=0;startEl.addEventListener('click',start);document.getElementById('nNext').addEventListener('click',function(e){e.stopPropagation();next()});document.getElementById('nPrev').addEventListener('click',function(e){e.stopPropagation();prev()});
 addEventListener('contextmenu',function(e){e.preventDefault()});
-var t0=null;addEventListener('touchstart',function(e){t0=e.touches[0].clientX});addEventListener('touchend',function(e){lastTouch=Date.now();if(!started){start();return}if(t0==null)return;var d=e.changedTouches[0].clientX-t0;if(Math.abs(d)>40){d>0?next():prev()}t0=null});
+var t0=null;addEventListener('touchstart',function(e){t0=e.touches[0].clientX});addEventListener('touchend',function(e){if(DECK.onKeyFirst&&!started)return;lastTouch=Date.now();if(!started){start();return}if(t0==null)return;var d=e.changedTouches[0].clientX-t0;if(Math.abs(d)>40){d>0?next():prev()}t0=null});
 fit();S[0].classList.add('on');
 })();
+if(/[?&]live\b/.test(location.search))['mqtt.min.js','qrcode.js','link.js','live.js'].forEach(function(f){var e=document.createElement('script');e.async=false;e.src=f;document.body.appendChild(e)});
 </script>
 
 </body></html>

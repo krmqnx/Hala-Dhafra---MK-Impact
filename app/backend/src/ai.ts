@@ -3,7 +3,34 @@ import { catalog } from './catalog.js';
 import { lang, language, planInput, buildPlan } from './domain.js';
 import { fundingInput, matchFunds } from './funding.js';
 import { pool } from './db.js';
+import { ShortMap } from './crowd.js';
 
+const answers=new ShortMap<string>(60*60_000,300);
+const PER_MINUTE=Number(process.env.SITE_AI_PER_MINUTE||6), PER_DAY=Number(process.env.SITE_AI_PER_DAY||150);
+let used:number[]=[];
+function share() {
+  const now=Date.now();
+  used=used.filter(at=>now-at<86_400_000);
+  if(used.length>=PER_DAY||used.filter(at=>now-at<60_000).length>=PER_MINUTE) return false;
+  used.push(now);
+  return true;
+}
+async function askGemini(key:string,system:string,input:string):Promise<string|null> {
+  // Light models only: the bigger ones allow 20 free requests a day. Both tries together stay under the 12 seconds the page waits.
+  for(const name of ['gemini-3.5-flash-lite','gemini-3.1-flash-lite']) {
+    try {
+      const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`,{
+        method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+        body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{parts:[{text:input}]}],generationConfig:{maxOutputTokens:700}}),signal:AbortSignal.timeout(5000)
+      });
+      if(response.ok) {
+        const text=(await response.json()).candidates?.[0]?.content?.parts?.map((p:any)=>p.text??'').join('').trim();
+        if(text) return text;
+      } else console.error('Hala AI: Gemini',name,response.status,(await response.text()).slice(0,200));
+    } catch(e) { console.error('Hala AI: Gemini',name,'failed',String(e)); }
+  }
+  return null;
+}
 export async function complete(system:string, input:string):Promise<string|null> {
   const openai=process.env.OPENAI_API_KEY, gemini=process.env.GEMINI_API_KEY;
   try {
@@ -15,20 +42,13 @@ export async function complete(system:string, input:string):Promise<string|null>
       });
       if(response.ok) return (await response.json()).choices?.[0]?.message?.content?.trim()||null;
     } else if(gemini) {
-      // Same models as the Telegram bot: the main model first, then the fast lite model if it fails or is slow.
-      const models=[process.env.GEMINI_MODEL||'gemini-3.5-flash',process.env.GEMINI_BACKUP_MODEL||'gemini-3.1-flash-lite'];
-      for(const name of models) {
-        try {
-          const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`,{
-            method:'POST',headers:{'x-goog-api-key':gemini,'Content-Type':'application/json'},
-            body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{parts:[{text:input}]}],generationConfig:{maxOutputTokens:700}}),signal:AbortSignal.timeout(8000)
-          });
-          if(response.ok) {
-            const text=(await response.json()).candidates?.[0]?.content?.parts?.map((p:any)=>p.text??'').join('').trim();
-            if(text) return text;
-          } else console.error('Hala AI: Gemini',name,response.status,(await response.text()).slice(0,200));
-        } catch(e) { console.error('Hala AI: Gemini',name,'failed',String(e)); }
-      }
+      // The free Gemini quota is shared with the Telegram bot, which can't work without it. The site takes only a small share,
+      // and answers from the built-in catalogue when its share is used up.
+      const known=answers.get(system+input);
+      if(known) return known;
+      const text=share()?await askGemini(gemini,system,input):null;
+      if(text) answers.set(system+input,text);
+      return text;
     } else console.error('Hala AI: no OPENAI_API_KEY or GEMINI_API_KEY, using the built-in answers');
   } catch(e) { console.error('Hala AI failed',String(e)); return null; }
   return null;

@@ -47,10 +47,12 @@ export async function notifyBotOfOrder(db: DB, order: Order) {
 
 export function startBotOutbox() {
   if (!webhookConfigured()) return;
-  let running = false;
+  // Several senders side by side (each takes its own event), so one slow alert doesn't hold back the orders behind it.
+  const SENDERS = 4;
+  let running = 0;
   const deliver = async () => {
-    if (running) return;
-    running = true;
+    if (running >= SENDERS) return;
+    running++;
     try {
       for (let count = 0; count < 20; count++) {
         const {rows: [job]} = await pool.query(`WITH pending AS (
@@ -60,6 +62,7 @@ export function startBotOutbox() {
           available_at=now()+interval '1 minute' FROM pending WHERE j.id=pending.id
           RETURNING j.*`);
         if (!job) break;
+        if (running < SENDERS) void deliver();
         try {
           const response = await fetch(process.env.BOT_WEBHOOK_URL!, {
             method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
@@ -78,7 +81,7 @@ export function startBotOutbox() {
     } catch {
       console.error('Bot outbox temporarily unavailable');
     } finally {
-      running = false;
+      running--;
     }
   };
   void deliver();

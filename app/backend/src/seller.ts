@@ -1,10 +1,10 @@
-import { mintTelegramCode, unlinkSellerTelegram, decodeImage, mintDemoTelegramCode, unlinkDemoTelegram, demoTelegramLinked, DEMO_STORE, demoStoreLink } from './bot-api.js';
+import { mintTelegramCode, unlinkSellerTelegram, decodeImage, mintDemoTelegramCode, unlinkDemoTelegram, demoTelegramLinked, DEMO_STORE, demoStoreLink, pictureChanged } from './bot-api.js';
 import { randomUUID } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { currentUser } from './auth.js';
 import { ApiError, pool, transaction } from './db.js';
-import { key, producerReady } from './commerce.js';
+import { catalogueChanged, key, producerReady } from './commerce.js';
 import { isJudgeEmail } from './passwords.js';
 
 const productInput=z.object({
@@ -97,6 +97,7 @@ sellerRouter.post('/seller/products',async(req,res)=>{
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,[id,producer,manager,p.name_ar,p.name_en,p.desc_ar,p.desc_en,p.category,p.price_aed,p.stock,p.chilled,image?`assets/${id.startsWith("tg-")?id:"tg-"+id}.png`:null,shared]);
     if(image)await db.query('INSERT INTO bot_product_images VALUES($1,$2,$3)',[id,image.type,image.bytes]);
   });
+  catalogueChanged();
   res.status(201).json({id});
 });
 sellerRouter.put('/seller/products/:id',async(req,res)=>{
@@ -113,6 +114,8 @@ sellerRouter.put('/seller/products/:id',async(req,res)=>{
     if(image)await db.query(`INSERT INTO bot_product_images VALUES($1,$2,$3)
       ON CONFLICT(product_id) DO UPDATE SET content_type=excluded.content_type,bytes=excluded.bytes`,[id,image.type,image.bytes]);
   });
+  catalogueChanged();
+  if(image)pictureChanged(id);
   res.json({id});
 });
 sellerRouter.patch('/seller/products/:id/status',async(req,res)=>{
@@ -121,6 +124,7 @@ sellerRouter.patch('/seller/products/:id/status',async(req,res)=>{
   await readOnlyCheck(id,producer,judge,shared);
   const edited=await pool.query(`UPDATE products SET archived=$4 WHERE id=$1 AND producer_id=$2 AND manager_user_id IS NOT DISTINCT FROM $3::uuid RETURNING id`,[id,producer,manager,archived]);
   if(!edited.rowCount)throw new ApiError(404,'Listing not found','LISTING_NOT_FOUND');
+  catalogueChanged();
   res.json({id,archived});
 });
 

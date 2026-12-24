@@ -5,7 +5,8 @@ import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from '
 import { rateLimit } from 'express-rate-limit';
 import { z, ZodError } from 'zod';
 import { currentUser, requireDemo } from './auth.js';
-import { key, producerReady, ref } from './commerce.js';
+import { catalogueChanged, key, producerReady, ref } from './commerce.js';
+import { clientAddress, RATE_MESSAGE, ShortMap } from './crowd.js';
 import { ApiError, pool, transaction, type DB } from './db.js';
 import { nextQafila, uid } from './domain.js';
 import { enqueueBotEvent, notifyBotOfOrder, qafilaDate, sellerShare } from './bot-outbox.js';
@@ -65,8 +66,9 @@ const linkLock = (db: DB) => db.query("SELECT pg_advisory_xact_lock(hashtext('ha
 export const botRouter = Router();
 const adminPaths = ['/link-requests','/link-requests/:id/approve'];
 botRouter.use(rateLimit({
-  windowMs: 60_000, limit: 120, standardHeaders:'draft-7', legacyHeaders:false,
-  message:{error:'Try again in a minute',code:'RATE_LIMIT'}
+  // Every seller's messages arrive from the same bot, so this is a limit for the whole audience together.
+  windowMs: 60_000, limit: 1200, keyGenerator: clientAddress, standardHeaders:'draft-7', legacyHeaders:false,
+  message: RATE_MESSAGE
 }));
 botRouter.use((_req,res,next) => { res.set('Cache-Control','no-store'); next(); });
 const admin = Router();
@@ -323,6 +325,7 @@ botRouter.post('/products', async (req,res) => {
       [id,p.approval.text,p.approval.voice_file_id??null,p.approval.approved_at]);
     return id;
   });
+  catalogueChanged();
   res.status(201).json({product_id:id,url:productUrl(req,id)});
 });
 botRouter.patch('/products/:id', async (req,res) => {
@@ -337,6 +340,7 @@ botRouter.patch('/products/:id', async (req,res) => {
     if (!updated) throw new ApiError(404,'Product not found','NOT_FOUND');
     return updated;
   });
+  catalogueChanged();
   res.json(productView(req,product));
 });
 
@@ -430,10 +434,28 @@ botRouter.use(((error,_req,res,_next) => {
   res.status(500).json({error:'Unexpected server error',code:'INTERNAL'});
 }) satisfies express.ErrorRequestHandler);
 
+// Pictures are kept in memory after the first read (at most 60 of them, 2 MB each at most, usually far less).
+type Picture = {content_type:string;bytes:Buffer};
+const pictures = new ShortMap<Picture>(10 * 60_000, 60);
+const reading = new Map<string,Promise<Picture|undefined>>();
+const pictureId = (id:string) => id.replace(/^tg-listing-/,'listing-');
+export const pictureChanged = (id:string) => { pictures.delete(pictureId(id)); };
+function picture(id:string) {
+  const known = pictures.get(id);
+  if (known) return Promise.resolve(known);
+  let read = reading.get(id);
+  if (!read) {
+    read = pool.query('SELECT i.content_type,i.bytes FROM bot_product_images i JOIN products p ON p.id=i.product_id WHERE i.product_id=$1',[id])
+      .then(({rows:[image]}) => { if (image) pictures.set(id,image); return image as Picture|undefined; })
+      .finally(() => reading.delete(id));
+    reading.set(id,read);
+  }
+  return read;
+}
 export const botImages = Router();
 botImages.get(/^\/assets\/(tg-[a-z0-9-]+)\.png$/, async (req,res) => {
-  const {rows:[image]} = await pool.query('SELECT i.content_type,i.bytes FROM bot_product_images i JOIN products p ON p.id=i.product_id WHERE i.product_id=$1',[req.params[0].replace(/^tg-listing-/,'listing-')]);
+  const image = await picture(pictureId(req.params[0]));
   if (!image) { res.sendStatus(404); return; }
   res.set({'Content-Type':image.content_type,'X-Content-Type-Options':'nosniff',
-    'Cache-Control':'public,no-cache'}).send(image.bytes);
+    'Cache-Control':'public,max-age=300'}).send(image.bytes);
 });

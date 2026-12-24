@@ -5,7 +5,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { rateLimit } from 'express-rate-limit';
+import { limitPerAddress } from './crowd.js';
 import { ZodError } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { ApiError, pool } from './db.js';
@@ -28,9 +28,13 @@ if(process.env.TRUST_PROXY==='1'||process.env.RENDER==='true') app.set('trust pr
 app.use('/api/v1/bot',botRouter);
 app.use(botImages);
 app.use(express.json({limit:'3mb'}),cookieParser());
+// Render restarts a server whose health check fails, and a restart takes much longer than a busy database. So the database
+// must answer once after a start; after that, a busy or missing database is reported but the server stays up.
+let databaseSeen=false;
 app.get('/healthz',async(_req,res)=>{
-  try {await pool.query('SELECT 1');res.json({ok:true});}
-  catch {res.status(503).json({ok:false});}
+  const answer=pool.query('SELECT 1').then(()=>databaseSeen=true,()=>false);
+  const database=await Promise.race([answer,new Promise<false>(resolve=>setTimeout(()=>resolve(false),2500))]);
+  res.status(database||databaseSeen?200:503).json(database?{ok:true}:{ok:databaseSeen,database:'slow'});
 });
 const api=express.Router();
 const frontend=process.env.FRONTEND_ORIGIN;
@@ -47,9 +51,9 @@ api.use((req,res,next)=>{
   }
   next();
 });
-const limited=(limit:number)=>rateLimit({windowMs:60_000,limit,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'Try again in a minute',code:'RATE_LIMIT'}});
-api.use('/auth',limited(40));
-api.use(['/ai','/funding','/plans'],limited(25));
+api.use('/auth',limitPerAddress(3000));
+// The AI model has its own limit for the whole site (see ai.ts); without it these pages answer from the built-in catalogue.
+api.use(['/ai','/funding','/plans'],limitPerAddress(1500));
 api.post('/ai/ask',async(req,res)=>res.json(await askHala(askInput.parse(req.body))));
 api.post('/funding/match',async(req,res)=>res.json(await matchFunds(fundingInput.parse(req.body))));
 api.post('/plans/build',async(req,res)=>res.json(await planWithTips(planInput.parse(req.body))));
@@ -69,13 +73,15 @@ app.use(((error, _req, res, _next)=>{
     res.status(error.status).json({error:error.message,code:error.code});
   } else if(error?.type==='entity.parse.failed'||error?.type==='entity.too.large') {
     res.status(error.status).json({error:'Invalid request body'});
-  } else if(['ECONNREFUSED','57P01','08006','53300','ETIMEDOUT'].includes(error?.code)) {
+  } else if(['ECONNREFUSED','57P01','08006','53300','ETIMEDOUT','ECONNRESET'].includes(error?.code)||/timeout exceeded when trying to connect|Connection terminated/.test(error?.message)) {
     res.status(503).json({error:'Database is temporarily unavailable'});
   } else {
     console.error('Request failed',typeof error?.code==='string'?error.code:'INTERNAL');
     res.status(500).json({error:'Unexpected server error'});
   }
 }) satisfies express.ErrorRequestHandler);
+// One forgotten error must not close the server for everybody.
+process.on('unhandledRejection',error=>console.error('Unhandled rejection',String(error).slice(0,300)));
 app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=> {
   console.log('Hala Dhafra listening on port '+(process.env.PORT||3000));
   startBotOutbox();

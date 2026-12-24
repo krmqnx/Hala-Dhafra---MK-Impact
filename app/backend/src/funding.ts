@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pool } from './db.js';
+import { remember } from './crowd.js';
 import { lang, language } from './domain.js';
 import type { Lang } from './catalog.js';
 export const fundingInput=z.object({
@@ -40,8 +41,9 @@ const checks:Record<string,[string,string]> = {
   innov:['Confirm registration dates and participation conditions with the Youth Council. This is a training option.','تأكد من مواعيد التسجيل وشروط المشاركة مع مجلس الشباب. هذا خيار تدريبي.']
 };
 export const fundingDisclaimer = (locale:Lang)=>language(locale,'Suggestions only; eligibility is decided by each programme','اقتراحات فقط؛ تحدّد كل جهة أهلية المتقدمين لبرنامجها.');
+const fundingProgrammes=remember(5*60_000,async()=>(await pool.query('SELECT * FROM funding_programmes ORDER BY id')).rows);
 export async function matchFunds(profile:z.infer<typeof fundingInput>) {
-  const {rows}=await pool.query('SELECT * FROM funding_programmes ORDER BY id');
+  const rows=await fundingProgrammes.get();
   const programmes=rows.map(f=>{
     const rules = f.rules as Rule[];
     const matched=rules.filter(r=>r.values.includes(profile[r.field]));

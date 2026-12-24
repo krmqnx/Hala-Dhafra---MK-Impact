@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { limitPerAddress, remember } from './crowd.js';
 import { z } from 'zod';
 import { pool } from './db.js';
 
@@ -16,17 +16,17 @@ const input=z.strictObject({
   lang:z.enum(['en','ar']).default('en'),
   consent:z.literal(true)
 });
-const limitSend=rateLimit({windowMs:10*60_000,limit:5,standardHeaders:'draft-7',legacyHeaders:false,
-  message:{error:'Too many messages, try again later',code:'RATE_LIMIT'}});
+const limitSend=limitPerAddress(60,10*60_000);
 feedbackRouter.post('/feedback',limitSend,async(req,res)=>{
   const x=input.parse(req.body);
   await pool.query(`INSERT INTO tester_feedback(name,role,dhafra_link,tried,rating,comment,media_url,lang) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
     [x.name,x.role,x.dhafra_link,x.tried,x.rating,x.comment,x.media_url??null,x.lang]);
   res.status(201).json({ok:true,shown_after_review:true});
 });
-feedbackRouter.get('/feedback',async(_req,res)=>{
+const approved=remember(30_000,async()=>{
   const {rows}=await pool.query(`SELECT id,created_at,name,role,dhafra_link,tried,rating,comment,media_url,lang
     FROM tester_feedback WHERE approved ORDER BY created_at DESC LIMIT 50`);
   const s=await pool.query('SELECT count(*)::int n, round(avg(rating),1)::float avg FROM tester_feedback WHERE approved');
-  res.json({feedback:rows,summary:s.rows[0]});
+  return {feedback:rows,summary:s.rows[0]};
 });
+feedbackRouter.get('/feedback',async(_req,res)=>{res.json(await approved.get());});

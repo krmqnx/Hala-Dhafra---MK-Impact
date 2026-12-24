@@ -1,10 +1,12 @@
 import { adminEmails, judgeEmails, hashPassword, verifyPassword } from './passwords.js';
+import { randomUUID } from 'node:crypto';
 import { rateLimit } from 'express-rate-limit';
+import { limitPerAddress, ShortMap } from './crowd.js';
 import { Router, type Request, type Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import { ApiError, balance, pool, transaction } from './db.js';
-import { seedVisitDemo } from './demo-roles.js';
+import { ApiError, pool, transaction, type DB } from './db.js';
+import { sampleTrips, seedYouthDemo } from './demo-roles.js';
 import { date, lang } from './domain.js';
 
 export const demo=process.env.DEMO_MODE==='true';
@@ -24,11 +26,16 @@ export function readId(req:Request):string|null {
 function setSession(res:Response,id:string) {
   res.cookie('hala_session',jwt.sign({},secret(),{subject:id,algorithm:'HS256',issuer:'hala-dhafra',expiresIn:'14d'}),{...cookie,maxAge:14*86_400_000});
 }
+// The database is far from the server, so a demo visitor's own row is kept for a few seconds between requests.
+const demoUsers=new ShortMap<User>(20_000,2000);
 export async function currentUser(req:Request):Promise<User> {
   const id=readId(req);
   if(!id) throw new ApiError(401,'Sign in first','SIGN_IN');
+  const known=demo?demoUsers.get(id):undefined;
+  if(known) return known;
   const {rows}=await pool.query('SELECT id,name,role,org,via,lang,last_visit,demo FROM users WHERE id=$1 AND (NOT demo OR $2)',[id,demo]);
   if(!rows[0]) throw new ApiError(401,'Sign in first','SIGN_IN');
+  if(rows[0].demo) demoUsers.set(id,rows[0]);
   return rows[0];
 }
 export function requireDemo() {
@@ -40,17 +47,19 @@ async function createGuest(req:Request,res:Response) {
     const found=await pool.query('SELECT id FROM users WHERE id=$1 AND (NOT demo OR $2)',[prior,demo]);
     if(found.rowCount) return prior;
   }
-  const id=await transaction(async db=>{
-    const {rows}=await db.query("INSERT INTO users(via,demo) VALUES('guest',$1) RETURNING id",[demo]);
-    return rows[0].id as string;
-  });
+  const {rows}=await pool.query("INSERT INTO users(via,demo) VALUES('guest',$1) RETURNING id",[demo]);
+  const id=rows[0].id as string;
   setSession(res,id);
   return id;
 }
 async function account(id:string) {
   const {rows}=await pool.query(`SELECT u.id,u.demo,u.name,u.via,u.role,u.org,u.lang,u.last_visit,p.user_id IS NOT NULL AS done,
-  coalesce(p.interests,'{}') AS interests,p.visit_from::text,p.visit_to::text,p.group_type,p.area,p.adults,p.children FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=$1`,[id]);
-  return {user:rows[0],balance:await balance(pool,id)};
+  coalesce(p.interests,'{}') AS interests,p.visit_from::text,p.visit_to::text,p.group_type,p.area,p.adults,p.children,
+  (SELECT coalesce(sum(delta),0)::int FROM points_ledger WHERE user_id=u.id) AS balance FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=$1`,[id]);
+  if(!rows[0]) throw new ApiError(401,'Sign in first','SIGN_IN');
+  const {balance,...user}=rows[0];
+  if(user.demo) demoUsers.set(id,user);
+  return {user,balance};
 }
 const profile=z.object({
   interests:z.array(z.string().trim().min(1).max(30)).max(18).default([]),visit_from:date.nullish(),visit_to:date.nullish(),
@@ -76,26 +85,33 @@ router.post('/auth/demo',async(req,res)=>{
   } as const;
   const [en,ar,org]=labels[role];
   const name=locale==='ar'?ar:en;
-  const id=await transaction(async db=>{
-    const previous=readId(req);
-    if(previous) {
-      const {rowCount}=await db.query(`UPDATE users SET org=$3,lang=$4,name=$5
-        WHERE id=$1 AND demo AND via='demo' AND role=$2`,[previous,role,org,locale,name]);
-      if(rowCount)return previous;
-    }
-    const {rows:[user]}=await db.query(`INSERT INTO users(name,via,role,org,lang,demo)
-      VALUES($1,'demo',$2,$3,$4,true) RETURNING id`,[name,role,org,locale]);
-    await db.query("INSERT INTO profiles(user_id,group_type,area,adults,children) VALUES($1,'family','liwa',2,2)",[user.id]);
-    await db.query("INSERT INTO points_ledger(user_id,delta,reason,ref) VALUES($1,500,'welcome','profile')",[user.id]);
+  const previous=readId(req);
+  let id='', fresh:{user:User&Record<string,unknown>;balance:number}|null=null;
+  if(previous) {
+    const {rowCount}=await pool.query(`UPDATE users SET org=$3,lang=$4,name=$5
+      WHERE id=$1 AND demo AND via='demo' AND role=$2`,[previous,role,org,locale,name]);
+    if(rowCount)id=previous;
+    demoUsers.delete(previous);
+  }
+  if(!id) {
+    id=randomUUID();
+    // The account, its profile and its welcome points in one trip to the database: an audience signs in within the same minute.
+    const create=(db:DB)=>db.query(`WITH person AS (INSERT INTO users(id,name,via,role,org,lang,demo) VALUES($1,$2,'demo',$3,$4,$5,true)),
+      about AS (INSERT INTO profiles(user_id,group_type,area,adults,children) VALUES($1,'family','liwa',2,2))
+      ${role==='visitor'||role==='partner'?`,trips AS (${sampleTrips('$1','$3')})`:''}
+      INSERT INTO points_ledger(user_id,delta,reason,ref) VALUES($1,500,'welcome','profile')`,[id,name,role,org,locale]);
     // The producer role opens the shared demo store (see seller.ts); the other roles get their own sample records.
-    if(role!=='family')await seedVisitDemo(db,user.id,role,name);
-    return user.id as string;
-  });
+    if(role==='youth')await transaction(async db=>{await create(db);await seedYouthDemo(db,id,name);});
+    else await create(pool);
+    fresh={user:{id,demo:true,name,via:'demo',role,org,lang:locale,last_visit:null,done:true,interests:[],visit_from:null,visit_to:null,
+      group_type:'family',area:'liwa',adults:2,children:2},balance:500};
+    demoUsers.set(id,fresh.user);
+  }
   setSession(res,id);
   const demo_token=jwt.sign({},secret(),{
     subject:id,algorithm:'HS256',issuer:'hala-dhafra-demo',audience:'demo-workspace',expiresIn:'14d'
   });
-  res.json({...await account(id),demo_token});
+  res.json({...fresh??await account(id),demo_token});
 });
 router.post('/auth/logout',(_req,res)=>{res.clearCookie('hala_session',cookie);res.status(204).end();});
 const credentials=z.object({email:z.string().trim().toLowerCase().pipe(z.email().max(254)),
@@ -103,9 +119,12 @@ const credentials=z.object({email:z.string().trim().toLowerCase().pipe(z.email()
 const registerInput=credentials.extend({name:z.string().trim().min(1).max(80),
   password:z.string().min(8).max(128),confirm_password:z.string().max(128)})
   .refine(input=>input.password===input.confirm_password,{path:['confirm_password']});
-const limitPasswords=rateLimit({windowMs:15*60_000,limit:20,standardHeaders:'draft-7',legacyHeaders:false,
+// Wrong passwords are counted per account, wherever they come from. Judges who share one account and one Wi-Fi are not blocked.
+const limitPasswords=rateLimit({windowMs:15*60_000,limit:20,skipSuccessfulRequests:true,standardHeaders:'draft-7',legacyHeaders:false,
+  keyGenerator:req=>String(req.body?.email??'').trim().toLowerCase().slice(0,254),
   message:{error:'Try again later',code:'RATE_LIMIT'}});
-router.post('/auth/register',limitPasswords,async(req,res)=>{
+const limitAccounts=limitPerAddress(60,15*60_000);
+router.post('/auth/register',limitAccounts,async(req,res)=>{
   const {email,password,name}=registerInput.parse(req.body);
   if(adminEmails().has(email)||judgeEmails.has(email))throw new ApiError(409,'Account unavailable','ACCOUNT_UNAVAILABLE');
   const digest=await hashPassword(password);
@@ -129,10 +148,17 @@ router.post('/auth/uaepass/mock',async(req,res)=>{
   const {rows:[guest]}=local?{rows:[]}:await pool.query("INSERT INTO users(via,demo) VALUES('guest',true) RETURNING id");
   const id=local?.id??guest.id;
   await pool.query("UPDATE users SET via='uaepass',name=coalesce(nullif(name,''),'Moaz Ibrahim') WHERE id=$1 AND demo",[id]);
+  demoUsers.delete(id);
   setSession(res,id);
   res.json(await account(id));
 });
-router.get('/me',async(req,res)=>res.json(await account((await currentUser(req)).id)));
+router.get('/me',async(req,res)=>{
+  const id=readId(req);
+  if(!id) throw new ApiError(401,'Sign in first','SIGN_IN');
+  const found=await account(id);
+  if(found.user.demo&&!demo) throw new ApiError(401,'Sign in first','SIGN_IN');
+  res.json(found);
+});
 router.put('/me',async(req,res)=>{
   const user=await currentUser(req), body=editable.parse(req.body);
   // Self-selected labels are allowed for isolated demo accounts only. Staff permissions use provisioned accounts.
@@ -150,6 +176,7 @@ router.put('/me',async(req,res)=>{
   } else {
     await pool.query('UPDATE users SET name=$2,lang=$3 WHERE id=$1',[user.id,body.name,body.lang]);
   }
+  demoUsers.delete(user.id);
   res.json(await account(user.id));
 });
 router.put('/me/profile',async(req,res)=>{

@@ -6,6 +6,7 @@ import { currentUser, readId, requireDemo, demo } from './auth.js';
 import { pool, transaction, balance, ApiError, type DB } from './db.js';
 import { date, uid, requestId, orderInput, priceOrder, expectedStages, planInput, buildPlan } from './domain.js';
 import { catalog } from './catalog.js';
+import { remember } from './crowd.js';
 import { isJudgeEmail } from './passwords.js';
 import { stripeOn, checkoutSession, readSession } from './stripe.js';
 const JUDGE_STORES=new Set(['judge-honey','judge-sadu']);
@@ -30,24 +31,32 @@ export async function producerReady(db:DB, orderId:string, producer:string, acto
 }
 export const commerceRouter=Router();
 const router=commerceRouter;
-router.get('/products',async(req,res)=>{
-  const {rows}=await pool.query(`SELECT products.id,products.producer_id,products.name_en,products.name_ar,products.desc_en,products.desc_ar,products.price_aed,products.category,products.chilled,products.in_season,products.story_audio_url,products.image_url,products.stock,products.archived,products.demo_added,(products.manager_user_id IS NOT NULL) AS managed,p.name_en AS producer_name_en,p.name_ar AS producer_name_ar,p.type AS producer_type,p.area,p.since,(p.example AND products.id NOT LIKE 'tg-%' AND products.manager_user_id IS NULL) AS example
-    FROM products JOIN producers p ON p.id=producer_id WHERE (manager_user_id IS NULL OR manager_user_id=$1) AND
-      ($2 OR products.manager_user_id IS NOT NULL OR NOT p.example OR products.id LIKE 'tg-%'
+// The catalogue is the same for everyone except a seller's private samples, and every open shop page asks for it again every
+// 15 seconds. It is read from the database at most once every 3 seconds, and again right after a change made through this server.
+type CatalogueRow={manager_user_id:string|null}&Record<string,unknown>;
+const catalogue=remember(3000,async()=>{
+  const {rows}=await pool.query(`SELECT products.manager_user_id,products.id,products.producer_id,products.name_en,products.name_ar,products.desc_en,products.desc_ar,products.price_aed,products.category,products.chilled,products.in_season,products.story_audio_url,products.image_url,products.stock,products.archived,products.demo_added,(products.manager_user_id IS NOT NULL) AS managed,p.name_en AS producer_name_en,p.name_ar AS producer_name_ar,p.type AS producer_type,p.area,p.since,(p.example AND products.id NOT LIKE 'tg-%' AND products.manager_user_id IS NULL) AS example
+    FROM products JOIN producers p ON p.id=producer_id WHERE
+      ($1 OR products.manager_user_id IS NOT NULL OR NOT p.example OR products.id LIKE 'tg-%'
         OR NOT EXISTS (SELECT 1 FROM products live JOIN producers lp ON lp.id=live.producer_id
           WHERE live.manager_user_id IS NULL AND NOT live.archived AND (NOT lp.example OR live.id LIKE 'tg-%')))
-      ORDER BY products.id`,[readId(req),demo]);
-  res.json({products:rows,demo_mode:demo});
+      ORDER BY products.id`,[demo]);
+  const view=(items:CatalogueRow[])=>JSON.stringify({products:items.map(({manager_user_id:_,...item})=>item),demo_mode:demo});
+  const all=rows as CatalogueRow[];
+  return {owners:new Set(all.map(row=>row.manager_user_id).filter(Boolean)),view,all,shared:view(all.filter(row=>!row.manager_user_id))};
+},120_000);
+export const catalogueChanged=()=>catalogue.clear();
+router.get('/products',async(req,res)=>{
+  const {owners,view,all,shared}=await catalogue.get(), id=readId(req);
+  res.type('json').send(id&&owners.has(id)?view(all.filter(row=>!row.manager_user_id||row.manager_user_id===id)):shared);
 });
 router.get('/products/:id',async(req,res)=>{
   const {rows}=await pool.query('SELECT * FROM products WHERE id=$1 AND NOT archived AND (manager_user_id IS NULL OR manager_user_id=$2)',[key.parse(req.params.id),readId(req)]);
   if(!rows[0]) throw new ApiError(404,'Product not found');
   res.json(rows[0]);
 });
-router.get('/experiences',async(_req,res)=>{
-  const {rows}=await pool.query('SELECT * FROM experiences ORDER BY id');
-  res.json({experiences:rows});
-});
+const experiences=remember(60_000,async()=>(await pool.query('SELECT * FROM experiences ORDER BY id')).rows);
+router.get('/experiences',async(_req,res)=>{res.json({experiences:await experiences.get()});});
 const guests={adults:z.number().int().min(1).max(30),children:z.number().int().min(0).max(30)};
 const bookingInput=z.union([
   z.object({experience_id:key,date,time:z.string().regex(/^\d{1,2}:\d{2}$/),...guests,pickup:z.string().trim().max(80).optional(),request_id:requestId}),
@@ -91,13 +100,18 @@ router.post('/orders',async(req,res)=>{
   if(!user.demo && (user.via!=='email' || input.pay_method!=='cash' || input.ship!=='qafila' || input.points_used!==0)) {
     throw new ApiError(400,'Verified email and cash payment with the Thursday Qafila are required','CASH_QAFILA_ONLY');
   }
+  let stockTouched=false;
   const output=await transaction(async db=>{
     const last=await lockUser(db,user.id);
     const previous=input.request_id && (await db.query('SELECT * FROM orders WHERE user_id=$1 AND request_id=$2',[user.id,input.request_id])).rows[0];
     if(previous) return {order:previous,balance:await balance(db,user.id)};
-    const {rows}=await db.query(`SELECT p.id,p.producer_id,p.price_aed,p.chilled,p.stock,producer.type
+    // Only products with a counted stock are locked. Otherwise everyone who orders the same popular product waits in one line.
+    const ids=input.items.map(([id])=>id);
+    const find=(lock:string)=>db.query(`SELECT p.id,p.producer_id,p.price_aed,p.chilled,p.stock,producer.type
       FROM products p JOIN producers producer ON producer.id=p.producer_id WHERE p.id=ANY($1) AND NOT p.archived AND (p.manager_user_id IS NULL OR p.manager_user_id=$2) AND ($3 OR NOT producer.example OR p.id LIKE 'tg-%')
-      ORDER BY p.id FOR UPDATE OF p`,[input.items.map(([id])=>id),user.id,user.demo]);
+      ORDER BY p.id ${lock}`,[ids,user.id,user.demo]);
+    let {rows}=await find('');
+    if(rows.some(row=>row.stock!=null)) ({rows}=await find('FOR UPDATE OF p'));
     // Judge accounts share a published password: keep their test orders inside the judge demo stores.
     if(!user.demo){
       const {rows:[me]}=await db.query('SELECT email FROM users WHERE id=$1',[user.id]);
@@ -109,16 +123,19 @@ router.post('/orders',async(req,res)=>{
     const {rows:[order]}=await db.query(`INSERT INTO orders(ref,user_id,items,subtotal,delivery_fee,total,ship,chilled,visit_date,pickup_place,pay_method,points_used,points_earned,eta,request_id)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
       [ref('Q'),user.id,JSON.stringify(charge.items),charge.subtotal,charge.delivery_fee,charge.total,charge.ship,charge.chilled,charge.visit_date,charge.pickup_place,charge.pay_method,charge.points_used,charge.points_earned,charge.eta,input.request_id]);
-    for(const item of charge.items) await db.query('UPDATE products SET stock=stock-$2 WHERE id=$1 AND stock IS NOT NULL',[item.id,item.quantity]);
-    await ledger(db,user.id,-charge.points_used,'redeem',order.ref);
-    await ledger(db,user.id,charge.points_earned,'purchase',order.ref);
-    await db.query('UPDATE users SET last_visit=now() WHERE id=$1',[user.id]);
-    await db.query("INSERT INTO order_events(order_id,stage) VALUES($1,'placed')",[order.id]);
+    const counted=new Set(rows.filter(row=>row.stock!=null).map(row=>row.id));
+    stockTouched=counted.size>0;
+    for(const item of charge.items) if(counted.has(item.id)) await db.query('UPDATE products SET stock=stock-$2 WHERE id=$1 AND stock IS NOT NULL',[item.id,item.quantity]);
+    await db.query(`WITH points AS (INSERT INTO points_ledger(user_id,delta,reason,ref)
+        SELECT $1,x.delta,x.reason,$2 FROM (VALUES ($3::int,'redeem'),($4::int,'purchase')) AS x(delta,reason) WHERE x.delta<>0 ON CONFLICT DO NOTHING),
+      visit AS (UPDATE users SET last_visit=now() WHERE id=$1)
+      INSERT INTO order_events(order_id,stage) VALUES($5,'placed')`,[user.id,order.ref,-charge.points_used,charge.points_earned,order.id]);
     // With Stripe on, a card order is marked paid only after Stripe confirms the payment (see /payments/stripe/confirm).
     if(charge.pay_method==='points'||(charge.pay_method==='card'&&!stripeOn())) await db.query("INSERT INTO order_events(order_id,stage) VALUES($1,'paid')",[order.id]);
     await notifyBotOfOrder(db,order);
     return {order,balance:await balance(db,user.id),due:charge.due};
   });
+  if(stockTouched) catalogueChanged();
   const paid=(await pool.query("SELECT 1 FROM order_events WHERE order_id=$1 AND stage='paid'",[output.order.id])).rowCount;
   if(output.order.pay_method==='card'&&stripeOn()&&!paid) {
     const due=Number('due' in output&&output.due!=null?output.due:Number(output.order.total)-Number(output.order.points_used)/100);
@@ -169,8 +186,9 @@ router.post('/qafila/runs/:id/collect',async(req,res)=>{
 });
 router.get('/points/balance',async(req,res)=>{
   const user=await currentUser(req);
-  const donated=(await pool.query("SELECT coalesce(-sum(delta),0)::int AS total FROM points_ledger WHERE user_id=$1 AND reason='donate'",[user.id])).rows[0].total;
-  res.json({balance:await balance(pool,user.id),donated});
+  const {rows:[points]}=await pool.query(`SELECT coalesce(sum(delta),0)::int AS balance,
+    coalesce(-sum(delta) FILTER (WHERE reason='donate'),0)::int AS donated FROM points_ledger WHERE user_id=$1`,[user.id]);
+  res.json(points);
 });
 for(const action of ['donate','redeem'] as const) {
   router.post('/points/'+action,async(req,res)=>{

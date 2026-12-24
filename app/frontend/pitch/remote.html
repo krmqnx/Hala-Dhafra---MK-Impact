@@ -75,7 +75,9 @@ $('code').oninput=function(){this.value=this.value.replace(/[٠-٩]/g,function(d
 $('pair').onclick=function(){var v=$('code').value;if(v.length!=6){$('code').focus();return}$('code').blur();if(v!=code){lp=null;st.set('lp',null);key=null}code=v;st.set('rc',code);size.w=0;size();join()};
 // emergency: the script and timers carry on here, the laptop is moved by mouse
 var badT=0;function off(){var n=Date.now();return n-got>6000||n-badT<4000}
-function local(to){cur.total+=performance.now()-cur.rx;cur.slide=0;cur.rx=performance.now();cur.i=to;want=null;draw()}
+var loc=false,srv=0,catchAt=0,was=null;function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+addEventListener('offline',function(){got=Math.min(got,Date.now()-4800)});addEventListener('online',function(){pcT=0;hello()});
+function local(to){loc=true;cur.total+=performance.now()-cur.rx;cur.slide=0;cur.rx=performance.now();cur.i=to;want=null;draw()}
 $('solo').onclick=function(){cur={i:0,n:S.length,started:true,total:0,slide:0,vol:{ring:.6,voice:1,demo:.2},now:0,rx:performance.now(),solo:true};shown=-1;draw()};
 // direct channel to the laptop
 var pc=null,pcT=0;async function rtc(){if(!key||!net||!up||net.direct('pc')||Date.now()-pcT<9000)return;pcT=Date.now();try{if(pc)pc.close();pc=new RTCPeerConnection(LINK.ice);net.use('pc',pc.createDataChannel('hd'));await pc.setLocalDescription(await pc.createOffer());net.send({t:'rtc',id:id,x:await LINK.seal(key,await LINK.sdp(pc))})}catch(e){}}
@@ -88,11 +90,16 @@ async function msg(m){if(m.to!=id)return;
  else if(m.t=='ok'&&m.pub){if(lp&&lp.x!=m.pub.x)return;if(!lp){lp=m.pub;st.set('lp',lp)}if(!key)key=await LINK.shared(kp.prv,lp)}
  else if(m.t=='rtc'&&key&&pc){try{await pc.setRemoteDescription(await LINK.open(key,m.x))}catch(e){}}
  else if(m.t=='cfg'&&key){var c;try{c=await LINK.open(key,m.x)}catch(e){return}if(!Array.isArray(c.a)||!c.a.length)return;S=c.a;cv=c.v;st.set('rcfg',c);shown=-1;if(cur&&cur.n==S.length)draw()}
- else if(m.t=='st'&&key){var s;try{s=await LINK.open(key,m.x)}catch(e){return}if(cur&&s.now<cur.now)return;badT=0;rtc();got=Date.now();if(s.cv!=cv){if(got-cvT>1000){cvT=got;cmd({k:'cfg'})}if(s.n!=S.length)return}s.rx=performance.now();if(!cur||cur.i!=s.i){want=null;lock=Math.max(lock,got+600)}cur=s;draw()}}
+ else if(m.t=='st'&&key){var s;try{s=await LINK.open(key,m.x)}catch(e){return}if(cur&&s.now<cur.now)return;badT=0;rtc();got=Date.now();if(want==null)tick.r=0;else if(loc)tick.r=0;if(s.cv!=cv){if(got-cvT>1000){cvT=got;cmd({k:'cfg'})}if(s.n!=S.length)return}s.rx=performance.now();
+  if(loc&&cur&&s.started&&!cur.solo&&s.n==cur.n){ // moved here while cut off
+   if(s.i!=cur.i&&s.i==srv&&(!catchAt||got-catchAt<9000)){if(!catchAt)catchAt=got;if(got-wantAt>700){want=cur.i;wantAt=got;cmd({k:'go',to:cur.i})}s.i=cur.i;s.slide=cur.slide+(performance.now()-cur.rx);cur=s;draw();return}
+  }
+  loc=false;catchAt=0;srv=s.i;if(s.i==want)want=null;
+  if(!cur||cur.i!=s.i){want=null;lock=Math.max(lock,got+600)}cur=s;draw()}}
 async function cmd(o){if(!net||!key)return;o.seq=Math.max(Date.now(),(cmd.s||0)+1);cmd.s=o.seq;net.send({t:'cmd',id:id,x:await LINK.seal(key,o)})}
 function move(d){var n=Date.now();if(!cur||!cur.started||n<lock)return;var to=cur.i+d;if(to<0||to>=cur.n)return;lock=n+700;if(off()){local(to);return}want=to;wantAt=n;cmd({k:'go',to:to});if(navigator.vibrate)navigator.vibrate(25);tick()}
 $('next').onclick=function(){move(1)};$('prev').onclick=function(){move(-1)};$('go0').onclick=function(){cmd({k:'start'})};
-var rsT=0;$('rs').onclick=function(){if(Date.now()-rsT<2500){rsT=0;this.textContent='إعادة';cmd({k:'reset'})}else{rsT=Date.now();this.textContent='اضغط ثانية للتأكيد';setTimeout(function(){$('rs').textContent='إعادة'},2500)}};
+var good=0,rsT=0;$('rs').onclick=function(){if(Date.now()-rsT<2500){rsT=0;this.textContent='إعادة';cmd({k:'reset'})}else{rsT=Date.now();this.textContent='اضغط ثانية للتأكيد';setTimeout(function(){$('rs').textContent='إعادة'},2500)}};
 // volume: acts on the sound of this slide, or the next one that has sound
 var SND={0:['ring','الرنة'],3:['voice','فويس أم سالم'],4:['demo','فيديو البوت']};
 function snd(){for(var j=cur?cur.i:0;j<S.length;j++)if(SND[S[j].id])return SND[S[j].id];return SND[4]}
@@ -112,9 +119,9 @@ function mm(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+s%60
 function tick(){var bad='',n=Date.now();
  if(cur&&phase=='live'){var e=(performance.now()-cur.rx)/1000,tot=cur.total/1000+e,sl=cur.slide/1000+e,p=S[cur.i].s,l=Math.ceil(p-sl);
   $('t1').firstChild.textContent=l>=0?l:'+'+(-l);$('t1').className='tm'+(l<0?' over':l<=3?' warn':'');$('t2').firstChild.textContent=mm(tot);$('t2').className='tm'+(tot>=170?' over':tot>=150?' warn':'');$('pb').firstChild.style.width=Math.min(100,sl/p*100)+'%';
-  if(l<0&&buzzed!=cur.i){buzzed=cur.i;if(navigator.vibrate)navigator.vibrate(120)}if(l>0)buzzed=-1;
+  var key2=cur.i+':'+l,tl=180-Math.floor(tot);if(buzzed!=key2){buzzed=key2;if(l<=3&&l>0)buzz(180);else if(l==0)buzz([350,80,350])}if(tl<=10&&tl>0&&tick.t!=tl){tick.t=tl;buzz(tl==1?900:250)}
   $('next').className=want!=null?'w':'';if(want!=null&&n-wantAt>1200){wantAt=n;cmd({k:'go',to:want});tick.r=(tick.r||0)+1;if(tick.r>2){badT=n;local(want)}}if(want==null)tick.r=0;}
- if(cur&&cur.started&&off())bad=cur.solo?'السكريبت فقط. انقلوا السلايدات من اللابتوب.':'طوارئ: انقلوا السلايد من اللابتوب. السكريبت والتايمر مكمّلين هنا.';$('bad').textContent=bad;$('bad').className=bad?'v':'';if(($('app').className=='em')!=!!bad){$('app').className=bad?'em':'';shown=-1;if(cur&&phase=='live')draw()}}
+ if(cur&&cur.started&&off())bad=cur.solo?'السكريبت فقط. انقلوا السلايدات من اللابتوب.':'طوارئ: انقل بالماوس. السكريبت مكمّل هنا، ولما يرجع النت يلحقك العرض.';var o=!!bad&&!cur.solo;if(was!==null&&o!=was){buzz(o?[500,120,500,120,500]:[90,70,90]);if(!o)good=n+2500}was=cur?o:null;if(!bad&&n<good&&cur&&cur.started)$('ti').style.color='#7ddc9a';else $('ti').style.color='';$('bad').textContent=bad;$('bad').className=bad?'v':'';if(($('app').className=='em')!=!!bad){$('app').className=bad?'em':'';shown=-1;if(cur&&phase=='live')draw()}}
 setInterval(tick,200);setInterval(function(){if(net&&up&&(!cur||Date.now()-got>5000))hello();else if(cur)cmd({k:'ping'})},3500);
 ['400','700','900'].forEach(function(w){document.fonts.load(w+' 20px Th','ا')});document.fonts.onloadingdone=function(){shown=-1;if(cur)draw()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('live-sw.js').catch(function(){});

@@ -194,8 +194,29 @@ body.en .sadu.t{right:0;left:auto}
 .bgfade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,46,37,.95) 0%,rgba(7,46,37,.75) 40%,rgba(7,46,37,.1) 75%,rgba(7,46,37,0) 100%)}
 .feats .tile{min-height:340px}.feats .tile h3{font-size:44px}.feats .tile p{font-size:30px}
 
-#tapSound{display:none}
-@media screen{#tapSound.v{display:block;position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:16;font:700 26px Th,sans-serif;background:#F5A300;color:#072e25;border:0;padding:16px 34px;cursor:pointer}#vplay,#demoVid{cursor:pointer}}
+#vplay,#demoVid{cursor:pointer}
+
+.ic{width:62px;height:62px;fill:none;stroke:var(--red);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:12px}
+.feats .tile{padding-top:20px;min-height:380px}.feats .tile h3{font-size:40px}.feats .tile p{font-size:28px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:34px}
+.who>div{border-top:6px solid var(--teal);padding-top:16px}
+.who h3{font:700 48px/1.2 ThS,Th,serif;margin:0 0 12px;color:var(--teal)}
+.who ul,.roles ul,.plan ul{list-style:none;margin:0;padding:0}
+.who li{font-size:29px;line-height:1.45;margin-bottom:10px;padding-right:26px;position:relative}
+.who li::before{content:"";position:absolute;right:0;top:16px;width:12px;height:12px;background:var(--red);transform:rotate(45deg)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:26px 50px}
+.rg h3{font:700 36px/1.2 ThS,Th,serif;color:var(--honey);margin:0 0 10px}
+.rg li{position:relative;padding-right:50px;margin-bottom:10px;line-height:1.3}
+.rg li::before{content:"";position:absolute;right:6px;top:6px;width:13px;height:25px;border:solid var(--honey);border-width:0 5px 5px 0;transform:rotate(45deg)}
+.rg b{display:block;font-size:30px}.rg span{font-size:25px;color:#cfe3da}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:40px;position:relative}
+.plan::before{content:"";position:absolute;top:24px;right:0;left:0;height:12px;background:repeating-linear-gradient(90deg,var(--red) 0 26px,var(--ink) 26px 34px,#F3E9D6 34px 40px,var(--ink) 40px 48px)}
+.ph{position:relative;padding-top:80px}
+.ph>i{position:absolute;top:8px;right:0;width:44px;height:44px;background:var(--honey);border:7px solid var(--ink);transform:rotate(45deg)}
+.mo{font-size:40px;font-weight:700;color:var(--red)}
+.ph h3{font:700 66px/1.25 ThS,Th,serif;margin:0 0 18px}
+.ph li{font-size:38px;line-height:1.45;padding:22px 0;border-top:2px solid var(--line)}
+@media screen{.s.on .rg,.s.on .ph{animation:up .6s both}.s.on .rg:nth-child(2),.s.on .ph:nth-child(2){animation-delay:.25s}.s.on .rg:nth-child(3),.s.on .ph:nth-child(3){animation-delay:.5s}.s.on .rg:nth-child(4){animation-delay:.75s}}
 </style></head><body>
 <div id="start"><img src="hala-logo.png" alt="هلا ظفرة"><b>اضغط للبدء</b><span>الأسهم على الشاشة أو لوحة المفاتيح أو الكليكر للتنقّل · F = ملء الشاشة</span></div>
 <div class="deck">
@@ -298,7 +319,7 @@ body.en .sadu.t{right:0;left:auto}
 <!-- 5b Platform -->
 <section class="s"><div class="sadu t"></div>
   <h2 class="a2">منصة كاملة… لا متجر فقط</h2>
-  <div class="grid feats" style="grid-template-columns:repeat(5,1fr);gap:36px 40px"><div class="tile"><h3>المتجر وقصة البائع</h3><p>صفحة لكل أسرة بقصتها وصوتها، وQR يعيد الزائر بعد المهرجان</p></div><div class="tile"><h3>البيع برسالة صوتية</h3><p>صورة ورسالة صوتية على تيليجرام، ولا يُنشر شيء دون موافقة البائع</p></div><div class="tile"><h3>القافلة</h3><p>تُجمع الطلبات وتُشحن معًا كل خميس إلى أبوظبي ودبي، بنحو 15 درهمًا</p></div><div class="tile"><h3>الصندوق الشهري</h3><p>سلة متكررة من منتجات الظفرة، وتوصيل مجاني فوق 299 درهمًا، والذكاء الاصطناعي يتوقع طلبات الشهر القادم</p></div><div class="tile"><h3>بطاقتي</h3><p>بطاقة عضوية: 5 نقاط لكل درهم، وتتضاعف ثلاث مرات إذا عاد الزائر خلال 90 يومًا</p></div><div class="tile"><h3>صندوق «وحشتنا»</h3><p>عرض خاص يعيد الزائر الذي غاب عن الطلب</p></div><div class="tile"><h3>تجارب وإقامات</h3><p>زيارة المزارع والمطابخ وجلسات السدو، وحجز فنادق الظفرة</p></div><div class="tile"><h3>شباب الظفرة</h3><p>يجمعون الطلبات، ويصوّرون المنتجات، وينظّمون الزيارات</p></div><div class="tile"><h3>فرصتك</h3><p>دليل يربط البائع ببرامج الدعم الحكومية المناسبة له</p></div><div class="tile"><h3>اسأل هلا</h3><p>مساعد ذكي في كل صفحة: يجيب، ويقترح، ويخطّط الزيارة</p></div></div>
+  <div class="grid feats" style="grid-template-columns:repeat(5,1fr);gap:36px 40px"><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-6h4v6"/></svg><h3>المتجر وقصة البائع</h3><p>صفحة لكل أسرة بقصتها وصوتها، وQR يعيد الزائر بعد المهرجان</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><h3>البيع برسالة صوتية</h3><p>صورة ورسالة صوتية على تيليجرام، ولا يُنشر شيء دون موافقة البائع</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/></svg><h3>القافلة</h3><p>تُجمع الطلبات وتُشحن معًا كل خميس إلى أبوظبي ودبي، بنحو 15 درهمًا</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/></svg><h3>الصندوق الشهري</h3><p>سلة متكررة من منتجات الظفرة، وتوصيل مجاني فوق 299 درهمًا، والذكاء الاصطناعي يتوقع طلبات الشهر القادم</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><h3>بطاقتي</h3><p>بطاقة عضوية: 5 نقاط لكل درهم، وتتضاعف ثلاث مرات إذا عاد الزائر خلال 90 يومًا</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.800a4.500 4.500 0 0 1 8 2.800c0 6-8 11-8 11z"/></svg><h3>«اشتقنا لك»</h3><p>عرض خاص يعيد الزائر الذي غاب عن الطلب</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L2 20h20zM12 4v0M12 12l-4 8M12 12l4 8"/></svg><h3>تجارب وإقامات</h3><p>زيارة المزارع والمطابخ وجلسات السدو، وحجز فنادق الظفرة</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.500"/><path d="M2 20a6 6 0 0 1 12 0M16 5a3.500 3.500 0 0 1 0 6.500M17 14.500a6 6 0 0 1 5 5.500"/></svg><h3>شباب الظفرة</h3><p>يجمعون الطلبات، ويصوّرون المنتجات، وينظّمون الزيارات</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg><h3>فرصتك</h3><p>دليل يربط البائع ببرامج الدعم الحكومية المناسبة له</p></div><div class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H10l-5 5v-5H4zM8 9h8M8 12h5"/></svg><h3>اسأل هلا</h3><p>مساعد ذكي في كل صفحة: يجيب، ويقترح، ويخطّط الزيارة</p></div></div>
   <div class="foot"><span class="num">6</span><img src="hala-logo.png" alt=""></div>
 </section>
 
@@ -326,7 +347,7 @@ body.en .sadu.t{right:0;left:auto}
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:20px">
     <div class="card" style="padding:24px"><div class="big" style="font-size:76px"><span class="count" data-to="41">41</span>/41</div><p style="font-size:24px;margin-top:8px">اختبارًا ناجحًا على المساعد والمتجر الحيّين</p></div>
     <div class="card" style="padding:24px"><div class="big" style="font-size:76px"><span class="count" data-to="5">5</span></div><p style="font-size:24px;margin-top:8px">مختبِرين: 4 أوراق موقَّعة ورأي مكتوب</p></div>
-    <div class="card" style="padding:24px"><div class="big" style="font-size:76px"><span class="count" data-to="45">45</span></div><p style="font-size:24px;margin-top:8px">تعديلًا منذ 19 ديسمبر</p></div>
+    <div class="card" style="padding:24px"><div class="big" style="font-size:76px"><span class="count" data-to="55">55</span></div><p style="font-size:24px;margin-top:8px">تعديلًا منذ 19 ديسمبر</p></div>
   </div></div>
   <div style="width:780px;flex:0 0 auto;margin-right:30px"><div class="fan">
     <img src="sheet1.jpg" alt="" style="right:500px;transform:rotate(-12deg);animation-delay:.2s">
@@ -368,7 +389,7 @@ body.en .sadu.t{right:0;left:auto}
 <section class="s"><div class="sadu t"></div>
   <div style="display:flex;justify-content:space-between;align-items:flex-end">
     <div><div class="kick a1">ما تحسّن منذ 19 ديسمبر</div><h2 class="a2" style="margin:0">أسرع، وأقرب للبائع، وأسهل للزائر</h2></div>
-    <div class="a3" style="text-align:center;background:var(--deep);color:#fff;border-radius:30px;padding:20px 34px"><div style="font-size:84px;font-weight:900;color:var(--honey);line-height:1"><span class="count" data-to="45">45</span></div><div style="font-size:24px">تعديلًا منذ 19 ديسمبر</div></div>
+    <div class="a3" style="text-align:center;background:var(--deep);color:#fff;border-radius:30px;padding:20px 34px"><div style="font-size:84px;font-weight:900;color:var(--honey);line-height:1"><span class="count" data-to="55">55</span></div><div style="font-size:24px">تعديلًا منذ 19 ديسمبر</div></div>
   </div>
   <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:24px;margin-top:40px"><div class="tile"><h3>تنبيه صوتي للبائع</h3><p>الطلب يصل رسالةً صوتية لمن لا يقرأ كثيرًا</p></div><div class="tile"><h3>مساعد أسرع</h3><p>ردّ أسرع على تيليجرام</p></div><div class="tile"><h3>الاستلام من الفندق</h3><p>مع خريطة لمكان الاستلام</p></div><div class="tile"><h3>الدفع بالبطاقة</h3><p>عبر Stripe (وضع تجريبي)</p></div><div class="tile"><h3>«اطلب مرة أخرى»</h3><p>إعادة طلب سابق بلمسة</p></div><div class="tile"><h3>QR لكل بائع</h3><p>ملصق يُطبع للبسطة أو العلبة</p></div><div class="tile"><h3>صورة من الظفرة</h3><p>المنتج على خلفية محلية، والبائع يختار</p></div><div class="tile"><h3>رأي مكتوب</h3><p>من الأستاذة فاطمة المنصوري</p></div></div>
   <div class="foot"><span class="num">10</span><img src="hala-logo.png" alt=""></div>
@@ -379,15 +400,15 @@ body.en .sadu.t{right:0;left:auto}
   <div class="kick a1">كيف تعمل وتستمر</div>
   <h2 class="a2">الأسرة تحتفظ بـ <span style="color:var(--teal)">85٪</span> من كل عملية بيع</h2>
   <div style="display:flex;gap:60px;align-items:center">
-    <div class="a3" style="position:relative;width:460px;height:460px;flex:0 0 auto">
-      <svg class="donut" viewBox="0 0 200 200" width="460" height="460" style="transform:rotate(-90deg)">
+    <div class="a3" style="position:relative;width:380px;height:380px;flex:0 0 auto">
+      <svg class="donut" viewBox="0 0 200 200" width="380" height="380" style="transform:rotate(-90deg)">
         <circle cx="100" cy="100" r="76" stroke="#efe6d6" stroke-width="46"/>
         <circle class="fam" cx="100" cy="100" r="76" stroke="#0E5E4B" stroke-dasharray="406 478"/>
         <circle cx="100" cy="100" r="76" stroke="#F5A300" stroke-dasharray="38 478" stroke-dashoffset="-406"/>
         <circle cx="100" cy="100" r="76" stroke="#8a6a3e" stroke-dasharray="24 478" stroke-dashoffset="-444"/>
         <circle cx="100" cy="100" r="76" stroke="#c0392b" stroke-dasharray="10 478" stroke-dashoffset="-468"/>
       </svg>
-      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:86px;font-weight:900;color:var(--teal);line-height:1"><span class="count" data-to="85">85</span>٪</div><div style="font-size:30px">للأسرة</div></div>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:70px;font-weight:900;color:var(--teal);line-height:1"><span class="count" data-to="85">85</span>٪</div><div style="font-size:30px">للأسرة</div></div>
     </div>
     <div style="flex:1">
       <p class="a3" style="font-size:28px;margin-bottom:14px"><span style="color:#F5A300">●</span> 8٪ للمشغّل &nbsp; <span style="color:#8a6a3e">●</span> 5٪ للشريك الذي جلب البيع &nbsp; <span style="color:#c0392b">●</span> 2٪ لصندوق شباب الظفرة</p>
@@ -397,30 +418,41 @@ body.en .sadu.t{right:0;left:auto}
         <div class="cmp"><span class="lb">القافلة كل خميس</span><div class="bx" style="width:170px;background:var(--teal)">≈ 15 درهمًا</div></div>
         <p style="font-size:24px" class="muted">يدفعها المشتري، ومجانية فوق 299 درهمًا</p>
       </div>
-      <div class="grid a5" style="grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
-        <div class="card" style="padding:22px 26px"><p style="font-size:24px"><b>من يدفع؟</b> الزائر يشتري، والبائع لا يدفع شيئًا للانضمام.</p></div>
-        <div class="card" style="padding:22px 26px"><p style="font-size:24px"><b>من يشغّلها؟</b> جهة محلية أو مؤسسة اجتماعية، تغطي حصتها الاستضافة والدفع والدعم.</p></div>
       </div>
-    </div>
+  </div>
+  <div class="who a5">
+    <div><h3>من يدفع؟</h3><ul>
+      <li><b>الزائر</b> يدفع ثمن المنتج والتوصيل: 12 درهمًا للجاف و18 للمبرَّد</li>
+      <li><b>البائع</b> لا يدفع شيئًا: لا رسوم انضمام ولا توصيل</li>
+      <li><b>نقاط الزوّار</b> تدفعها المنصة من عمولتها (15٪)</li></ul></div>
+    <div><h3>من يشغّلها؟</h3><ul>
+      <li><b>جهة محلية أو مؤسسة اجتماعية</b> مقابل 8٪ للاستضافة والدفع والدعم</li>
+      <li><b>شباب الظفرة</b> يصوّرون المنتجات ويجمعون الطلبات</li>
+      <li><b>شركة توصيل مرخَّصة</b> تنقل القافلة (نتفق معها في الخطوة القادمة)</li></ul></div>
   </div>
   <div class="foot"><span class="num">11</span><img src="hala-logo.png" alt=""></div>
 </section>
 
-<!-- 11 Next -->
-<section class="s" style="padding:0;background:#072e25">
-  <img src="youth2.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%">
-  <div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,46,37,.97) 0%,rgba(7,46,37,.9) 42%,rgba(7,46,37,.2) 70%,rgba(7,46,37,0) 100%)"></div>
+<!-- 11 Youth roles -->
+<section class="s yth" style="padding:0;background:#072e25;color:#fff">
+  <img src="youth2.jpg" alt="" style="position:absolute;left:0;top:0;width:640px;height:100%;object-fit:cover;object-position:14% 50%">
   <span class="ill" style="left:30px;bottom:30px">صورة توضيحية</span>
-  <div style="position:absolute;right:110px;top:110px;width:860px;color:#fff">
-    <div class="kick a1" style="color:var(--honey)">شباب الظفرة · الخطوات التالية</div>
-    <div class="a2" style="display:flex;align-items:baseline;gap:20px"><span style="font-size:190px;font-weight:900;color:var(--honey);line-height:1"><span class="count" data-to="12">12</span></span><span style="font-size:60px;font-weight:900;line-height:1.2">دورًا لكل شاب<br>وشابة في الظفرة</span></div>
-    <ul class="chk" style="margin-top:40px;color:#fff">
-      <li>أول بائعين حقيقيين من الأسر المنتجة</li>
-      <li>تشغيل أول قافلة أسبوعية مع شريك توصيل</li>
-      <li>الشباب يساعدون البائعين في الصور والاستلام</li>
-      <li>التوسّع لاحقًا إلى مناطق مشابهة مثل حتّا والعين</li>
-    </ul>
+  <div style="position:absolute;right:80px;left:710px;top:64px;bottom:120px;display:flex;flex-direction:column;justify-content:space-between">
+    <h2 class="a2" style="display:flex;align-items:center;gap:26px;margin:0;color:#fff"><span style="font-size:170px;line-height:.9;color:var(--honey)"><span class="count" data-to="12">12</span></span><span style="font-size:60px;line-height:1.25">دورًا لكل شاب وشابة<br>في الظفرة</span></h2>
+    <div class="roles"><div class="rg"><h3>المحتوى والمبيعات</h3><ul><li><b>المبدعون</b><span>تصوير القصص والمنتجات</span></li><li><b>سفراء الصوت</b><span>تسجيل القصص بالإنجليزية</span></li><li><b>خدمة الزوّار</b><span>الرد بالعربية والإنجليزية والأوردو</span></li></ul></div><div class="rg"><h3>الزوّار والتجارب</h3><ul><li><b>المستضيفون</b><span>استقبال الضيوف في المزارع والبيوت</span></li><li><b>أصحاب المهارات</b><span>تحويل القهوة والحِرف إلى تجارب</span></li><li><b>فريق المهرجان</b><span>إدارة ركن هلا ظفرة في ليوا</span></li></ul></div><div class="rg"><h3>التوصيل والجودة</h3><ul><li><b>المجمِّعون</b><span>جمع طلبات القافلة كل أربعاء</span></li><li><b>قادة القافلة</b><span>في ليوا وغياثي ومدينة زايد</span></li><li><b>مدقّقو المنشأ</b><span>التحقق من «صُنع في الظفرة»</span></li></ul></div><div class="rg"><h3>الكبار والقيادة</h3><ul><li><b>سند الكبار</b><span>مساعدة بائع كبير في السن</span></li><li><b>سفراء الاستدامة</b><span>تغليف مستدام وهدر أقل</span></li><li><b>محلّلو الأثر</b><span>تقرير شهري بالنتائج</span></li></ul></div></div>
+    <p class="a5" style="font-size:27px;color:#cfe3da;border-top:3px solid var(--honey);padding-top:16px"><b style="color:#fff">18 سنة فأكثر:</b> دخل عن كل طلب وتجربة. <b style="color:#fff">أقل من 18:</b> ساعات تطوّع موثَّقة وشهادة.</p>
   </div>
+</section>
+
+<!-- 12 Plan -->
+<section class="s"><div class="sadu t"></div>
+  <h2 class="a2">خطتنا للأيام الـ90 القادمة</h2>
+  <div class="plan">
+    <div class="ph"><i></i><span class="mo">يناير</span><h3>أول أسر حقيقية</h3><ul><li>تسجيل أول 3 أسر منتجة بالصوت، بدءًا بعسل الظفرة</li><li>خطاب شراكة مكتوب مع عسل الظفرة</li><li>تدريب أول 5 شباب من الظفرة</li></ul></div>
+    <div class="ph"><i></i><span class="mo">فبراير</span><h3>أول قافلة</h3><ul><li>اتفاق مع شركة توصيل مرخَّصة</li><li>أول قافلة خميس بطلبات حقيقية</li><li>صندوق رمضان من تمور الظفرة</li></ul></div>
+    <div class="ph"><i></i><span class="mo">مارس</span><h3>قياس وتسليم</h3><ul><li>الوصول إلى 10 أسر و50 طلبًا</li><li>قياس تكلفة التوصيل والطلب المتكرر</li><li>عرض النتائج على جهة محلية لتشغيل المنصة</li></ul></div>
+  </div>
+  <div class="foot"><span class="num">13</span><img src="hala-logo.png" alt=""></div>
 </section>
 
 <!-- 12 Close -->
@@ -446,7 +478,7 @@ body.en .sadu.t{right:0;left:auto}
 var S=[].slice.call(document.querySelectorAll('.s')),i=0,bar=document.getElementById('bar'),timers=[],AC=null,ringNode=null;
 // wave bars
 var w=document.getElementById('wave');for(var k=0;k<26;k++){var b=document.createElement('i');b.style.animationDelay=(k*0.07%1)+'s';w.appendChild(b)}
-function clear(){if(tapB)tapB.className='';timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];stopRing();try{var au=document.getElementById('vaudio');au.pause()}catch(e){}var v=document.getElementById('demoVid');v.pause();}
+function clear(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];stopRing();try{var au=document.getElementById('vaudio');au.pause()}catch(e){}var v=document.getElementById('demoVid');v.pause();}
 function T(f,ms){timers.push(setTimeout(f,ms))}
 // ringtone with Web Audio (no file needed)
 function ring(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var g=AC.createGain();g.gain.value=0;g.connect(AC.destination);
@@ -454,10 +486,6 @@ function ring(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(
  var t=AC.currentTime;for(var r=0;r<12;r++){var s=t+r*3;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.18,s+.05);g.gain.setValueAtTime(.18,s+1.6);g.gain.linearRampToValueAtTime(0,s+1.7)}
  ringNode={o1:o1,o2:o2,g:g}}catch(e){}}
 function stopRing(){if(ringNode){try{ringNode.o1.stop();ringNode.o2.stop()}catch(e){}ringNode=null}}
-// if the browser blocks sound, show one clear button
-var tapB=document.createElement('button');tapB.id='tapSound';tapB.textContent='تشغيل الصوت';document.body.appendChild(tapB);var tapEl=null;
-function needTap(el){tapEl=el;tapB.className='v'}
-tapB.addEventListener('click',function(e){e.stopPropagation();if(tapEl){tapEl.muted=false;tapEl.play()}tapB.className=''});
 document.getElementById('vplay').addEventListener('click',function(e){e.stopPropagation();var a=document.getElementById('vaudio');a.currentTime=0;a.play()});
 document.getElementById('demoVid').addEventListener('click',function(e){e.stopPropagation();this.muted=false;if(this.paused)this.play();else this.pause()});
 // call step: first click answers, second goes next
@@ -465,11 +493,11 @@ var phone=document.getElementById('phone'),answered=false;
 function enterCall(){answered=false;phone.className='scr ring';document.getElementById('callTimer').textContent='00:00';ring();T(function(){if(!answered)answer()},2000)}
 function answer(){answered=true;stopRing();phone.className='scr answered';var sec=0,el=document.getElementById('callTimer');
  timers.push(setInterval(function(){sec++;el.textContent='00:'+(sec<10?'0':'')+sec},1000))}
-function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;T(function(){au.play().catch(function(){needTap(au)})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';
+function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;T(function(){au.play().catch(function(){})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';
  var pc=document.getElementById('pcard'),st=document.getElementById('steps');pc.className='pcard hide';st.className='hide';w.className='wave go';
- var n=0;T(function(){timers.push(setInterval(function(){n++;ty.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timers[timers.length-1])}},45))},6400);
- T(function(){w.className='wave'},6400);T(function(){st.className='show'},6400+full.length*45+200);T(function(){pc.className='pcard show'},6400+full.length*45+700)}
-function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){});needTap(v)});
+ var n=0;T(function(){timers.push(setInterval(function(){n++;ty.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timers[timers.length-1])}},35))},700);
+ T(function(){w.className='wave'},6400);T(function(){st.className='show'},2700);T(function(){pc.className='pcard show'},3600)}
+function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
  var im=[].slice.call(document.querySelectorAll('#shots img')),cap=['المتجر الحقيقي: الصفحة الرئيسية','المتجر: منتجات الأسر','السلة: الاستلام من فندق شريك','تأكيد الطلب مع الخريطة','القافلة: توصيل كل خميس','لوحة البائع'],k=0,c=document.getElementById('shotCap');
  timers.push(setInterval(function(){im[k].className='';k=(k+1)%im.length;im[k].className='v';c.textContent=cap[k]},1600))}
 function enterAud(){var c=document.getElementById('cd'),n=5;c.textContent=n;timers.push(setInterval(function(){n--;c.textContent=Math.max(n,0);if(n<=0){clearInterval(timers[timers.length-1])}},1000))}
@@ -482,7 +510,7 @@ function go(n){if(n<0||n>=S.length)return;clear();i=n;S.forEach(function(s,j){s.
 function next(){if(S[i].dataset.step=='call'&&!answered){answer();return}go(i+1)}
 function prev(){go(i-1)}
 var started=false,startEl=document.getElementById('start');
-function start(){if(started)return;started=true;startEl.style.display='none';try{document.documentElement.requestFullscreen()}catch(e){}go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1))}
+function start(){if(started)return;started=true;[document.getElementById('vaudio'),document.getElementById('demoVid')].forEach(function(m){m.muted=true;var q=m.play();if(q)q.then(function(){if(S[i].dataset.step!='voice'&&S[i].dataset.step!='demo')m.pause();m.muted=false}).catch(function(){m.muted=false})});startEl.style.display='none';try{document.documentElement.requestFullscreen()}catch(e){}go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1))}
 addEventListener('resize',fit);
 addEventListener('keydown',function(e){var k=e.key;if(!started){start();return}
  if(['ArrowLeft','PageDown',' ','Enter','ArrowDown'].indexOf(k)>-1){e.preventDefault();next()}

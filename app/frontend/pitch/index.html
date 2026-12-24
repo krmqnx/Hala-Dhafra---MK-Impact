@@ -309,8 +309,8 @@ body.en .sadu.t{right:0;left:auto}
       <span class="tag" style="position:absolute;top:-18px;right:24px;background:var(--teal);color:#fff">تسجيل حقيقي من تيليجرام</span>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-      <div class="shots" id="shots" style="height:690px"><img class="v" src="site-home.webp" alt=""><img src="site-shop.webp" alt=""><img src="cart1.png" alt=""><img src="conf.png" alt=""><img src="site-qafila.webp" alt=""><img src="site-seller-dashboard.webp" alt=""></div>
-      <p style="font-size:28px;font-weight:700" id="shotCap">المتجر الحقيقي: الصفحة الرئيسية</p>
+      <div class="shots" id="shots" style="height:690px"><img class="v" src="site-shop.webp" alt=""><img src="cart1.png" alt=""><img src="pay1.webp" alt=""><img src="pay2.webp" alt=""><img src="conf.png" alt=""><img src="site-qafila.webp" alt=""><img src="site-seller-dashboard.webp" alt=""></div>
+      <p style="font-size:28px;font-weight:700" id="shotCap">المتجر: منتجات الأسر</p>
     </div>
   </div>
   <div class="foot"><span class="num">5</span><img src="hala-logo.png" alt=""></div>
@@ -498,8 +498,8 @@ function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;
  var n=0;T(function(){timers.push(setInterval(function(){n++;ty.textContent=full.slice(0,n);if(n>=full.length){clearInterval(timers[timers.length-1])}},35))},700);
  T(function(){w.className='wave'},6400);T(function(){st.className='show'},2700);T(function(){pc.className='pcard show'},3600)}
 function enterDemo(){var v=document.getElementById('demoVid');v.currentTime=0;v.playbackRate=1.75;v.volume=V.demo;v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){})});
- var im=[].slice.call(document.querySelectorAll('#shots img')),cap=['المتجر الحقيقي: الصفحة الرئيسية','المتجر: منتجات الأسر','السلة: الاستلام من فندق شريك','تأكيد الطلب مع الخريطة','القافلة: توصيل كل خميس','لوحة البائع'],k=0,c=document.getElementById('shotCap');
- timers.push(setInterval(function(){im[k].className='';k=(k+1)%im.length;im[k].className='v';c.textContent=cap[k]},1600))}
+ var im=[].slice.call(document.querySelectorAll('#shots img')),cap=['المتجر: منتجات الأسر','السلة: الاستلام من فندق شريك','الدفع بالبطاقة أو Apple Pay (وضع تجريبي)','بوابة الدفع Stripe مربوطة بالمتجر (وضع تجريبي)','تأكيد الطلب مع الخريطة','القافلة: توصيل كل خميس','لوحة البائع'],k=0,c=document.getElementById('shotCap');
+ timers.push(setInterval(function(){im[k].className='';k=(k+1)%im.length;im[k].className='v';c.textContent=cap[k]},1400))}
 function enterAud(){var c=document.getElementById('cd'),n=5;c.textContent=n;timers.push(setInterval(function(){n--;c.textContent=Math.max(n,0);if(n<=0){clearInterval(timers[timers.length-1])}},1000))}
 function counts(s){[].forEach.call(s.querySelectorAll('.count'),function(el){var to=+el.dataset.to,from=el.dataset.from,t0=null;if(!el.dataset.orig)el.dataset.orig=el.textContent;
  function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1100),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=from?(from+'–'+Math.max(+from,v)):v;if(k<1)requestAnimationFrame(f);else el.textContent=el.dataset.orig}requestAnimationFrame(f)})}

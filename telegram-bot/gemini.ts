@@ -115,7 +115,8 @@ async function groqJson<T>(system: string, parts: Part[], schema: unknown): Prom
 
 const FISH_KEY = () => Deno.env.get("FISH_API_KEY") ?? "";
 const FISH_VOICE = () => Deno.env.get("FISH_VOICE_ID") ?? "";
-const FISH_MODELS = () => (Deno.env.get("FISH_MODEL") ?? "s3-pro-free,s2.1-pro-free").split(",").map((m) => m.trim()).filter(Boolean);
+// Measured 24 Dec 2026, same voice and text: s2.1 1.3-2.5 s, also five at once; s3 about 16 s.
+const FISH_MODELS = () => (Deno.env.get("FISH_MODEL") ?? "s2.1-pro-free,s3-pro-free").split(",").map((m) => m.trim()).filter(Boolean);
 
 // Fish allows 5 recordings at the same moment for the whole account. The rest wait for their turn.
 const FISH_AT_ONCE = 5;

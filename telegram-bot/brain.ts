@@ -86,7 +86,7 @@ export type Draft = {
 const DRAFT_SCHEMA = {
   type: "OBJECT",
   properties: {
-    is_product: { type: "BOOLEAN", description: "false if the photo/message is clearly not a product for sale" },
+    is_product: { type: "BOOLEAN", description: "false if the photo/message is clearly not a product for sale, or if it must not appear in a public family store: weapons, alcohol, tobacco or vapes, drugs, medicine, nudity, insults or bad words, politics, a person or an animal as a joke" },
     name_ar: { type: "STRING", description: "Short product name from what the seller SAID (e.g. تمر، عسل سدر). Never add a variety, brand or origin (like خلاص or برحي) unless the seller said it." },
     name_en: { type: "STRING" },
     category: { type: "STRING", enum: ["dates", "honey", "food", "crafts"], description: "dates = dates and date products; food = home food, sweets, spices; crafts = weaving, palm work, incense, perfume" },

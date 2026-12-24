@@ -5,9 +5,15 @@ const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const KEY = () => Deno.env.get("GEMINI_API_KEY") ?? "";
 export const BRAIN_MODEL = () => Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash";
 const BRAIN_BACKUP = () => Deno.env.get("GEMINI_BACKUP_MODEL") ?? "gemini-3.1-flash-lite";
+// Free limits are counted per model (AI Studio, 24 Dec 2026): each lite model 15 requests a minute and 500 a day, the bigger
+// ones 5 and 20, Gemma 30 and 14,400 (it can't hear voice notes). Spreading the work over them is what keeps a crowd served.
+const list = (name: string, models: string) => (Deno.env.get(name) ?? models).split(",").map((m) => m.trim()).filter(Boolean);
+const LITE_MODELS = () => [...new Set([BRAIN_BACKUP(), ...list("GEMINI_LITE_MODELS", "gemini-3.5-flash-lite")])];
+const BIG_MODELS = () => [...new Set([BRAIN_MODEL(), ...list("GEMINI_BIG_MODELS", "gemini-3.6-flash")])];
+const TEXT_MODELS = () => list("GEMINI_TEXT_MODELS", "gemma-4-31b-it,gemma-4-26b-a4b-it");
 // 3.8 flash TTS answers in ~4 s (the 2.5 preview took 15-90 s). On the free tier each TTS model allows only
 // 10 voices a day, so we walk through the models (a 429 comes back in 0.2 s) before falling back to Fish.
-const TTS_MODELS = () => (Deno.env.get("GEMINI_TTS_MODEL") ?? "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts").split(",").map((m) => m.trim()).filter(Boolean);
+const TTS_MODELS = () => (Deno.env.get("GEMINI_TTS_MODEL") ?? "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview").split(",").map((m) => m.trim()).filter(Boolean);
 const TTS_VOICE = () => Deno.env.get("GEMINI_TTS_VOICE") ?? "Charon";
 
 export type Part =
@@ -15,7 +21,19 @@ export type Part =
   | { inlineData: { mimeType: string; data: string } };
 
 export const timings: Record<string, number> = {};
-let thinkingSupported = true;
+const noThinking = new Set<string>(); // models that reject thinkingConfig
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Every free model is used up or overloaded right now. The message is kept and answered later. */
+export class BusyError extends Error {}
+/** A model that said "quota reached" is left alone until its limit opens again, instead of being asked in vain. */
+const restUntil = new Map<string, number>();
+const resting = (model: string) => (restUntil.get(model) ?? 0) > Date.now();
+function rest(model: string, answer: unknown) {
+  const text = JSON.stringify(answer);
+  const seconds = /PerDay/i.test(text) ? 600 : Math.min(60, Number(/"retryDelay":"(\d+)/.exec(text)?.[1] ?? 15) + 1);
+  restUntil.set(model, Date.now() + seconds * 1000);
+}
 
 async function call(model: string, body: any, tries = (Deno.env.get("GROQ_API_KEY") || Deno.env.get("AZURE_SPEECH_KEY")) ? 2 : 3, timeoutMs = 30_000): Promise<any> {
   let last = "";
@@ -30,12 +48,13 @@ async function call(model: string, body: any, tries = (Deno.env.get("GROQ_API_KE
     if (r.ok) return j;
     // Older models reject thinkingConfig: drop it once and remember.
     if (r.status === 400 && body?.generationConfig?.thinkingConfig && /thinking/i.test(JSON.stringify(j))) {
-      thinkingSupported = false;
+      noThinking.add(model);
       delete body.generationConfig.thinkingConfig;
       i--; continue;
     }
     last = `${r.status} ${JSON.stringify(j).slice(0, 300)}`;
-    if (r.status < 500 && r.status !== 429) break;
+    if (r.status === 429) { rest(model, j); break; }
+    if (r.status < 500) break;
     if (i < tries - 1) await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
   }
   throw new Error(`Gemini ${model} failed: ${last}`);
@@ -98,7 +117,24 @@ const FISH_KEY = () => Deno.env.get("FISH_API_KEY") ?? "";
 const FISH_VOICE = () => Deno.env.get("FISH_VOICE_ID") ?? "";
 const FISH_MODELS = () => (Deno.env.get("FISH_MODEL") ?? "s3-pro-free,s2.1-pro-free").split(",").map((m) => m.trim()).filter(Boolean);
 
+// Fish allows 5 recordings at the same moment for the whole account. The rest wait for their turn.
+const FISH_AT_ONCE = 3;
+let fishBusy = 0;
 async function fishSpeak(text: string): Promise<Uint8Array> {
+  const t0 = Date.now();
+  while (fishBusy >= FISH_AT_ONCE && Date.now() - t0 < 20_000) await pause(200);
+  fishBusy++;
+  try {
+    for (let i = 0; ; i++) {
+      try { return await fishRecord(text); }
+      catch (e) {
+        if (i === 3 || !/ 429 /.test(String(e))) throw e;
+        await pause(1_000 * (i + 1) + Math.random() * 1_000);
+      }
+    }
+  } finally { fishBusy--; }
+}
+async function fishRecord(text: string): Promise<Uint8Array> {
   let last = "";
   for (const model of FISH_MODELS()) {
     const r = await fetch("https://api.fish.audio/v1/tts", {
@@ -164,30 +200,47 @@ function firstAnswer<T>(requests: { at: number; ask: () => Promise<T> }[]): Prom
     next();
   });
 }
-async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thinking: string): Promise<T> {
+async function geminiJson<T>(system: string, parts: Part[], schema: unknown, thinking: string, patienceMs = 75_000): Promise<T> {
   const t0 = Date.now();
-  const body = () => ({
-    systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: schema,
-      temperature: 0.4,
-      ...(thinkingSupported ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
-    },
-  });
-  // The lite model answers first: 2-5 s and 500 free requests a day. The bigger model allows only 20 a day and was overloaded
-  // for whole afternoons. Sometimes Google leaves a single request hanging, so a slow one gets company: the same question goes
-  // out again after 5 s, to the bigger model after BRAIN_TIMEOUT_MS, and to lite once more after 16 s. The first answer wins.
+  const voice = parts.some((p) => "inlineData" in p && p.inlineData.mimeType.startsWith("audio/"));
+  const ask = async (model: string): Promise<T> => {
+    const j = await call(model, {
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: schema,
+        temperature: 0.4,
+        ...(noThinking.has(model) || model.startsWith("gemma") ? {} : { thinkingConfig: { thinkingLevel: thinking } }),
+      },
+    }, 1, 25_000);
+    const txt = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "").join("");
+    return JSON.parse(txt) as T;
+  };
+  // A lite model answers first (0.7-5 s); the two take turns, so their limits add up. Sometimes Google leaves a request hanging,
+  // so a slow one gets company: the other lite model after 5 s, a bigger one after BRAIN_TIMEOUT_MS. The first answer wins.
+  // A model that is out of quota is skipped at once, and Gemma helps with typed messages and photos when the others are full.
+  // When everything is full we wait for the next minute's quota instead of failing.
   const slow = Number(Deno.env.get("BRAIN_TIMEOUT_MS") ?? 10_000);
-  const plan: [string, number][] = [[BRAIN_BACKUP(), 0], [BRAIN_BACKUP(), 5_000], [BRAIN_MODEL(), slow], [BRAIN_BACKUP(), Math.max(16_000, slow)]];
-  let j: any;
+  let errors: unknown[] = [];
   try {
-    j = await firstAnswer(plan.map(([model, at]) => ({ at, ask: () => call(model, body(), 1, 25_000) })));
-  } catch (e) { throw new Error(`All brain models failed: ${((e as AggregateError).errors ?? [e]).map(String).join(" | ")}`); }
-  timings.brain_ms = (timings.brain_ms ?? 0) + Date.now() - t0;
-  const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
-  return JSON.parse(txt) as T;
+    while (true) {
+      const lite = LITE_MODELS().filter((m) => !resting(m)).sort(() => Math.random() - 0.5);
+      const others = [...BIG_MODELS(), ...(voice ? [] : TEXT_MODELS())].filter((m) => !resting(m));
+      const models = [...lite, ...others];
+      const at = (i: number) => i === 0 ? 0 : i < lite.length ? 5_000 * i : Math.max(slow, 5_000 * lite.length) + 4_000 * (i - lite.length);
+      if (models.length) {
+        try { return await firstAnswer(models.map((model, i) => ({ at: at(i), ask: () => ask(model) }))); }
+        catch (e) { errors = (e as AggregateError).errors ?? [e]; }
+        // A wrong key or a wrong request does not get better by waiting.
+        if (errors.length && errors.every((e) => / failed: 4(?!29)\d\d /.test(String(e)))) throw new Error(`All brain models failed: ${errors.map(String).join(" | ")}`);
+      }
+      const wait = 3_000 + Math.random() * 4_000;
+      if (Date.now() - t0 + wait > patienceMs) throw new BusyError(`All brain models are busy: ${errors.map(String).join(" | ") || "every model is resting"}`);
+      timings.brain_waits = (timings.brain_waits ?? 0) + 1;
+      await pause(wait);
+    }
+  } finally { timings.brain_ms = (timings.brain_ms ?? 0) + Date.now() - t0; }
 }
 
 /** Text -> MP3 voice note (Emirati-style warm delivery). */
@@ -229,11 +282,11 @@ async function speakInner(text: string): Promise<Uint8Array> {
   };
   let j: any, lastErr: unknown;
   const ta = Date.now();
-  for (const model of TTS_MODELS()) {
+  for (const model of TTS_MODELS().filter((m) => !resting(m))) {
     try { j = await call(model, body, 1, 20_000); break; } catch (e) { lastErr = e; console.error("Gemini TTS model failed", model, e); }
   }
   timings.tts_api_ms = (timings.tts_api_ms ?? 0) + Date.now() - ta;
-  if (!j) throw lastErr;
+  if (!j) throw lastErr ?? new Error("Gemini voices are out of quota for now");
   const inline = j?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData;
   if (!inline) throw new Error("TTS returned no audio");
   let bytes = b64decode(inline.data);
@@ -293,19 +346,13 @@ export function b64decode(s: string): Uint8Array {
 export async function toEnglish(spoken: string, caption?: string): Promise<{ spoken: string; caption: string } | null> {
   const t0 = Date.now();
   try {
-    const j = await call(BRAIN_BACKUP(), {
-      systemInstruction: { parts: [{ text:
-        "Translate this Telegram reply from Gulf Arabic into simple, warm English for an older seller in Al Dhafra (UAE). " +
+    const r = await geminiJson<{ spoken: string; caption: string }>(
+      "Translate this Telegram reply from Gulf Arabic into simple, warm English for an older seller in Al Dhafra (UAE). " +
         "Keep every number, price, name of a product, order code, link and emoji. Keep HTML tags (<b>, <i>) exactly as they are. " +
-        "Use AED for dirham. Keep the place names (Al Dhafra, Liwa) and the words Hala Dhafra and Qafila. spoken = plain sentences, no symbols." }] },
-      contents: [{ role: "user", parts: [{ text: JSON.stringify({ spoken, caption: caption ?? "" }) }] }],
-      generationConfig: {
-        responseMimeType: "application/json", temperature: 0.2,
-        responseSchema: { type: "OBJECT", properties: { spoken: { type: "STRING" }, caption: { type: "STRING" } }, required: ["spoken", "caption"] },
-      },
-    }, 1, 12_000);
-    const txt = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
-    const r = JSON.parse(txt);
+        "Use AED for dirham. Keep the place names (Al Dhafra, Liwa) and the words Hala Dhafra and Qafila. spoken = plain sentences, no symbols.",
+      [{ text: JSON.stringify({ spoken, caption: caption ?? "" }) }],
+      { type: "OBJECT", properties: { spoken: { type: "STRING" }, caption: { type: "STRING" } }, required: ["spoken", "caption"] },
+      "minimal", 15_000);
     return r?.spoken ? r : null;
   } catch (e) { console.error("translate failed", e); return null; }
   finally { timings.translate_ms = (timings.translate_ms ?? 0) + Date.now() - t0; }

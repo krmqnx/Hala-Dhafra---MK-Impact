@@ -17,10 +17,10 @@ if(!code)newCode();
 // settings: order, speaker, seconds and script. Kept in this browser, sent to the phones.
 function clean(a){if(!Array.isArray(a))return null;var seen={},o=[];a.forEach(function(x){if(x&&SCRIPT[x.id]&&!seen[x.id]){seen[x.id]=1;o.push({id:x.id,who:/^[mkb]$/.test(x.who)?x.who:'m',s:Math.min(120,Math.max(1,Math.round(+x.s)||10)),t:String(x.t||'').slice(0,60),l:(Array.isArray(x.l)?x.l:[]).map(String).slice(0,30),off:!!x.off})}});SCRIPT.forEach(function(x){if(!seen[x.id])o.push(copy(x))});return o.some(function(x){return !x.off})?o:null}
 function copy(x){return JSON.parse(JSON.stringify(x))}
-var cfg=clean(st.get('cfg'))||SCRIPT.map(copy),cv='',sel=cfg[0].id;
+var SV=(function(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)})(JSON.stringify(SCRIPT)),cfg=(st.get('cfgv')==SV&&clean(st.get('cfg')))||SCRIPT.map(copy),cv='',sel=cfg[0].id;
 function act(){return cfg.filter(function(x){return !x.off})}
 function applyCfg(move){var s=JSON.stringify(act()),h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;cv=String(h);if(move)D.arrange(act().map(function(x){return x.id}))}
-function save(move){st.set('cfg',cfg);applyCfg(move);sendCfg()}
+function save(move){st.set('cfg',cfg);st.set('cfgv',SV);applyCfg(move);sendCfg()}
 async function sendCfg(only){if(!net)return;for(var id in ap){if(only&&id!=only)continue;try{net.send({t:'cfg',to:id,x:await LINK.seal(await key(id),{v:cv,a:act()})})}catch(e){}}}
 function tot(){var n=act().reduce(function(a,x){return a+x.s},0),e=CF.querySelector('.tt');e.textContent='المجموع '+Math.floor(n/60)+':'+('0'+n%60).slice(-2)+' من 3:00';e.className='tt'+(n>170?' o':'')}
 var WN={m:'معاذ',k:'كريم',b:'الاثنان'};

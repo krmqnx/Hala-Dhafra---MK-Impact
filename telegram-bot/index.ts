@@ -108,15 +108,16 @@ async function keep(key: string, value: unknown) {
 }
 
 let voiceMs = 0; // how long the last recording took: when the voices are slow, the next person gets the text sooner
-async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}) {
+/** `english`: ready English for the fixed replies everyone hears first, so they need no AI. The others are translated when needed. */
+async function say(chat: number, spoken: string, caption?: string, extra: Record<string, unknown> = {}, english?: { spoken: string; caption: string }) {
   await tg("sendChatAction", { chat_id: chat, action: "record_voice" });
   if ((await loadLang(chat)) === "en") {
     if (isArabic(spoken) || (caption && isArabic(caption))) {
       const key = await cacheKey("en", `${spoken}\n${caption ?? ""}`);
-      let t = await cached(key);
+      let t = english ?? await cached(key);
       if (!t) {
         t = await toEnglish(spoken, caption);
-        if (t) await keep(key, t);
+        if (t && !isArabic(t.spoken + t.caption)) await keep(key, t);
       }
       if (t) { spoken = t.spoken; caption = caption ? t.caption : undefined; }
     }
@@ -299,7 +300,10 @@ async function welcomeLinked(chat: number, p: any) {
     `هلا والله وحياك الله. هذي نسخة تجريبية من مساعد هلا ظفرة، وأنت الحين تبيع باسم ${p?.name_ar ?? ""}. ` +
       "جرّب تصوّر أي منتج وترسل الصورة وبعدها فويس عنه، أو اسألني كيف البيع، أو اضغط على الأمر تست أوردر عشان يجيك طلب تجريبي. وأي منتج تنشره هنا يطلع في متجر هلا ظفرة على طول.",
     `🧪 <b>وضع التجربة</b>\nالمتجر: ${esc(p?.name_ar)}\n\n📸 صورة + 🎙️ فويس = منتج جديد يظهر في المتجر\n🎙️ «كيف البيع؟» = تقرير\n/testorder = طلب تجريبي يوصلك`,
-    { reply_markup: MENU_KB });
+    { reply_markup: MENU_KB },
+    { spoken: `Welcome! This is a trial of the Hala Dhafra assistant, and right now you are selling as ${p?.name_en ?? "our sample seller"}. ` +
+        "Take a photo of any product, send it, then tell me about it by voice. Or ask me how sales are going, or press Test order to get a trial order. Anything you publish here appears in the Hala Dhafra store right away.",
+      caption: `🧪 <b>Trial mode</b>\nStore: ${esc(p?.name_en)}\n\n📸 photo + 🎙️ voice = a new product in the store\n🎙️ “How are my sales?” = report\n/testorder = a trial order comes to you` });
   return say(chat,
     `هلا والله يا ${p?.name_ar ?? ""}. تم ربط حسابك في هلا ظفرة. الحين إذا تبى تبيع شي، صوّره وأرسل لي الصورة وبعدها فويس عنه. ` +
       "وأي طلب يجيك بقولك عنه، وكل أسبوع برسل لك تقرير بيعك.",
@@ -313,7 +317,9 @@ async function onboard(chat: number, msg: any, _state: any, text?: string, _voic
   return say(chat,
     "هلا والله وحياك الله. أنا مساعدك في هلا ظفرة. عشان أعرفك، ادخل لوحة متجرك في موقع هلا ظفرة واضغط زر اربط حسابي على تيليجرام، وبيرجعك لي على طول. وإذا طلع لك رقم من ست خانات، أرسله لي هنا. وإذا تبى تجرب بس، اضغط جرّب الحين.",
     "👋 <b>هلا والله!</b>\nافتح لوحة متجرك في الموقع واضغط «اربط حسابي على تيليجرام».\nأو أرسل الرقم (6 خانات) هنا.\n\n🧪 تبى تجرب بس؟ اضغط «جرّب الحين».",
-    { reply_markup: { inline_keyboard: [[{ text: "🧪 جرّب الحين", callback_data: "ask:demo" }], [{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } });
+    { reply_markup: { inline_keyboard: [[{ text: "🧪 جرّب الحين", callback_data: "ask:demo" }], [{ text: "🔗 افتح موقع هلا ظفرة", url: `${SITE_URL}/#login` }]] } },
+    { spoken: "Welcome! I am your assistant at Hala Dhafra. If you just want to try me, press Try it now. If you have a store, open your store dashboard on our website and press Link my Telegram.",
+      caption: "👋 <b>Welcome!</b>\n🧪 Just want to try? Press “Try it now”.\n🔗 Have a store? Press “Link my Telegram” in your store dashboard, or send the 6-digit code here." });
 }
 
 // ================================================================ clean product photo
@@ -674,6 +680,11 @@ const HELP_SPOKEN =
 const HELP_CAPTION =
   "🌴 <b>هلا ظفرة</b>\n📸 صورة + 🎙️ فويس ← منتج جديد\n🎙️ «كيف البيع؟» ← تقرير\n🎙️ «شو أجهز للقافلة؟» ← طلبات الخميس\n🎙️ «شو عندي على الموقع؟» ← منتجاتك";
 
+const HELP_EN = {
+  spoken: "I am your assistant at Hala Dhafra. To sell something, take a photo and send it, then tell me by voice what it is and the price. You can also ask me about your sales, your products, or what to prepare for the Qafila.",
+  caption: "🌴 <b>Hala Dhafra</b>\n📸 photo + 🎙️ voice → a new product\n🎙️ “How are my sales?” → report\n🎙️ “What should I prepare for the Qafila?” → Thursday's orders\n🎙️ “What do I have in the store?” → your products",
+};
+
 /** The seller's real data for free questions. */
 async function sellerFacts(p: any) {
   const period = async (days: number) => {
@@ -717,7 +728,7 @@ async function runShortcut(chat: number, p: any, what: string) {
   if (what === "order") return testOrder(chat, p);
   if (what === "lang") {
     await setLang(chat, (await loadLang(chat)) === "en" ? "ar" : "en");
-    return p.demo ? welcomeLinked(chat, p) : say(chat, HELP_SPOKEN, HELP_CAPTION);
+    return p.demo ? welcomeLinked(chat, p) : say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   }
 }
 /** The two questions everyone copies from the welcome message. */
@@ -770,10 +781,12 @@ async function handleMessage(msg: any, retry = false) {
     if (desc) return makeDraft(chat, p, fresh.pending_photos, desc);
     return say(chat,
       "وصلتني الصورة، ما شاء الله. الحين أرسل لي فويس، قول فيه شو هذا المنتج وكم الكمية، والسعر إذا تعرفه، وإذا ما تعرفه أنا أقترح لك سعر زين.",
-      "📸 وصلت الصورة.\n🎙️ الحين أرسل فويس: شو المنتج؟ كم الكمية؟ كم السعر (اختياري)؟");
+      "📸 وصلت الصورة.\n🎙️ الحين أرسل فويس: شو المنتج؟ كم الكمية؟ كم السعر (اختياري)؟", {},
+      { spoken: "I got the photo, it looks lovely. Now send me a voice note: what is it, how much is in it, and the price if you know it. If you don't, I will suggest a fair one.",
+        caption: "📸 Photo received.\n🎙️ Now send a voice note: what is it? How much is in it? The price (optional)?" });
   }
 
-  if (!text && !voiceId) return say(chat, HELP_SPOKEN, HELP_CAPTION);
+  if (!text && !voiceId) return say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   if (state.awaiting_draft_id) return handleApprovalReply(chat, p, state, text, voiceId);
   if (state.pending_photos?.length) return makeDraft(chat, p, state.pending_photos, text, voiceId);
 
@@ -797,7 +810,7 @@ async function handleMessage(msg: any, retry = false) {
   if (it.intent === "orders_to_prepare") return prepareReport(chat, p);
   if (it.intent === "change_product") return askProductChange(chat, p, it);
   if (it.intent === "new_product") await setState(chat, { pending_text: it.heard_text });
-  if (it.intent === "help") return say(chat, HELP_SPOKEN, HELP_CAPTION);
+  if (it.intent === "help") return say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   if (it.intent === "question" || it.intent === "other") {
     return say(chat, it.spoken_ar || HELP_SPOKEN, it.caption_ar ? `💬 ${esc(it.caption_ar)}` : undefined);
   }

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>هلا ظفرة · العرض التقديمي</title><link rel="icon" href="hala-logo.png">
+<style>
+@font-face{font-family:Th;src:url(thmanyahsans-Regular.otf);font-weight:400}
+@font-face{font-family:Th;src:url(thmanyahsans-Medium.otf);font-weight:500}
+@font-face{font-family:Th;src:url(thmanyahsans-Bold.otf);font-weight:700}
+@font-face{font-family:Th;src:url(thmanyahsans-Black.otf);font-weight:900}
+@page{size:1920px 1080px;margin:0}
+:root{--deep:#072e25;--teal:#0E5E4B;--cream:#fcf3e6;--sand:#f6e4c4;--honey:#F5A300;--muted:#55635e;--line:#e8dcc6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Th,sans-serif;color:var(--deep);background:#fff}
+.s{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--cream);page-break-after:always;padding:90px 110px}
+.kick{font-size:30px;font-weight:700;color:var(--teal);margin-bottom:14px}
+h1{font-size:88px;font-weight:900;line-height:1.15;margin:0}
+h2{font-size:72px;font-weight:900;line-height:1.2;margin:0 0 30px}
+p{font-size:36px;line-height:1.6;margin:0}
+.muted{color:var(--muted)}
+.hl{color:var(--honey)}
+.foot{position:absolute;bottom:34px;right:110px;left:110px;display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#8a8f86}
+.foot img{height:44px}
+.num{font-weight:700;color:var(--teal)}
+.ill{position:absolute;font-size:18px;color:#fff;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:999px}
+.card{background:#fff;border:2px solid var(--line);border-radius:28px;padding:34px 36px}
+.grid{display:grid;gap:28px}
+.big{font-size:96px;font-weight:900;color:var(--teal);line-height:1}
+.tag{display:inline-block;font-size:24px;font-weight:700;border-radius:999px;padding:6px 18px;background:#e3f1ec;color:var(--teal)}
+.tag.o{background:#fdebc8;color:#9a5c00}
+.tag.g{background:#ddefe4;color:#13683a}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{font-size:34px;line-height:1.45;margin:0 0 22px;padding-right:56px;position:relative}
+ul.chk li::before{content:"✓";position:absolute;right:0;top:2px;width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center}
+
+@media screen{
+html,body{height:100%;background:#000;overflow:hidden}
+.deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.s{position:absolute;top:50%;left:50%;transform-origin:center;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.s.on{opacity:1;pointer-events:auto}
+.s.on .anim{animation:up .7s both}
+.s.on .anim2{animation:up .7s .15s both}
+.s.on .card{animation:up .6s both}
+.s.on .card:nth-child(2){animation-delay:.1s}.s.on .card:nth-child(3){animation-delay:.2s}.s.on .card:nth-child(4){animation-delay:.3s}
+.s.on ul.chk li{animation:up .5s both}
+.s.on ul.chk li:nth-child(2){animation-delay:.1s}.s.on ul.chk li:nth-child(3){animation-delay:.2s}.s.on ul.chk li:nth-child(4){animation-delay:.3s}
+#bar{position:fixed;left:0;bottom:0;height:5px;background:#F5A300;transition:width .4s;z-index:9}
+#hint{position:fixed;left:16px;top:12px;color:#888;font:14px sans-serif;z-index:9;opacity:.7}
+}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media print{.s{position:relative}#bar,#hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="deck">
+
+<!-- 1 Cover -->
+<section class="s" style="padding:0;background:var(--deep)">
+  <img src="qafila.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">
+  <div style="position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,46,37,.95) 0%,rgba(7,46,37,.75) 45%,rgba(7,46,37,.1) 100%)"></div>
+  <div style="position:absolute;right:120px;top:140px;width:1050px;color:#fff">
+    <img src="hala-logo.png" style="height:170px;background:#fcf3e6;border-radius:28px;padding:14px 24px;margin-bottom:40px">
+    <h1 style="font-size:110px;color:#fff">صُنع في الظفرة…<br><span class="hl">طوال العام</span></h1>
+    <p style="font-size:40px;color:#d6ece3;margin-top:30px">منصّة واحدة تربط أسر الظفرة المنتجة وشبابها بزوّارها، حتى بعد انتهاء المهرجان.</p>
+  </div>
+  <div style="position:absolute;right:120px;bottom:70px;color:#cfe3da;font-size:28px;display:flex;align-items:center;gap:22px">
+    <img src="mk-impact-logo-transparent.png" style="height:64px;background:#fcf3e6;border-radius:14px;padding:6px 12px">
+    <span>معاذ إبراهيم وكريم بهجت · فريق MK Impact · هاكاثون تطوير، المسار الثاني: المجتمع</span>
+  </div>
+  <span class="ill" style="left:30px;bottom:30px">صورة توضيحية</span>
+</section>
+
+<!-- 2 Problem -->
+<section class="s">
+  <div class="kick anim">المشكلة</div>
+  <h2 class="anim">أم سالم تبيع كل بضاعتها في المهرجان…<br>ثم يرحل الزوّار، ويتوقف البيع.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:50px">
+    <div class="card"><div class="big">25–40</div><p style="margin-top:16px">درهمًا لشحن طرد واحد من الظفرة <span class="muted">(فواتير حقيقية)</span></p></div>
+    <div class="card"><div class="big" style="font-size:72px;line-height:1.3">لا خدمة</div><p style="margin-top:16px">شركة شحن كبرى لا توصل من بدع زايد للأفراد</p></div>
+    <div class="card"><div class="big" style="font-size:72px;line-height:1.3">بلا تطبيقات</div><p style="margin-top:16px">كثير من البائعين كبار في السن، لا يكتبون ولا يستخدمون المتاجر الإلكترونية</p></div>
+  </div>
+  <p class="muted" style="margin-top:46px;font-size:32px">النتيجة: منتجات الظفرة الأصيلة من تمر وعسل وسدو تبقى موسمية، ودخل الأسر يتوقف بعد المهرجان.</p>
+  <div class="foot"><span class="num">2</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 3 Solution -->
+<section class="s">
+  <div style="display:flex;gap:70px;align-items:center;height:100%">
+    <div style="flex:1">
+      <div class="kick anim">الحل في جملة</div>
+      <h2 style="font-size:80px">رسالة صوتية واحدة…<br><span style="color:var(--teal)">والمنتج في المتجر.</span></h2>
+      <p>تُرسل البائعة صورة ورسالة صوتية على <b>تيليجرام</b> بلهجتها. يكتب مساعد «هلا» الذكي المنتج والسعر بالعربية والإنجليزية، ولا يُنشر إلا بعد موافقتها.</p>
+      <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px">
+        <div class="card" style="padding:24px;text-align:center"><div style="font-size:54px">📷🎙️</div><p style="font-size:26px;margin-top:8px">صورة وصوت</p></div>
+        <div class="card" style="padding:24px;text-align:center"><div style="font-size:54px">🤖</div><p style="font-size:26px;margin-top:8px">المساعد يكتب</p></div>
+        <div class="card" style="padding:24px;text-align:center"><div style="font-size:54px">🛒</div><p style="font-size:26px;margin-top:8px">الزائر يشتري</p></div>
+        <div class="card" style="padding:24px;text-align:center"><div style="font-size:54px">🚚</div><p style="font-size:26px;margin-top:8px">القافلة كل خميس</p></div>
+      </div>
+    </div>
+    <div style="width:430px;flex:0 0 auto;position:relative">
+      <img src="tg.jpg" style="width:430px;border-radius:40px;border:10px solid #111;box-shadow:0 30px 60px rgba(0,0,0,.25)">
+      <span class="tag" style="position:absolute;top:-20px;right:30px;background:var(--teal);color:#fff">تسجيل حقيقي من تيليجرام</span>
+    </div>
+  </div>
+  <div class="foot"><span class="num">3</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 4 Live demo -->
+<section class="s">
+  <div class="kick anim">المنتج يعمل الآن</div>
+  <h2 class="anim">عرض حيّ: من رسالة صوتية إلى طلب مؤكَّد</h2>
+  <div style="display:flex;gap:40px;align-items:flex-start;margin-top:20px">
+    <div style="flex:1"><img src="cart1.png" style="width:100%;border-radius:24px;border:2px solid var(--line)"><p style="font-size:26px;margin-top:12px" class="muted">الزائر يختار فندقًا شريكًا للاستلام</p></div>
+    <div style="flex:1"><img src="conf.png" style="width:100%;border-radius:24px;border:2px solid var(--line)"><p style="font-size:26px;margin-top:12px" class="muted">تأكيد الطلب: يوم الاستلام ومكانه على الخريطة</p></div>
+    <div class="card" style="width:420px;text-align:center;flex:0 0 auto">
+      <img src="qr-try.svg" style="width:300px;height:300px">
+      <p style="font-size:30px;font-weight:700;margin-top:10px">امسح وجرّب بنفسك</p>
+      <p style="font-size:24px" class="muted" dir="ltr">hala-dhafra.pages.dev/try</p>
+    </div>
+  </div>
+  <div class="foot"><span class="num">4</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 5 Evidence so far -->
+<section class="s">
+  <div class="kick anim">ما حدث حتى الآن</div>
+  <h2 class="anim">مُختبَر مع أشخاص حقيقيين، وشركاء من الظفرة</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
+    <div class="card"><div class="big">41/41</div><p style="font-size:30px;margin-top:12px">اختبارًا ناجحًا على المساعد والمتجر الحيّين</p></div>
+    <div class="card"><div class="big">5</div><p style="font-size:30px;margin-top:12px">مختبِرين حقيقيين بأوراق موقَّعة، وأكثر ما أعجبهم: البيع بالصوت</p></div>
+    <div class="card"><div class="big">54</div><p style="font-size:30px;margin-top:12px">تعديلًا على المنتج منذ 19 ديسمبر</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
+    <div class="card"><span class="tag g">شريك موقَّع</span><p style="font-size:34px;font-weight:700;margin-top:14px">Arabiers Holidays</p><p style="font-size:26px" class="muted">شركة سياحية تنظّم رحلات إلى الظفرة</p></div>
+    <div class="card"><span class="tag o">وافق في اجتماع مسجَّل · لم يوقّع بعد</span><p style="font-size:34px;font-weight:700;margin-top:14px">عسل الظفرة</p><p style="font-size:26px" class="muted">منتِج محلي يدفع اليوم نحو 50 درهمًا للتوصيل</p></div>
+    <div class="card"><span class="tag">مهتم · لا اتفاق رسمي</span><p style="font-size:34px;font-weight:700;margin-top:14px">مجلس شباب الظفرة</p><p style="font-size:26px" class="muted">عرّفنا بالأستاذة فاطمة المنصوري</p></div>
+  </div>
+  <div class="foot"><span class="num">5</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 6 Voice from Al Dhafra -->
+<section class="s" style="background:var(--deep);color:#fff">
+  <div class="kick" style="color:var(--honey)">صوت من الظفرة · 23 ديسمبر</div>
+  <p style="font-size:58px;line-height:1.55;font-weight:700;margin-top:40px;max-width:1500px">«أرى أنها فكرة إيجابية ومبتكرة تحمل قيمة مجتمعية واقتصادية مهمة… ومن أبرز نقاط قوة المشروع إشراك شباب الظفرة كحلقة وصل فاعلة.»</p>
+  <p style="font-size:34px;color:#cfe3da;margin-top:40px">— الأستاذة فاطمة المنصوري · رأي مكتوب نُشر بموافقتها، وليس شراكة</p>
+  <div class="foot" style="color:#8fb3a6"><span class="num" style="color:var(--honey)">6</span><img src="hala-logo.png" style="background:#fcf3e6;border-radius:10px;padding:4px 8px"></div>
+</section>
+
+<!-- 7 Since 19 Dec -->
+<section class="s">
+  <div class="kick anim">ما تحسّن منذ 19 ديسمبر</div>
+  <h2 class="anim">أسرع، وأقرب للبائع، وأسهل للزائر</h2>
+  <div style="display:flex;gap:70px">
+    <ul class="chk" style="flex:1">
+      <li>تنبيه البائع بالطلب <b>برسالة صوتية</b>، لمن لا يقرأ كثيرًا</li>
+      <li>ردّ أسرع للمساعد على تيليجرام</li>
+      <li><b>الاستلام من الفندق</b> مع خريطة لمكان الاستلام</li>
+      <li>الدفع بالبطاقة عبر Stripe <span class="muted">(وضع تجريبي)</span></li>
+    </ul>
+    <ul class="chk" style="flex:1">
+      <li>زر «اطلب مرة أخرى» لإعادة طلب سابق</li>
+      <li>ملصق QR قابل للطباعة لكل بائع</li>
+      <li>صورة المنتج على خلفية من الظفرة، والبائع يختار</li>
+      <li>رأي مكتوب من الأستاذة فاطمة المنصوري</li>
+    </ul>
+  </div>
+  <div class="foot"><span class="num">7</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 8 Business model -->
+<section class="s">
+  <div class="kick anim">كيف تعمل وتستمر</div>
+  <h2 class="anim">الأسرة تحتفظ بـ <span style="color:var(--teal)">85٪</span> من كل عملية بيع</h2>
+  <div style="display:flex;gap:40px;margin-top:10px">
+    <div class="card" style="flex:1.2">
+      <p style="font-size:30px;font-weight:700;margin-bottom:20px">من كل 100 درهم:</p>
+      <div style="display:flex;height:70px;border-radius:16px;overflow:hidden;font-size:26px;font-weight:700;color:#fff">
+        <div style="flex:85;background:var(--teal);display:flex;align-items:center;justify-content:center">85 للأسرة</div>
+        <div style="flex:8;background:var(--honey)"></div><div style="flex:5;background:#8a6a3e"></div><div style="flex:2;background:#c0392b"></div>
+      </div>
+      <p style="font-size:26px;margin-top:20px"><span style="color:#b36b00">■</span> 8 للمشغّل &nbsp; <span style="color:#8a6a3e">■</span> 5 للشريك الذي جلب البيع &nbsp; <span style="color:#c0392b">■</span> 2 لصندوق شباب الظفرة</p>
+    </div>
+    <div class="card" style="flex:1">
+      <p style="font-size:30px;font-weight:700">القافلة 🚚</p>
+      <p style="font-size:28px;margin-top:10px">شحنة مشتركة كل خميس: نحو <b>15 درهمًا</b> للطلب بدل 25–40، يدفعها المشتري، ومجانية فوق 299 درهمًا.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:28px">
+    <div class="card"><p style="font-size:28px"><b>من يدفع؟</b> الزائر يشتري، والبائع لا يدفع شيئًا للانضمام.</p></div>
+    <div class="card"><p style="font-size:28px"><b>من يشغّلها؟</b> جهة محلية أو مؤسسة اجتماعية، تغطي حصتها (8٪) الاستضافة والدفع والدعم.</p></div>
+  </div>
+  <div class="foot"><span class="num">8</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 9 Youth + next steps -->
+<section class="s" style="padding:0">
+  <img src="youth2.jpg" style="position:absolute;left:0;top:0;width:820px;height:100%;object-fit:cover;object-position:35% 30%">
+  <span class="ill" style="left:30px;bottom:30px">صورة توضيحية</span>
+  <div style="position:absolute;right:110px;top:90px;width:900px">
+    <div class="kick anim">الخطوات التالية في الظفرة</div>
+    <h2 style="font-size:64px">دور لكل شاب وشابة،<br>ودخل للأسرة طوال العام</h2>
+    <ul class="chk" style="margin-top:20px">
+      <li>أول بائعين حقيقيين من الأسر المنتجة</li>
+      <li>تشغيل أول قافلة أسبوعية فعلية مع شريك توصيل</li>
+      <li>شباب الظفرة يساعدون البائعين في الصور والاستلام</li>
+      <li>التوسّع لاحقًا إلى مناطق مشابهة مثل حتّا والعين</li>
+    </ul>
+  </div>
+  <div class="foot" style="right:110px;left:860px"><span class="num">9</span><img src="hala-logo.png"></div>
+</section>
+
+<!-- 10 Close -->
+<section class="s" style="background:var(--deep);color:#fff;display:flex;align-items:center">
+  <div style="flex:1">
+    <img src="hala-logo.png" style="height:150px;background:#fcf3e6;border-radius:24px;padding:12px 22px">
+    <h1 style="font-size:100px;color:#fff;margin-top:50px">زُر الظفرة مرة…<br><span class="hl">وابقَ قريبًا منها طوال العام.</span></h1>
+    <p style="font-size:32px;color:#cfe3da;margin-top:40px">معاذ إبراهيم وكريم بهجت · فريق MK Impact</p>
+  </div>
+  <div style="background:#fcf3e6;border-radius:32px;padding:34px;text-align:center;color:var(--deep)">
+    <img src="qr-try.svg" style="width:340px;height:340px">
+    <p style="font-size:30px;font-weight:700;margin-top:8px">امسح وجرّب</p>
+  </div>
+</section>
+</div><div id="bar"></div><div id="hint">← → للتنقّل · F ملء الشاشة</div>
+<script>
+(function(){var S=[].slice.call(document.querySelectorAll('.s')),i=0,bar=document.getElementById('bar');
+function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);S.forEach(function(s){s.style.transform='translate(-50%,-50%) scale('+k+')'});}
+function go(n){if(n<0||n>=S.length)return;i=n;S.forEach(function(s,j){s.classList.toggle('on',j==i)});bar.style.width=((i+1)/S.length*100)+'%';history.replaceState(null,'','#'+(i+1));}
+addEventListener('resize',fit);
+addEventListener('keydown',function(e){var k=e.key;
+ if(['ArrowLeft','PageDown',' ','Enter','ArrowDown'].indexOf(k)>-1){e.preventDefault();go(i+1)}
+ else if(['ArrowRight','PageUp','ArrowUp','Backspace'].indexOf(k)>-1){e.preventDefault();go(i-1)}
+ else if(k=='Home')go(0);else if(k=='End')go(S.length-1);
+ else if(k=='f'||k=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('click',function(e){if(e.target.closest('a'))return;go(e.clientX<innerWidth/2?i+1:i-1)});
+var t0=null;addEventListener('touchstart',function(e){t0=e.touches[0].clientX});addEventListener('touchend',function(e){if(t0==null)return;var d=e.changedTouches[0].clientX-t0;if(Math.abs(d)>40)go(d>0?i+1:i-1);t0=null});
+fit();go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+})();
+</script></body></html>

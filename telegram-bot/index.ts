@@ -951,7 +951,7 @@ async function handleUpdate(u: any, attempt = 1) {
   try {
     if (u.message) await handleMessage(u.message, attempt > 1);
     else if (u.callback_query) await handleCallback(u.callback_query);
-    if (chat) await log(chat, "event", "timing", JSON.stringify({ total_ms: Date.now() - t0, ...(attempt > 1 ? { attempt } : {}), ...timings }));
+    if (chat) await log(chat, "event", "timing", JSON.stringify({ total_ms: Date.now() - t0, ...((answeredAt.get(chat) ?? 0) >= t0 ? { text_ms: answeredAt.get(chat)! - t0 } : {}), ...(attempt > 1 ? { attempt } : {}), ...timings }));
     await finish(u.update_id, { status: "done", body: null });
   } catch (e) {
     console.error("update failed", e);

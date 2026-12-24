@@ -166,10 +166,10 @@ async function azureSpeak(text: string): Promise<Uint8Array> {
 }
 
 /** thinking: "minimal" for quick routing, "low" for drafts and answers (much faster than the default). */
-export async function askJson<T>(system: string, parts: Part[], schema: unknown, thinking = "low"): Promise<T> {
+export async function askJson<T>(system: string, parts: Part[], schema: unknown, thinking = "low", patienceMs?: number): Promise<T> {
   const t0 = Date.now();
   try {
-    return await geminiJson<T>(system, parts, schema, thinking);
+    return await geminiJson<T>(system, parts, schema, thinking, patienceMs);
   } catch (e) {
     if (!GROQ_KEY()) throw e;
     console.error("Gemini brain failed, using Groq", e);

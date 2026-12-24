@@ -7,7 +7,7 @@
 //   POST /telegram-bot?action=site     webhook from the store backend (header x-bot-key): order.created
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { b64encode, BusyError, isArabic, Part, speak, timings, toEnglish } from "./gemini.ts";
-import { classify, draftListing, interpretReply } from "./brain.ts";
+import { classify, draftListing, interpretReply, READY_ANSWERS } from "./brain.ts";
 
 const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
@@ -768,7 +768,14 @@ async function handleMessage(msg: any, retry = false) {
   if (await overLimit(chat, p)) return;
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
   const [facts, history] = await Promise.all([sellerFacts(p), chatHistory(chat)]);
-  const it = await classify(voiceId ? await voicePart(voiceId) : undefined, text, facts, history);
+  const ready = text ? READY_ANSWERS.find((a) => a.ask.test(text)) : undefined;
+  let it;
+  try { it = await classify(voiceId ? await voicePart(voiceId) : undefined, text, facts, history, ready ? 1 : undefined); }
+  catch (e) {
+    if (!ready || !(e instanceof BusyError)) throw e;
+    await log(chat, "event", "ready_answer", text!, p.id);
+    return say(chat, ready.spoken, ready.caption);
+  }
   await log(chat, "in", "heard", `${it.intent}: ${it.heard_text}`, p.id);
   if (voiceId) await setLang(chat, it.lang === "en" ? "en" : "ar");
   if (it.intent === "sales_report") return salesReport(chat, p, it.period_days || 7);
@@ -903,6 +910,8 @@ async function handleCallback(cb: any) {
 /** Every message is written down before we tell Telegram "received", and ticked off once answered. If the free AI is full or this
  *  worker is stopped half way, a database job (every 15 s) picks the message up again. Nobody is left without an answer. */
 const MAX_ATTEMPTS = 4;
+const working = new Set<number>();
+let heartbeat: ReturnType<typeof setInterval> | undefined;
 async function finish(id: number, patch: Record<string, unknown>) {
   const { error } = await db.from("telegram_updates").update(patch).eq("update_id", id);
   if (error) console.error("update status not saved", error);
@@ -918,8 +927,13 @@ async function handleUpdate(u: any, attempt = 1) {
       : "⏳ وايد ناس يجربون البوت الحين. رسالتك وصلت، والرد ياي." }).catch(() => {});
     log(chat, "event", "patience", String(u.update_id)).catch(() => {});
   }, 20_000) : undefined;
-  // While we work, say so every 10 s. A message whose worker went silent is picked up by another one.
-  const alive = setInterval(() => finish(u.update_id, { started_at: new Date().toISOString() }), 10_000);
+  // While we work, say so every 5 s, once for all messages of this worker. A message whose worker went silent is picked up by another one.
+  working.add(u.update_id);
+  heartbeat ??= setInterval(async () => {
+    if (!working.size) return;
+    const { error } = await db.from("telegram_updates").update({ started_at: new Date().toISOString() }).in("update_id", [...working]);
+    if (error) console.error("heartbeat failed", error);
+  }, 5_000);
   try {
     if (u.message) await handleMessage(u.message, attempt > 1);
     else if (u.callback_query) await handleCallback(u.callback_query);
@@ -928,18 +942,19 @@ async function handleUpdate(u: any, attempt = 1) {
   } catch (e) {
     console.error("update failed", e);
     if (chat) await log(chat, "event", "error", String(e));
-    if (e instanceof BusyError && attempt < MAX_ATTEMPTS) {
-      return finish(u.update_id, { status: "waiting", run_after: new Date(Date.now() + 15_000).toISOString() });
+    // Full quota: wait for the next minute's. Any other error (a dropped connection): one more try before we say sorry.
+    if (attempt < (e instanceof BusyError ? MAX_ATTEMPTS : 2)) {
+      return finish(u.update_id, { status: "waiting", run_after: new Date(Date.now() + (e instanceof BusyError ? 10_000 : 1_000)).toISOString() });
     }
     if (chat) {
       await say(chat, "صار خطأ بسيط عندي، جرّب مرة ثانية بعد شوي الله يحفظك.").catch(() => {});
     }
     await finish(u.update_id, { status: "failed", body: null });
-  } finally { clearTimeout(patience); clearInterval(alive); }
+  } finally { clearTimeout(patience); working.delete(u.update_id); }
 }
 /** Messages that are waiting for free quota, or whose worker was stopped before answering. */
 async function resumeUpdates() {
-  const { data, error } = await db.rpc("telegram_claim_updates", { n: 8 });
+  const { data, error } = await db.rpc("telegram_claim_updates", { n: 12 });
   if (error) { console.error("resume failed", error); return 0; }
   for (const row of data ?? []) {
     // @ts-ignore EdgeRuntime is provided by Supabase

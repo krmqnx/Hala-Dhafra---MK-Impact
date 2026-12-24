@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS telegram_cache (
 -- The presenters' phones: always get the demo order alert, and have no message limit.
 ALTER TABLE telegram_demo_links ADD COLUMN IF NOT EXISTS presenter boolean NOT NULL DEFAULT false;
 
--- Waiting for free quota, or the worker stopped (a working one refreshes started_at every 10 s). At most 4 tries, for 15 minutes.
+-- Waiting for free quota, or the worker stopped (a working one refreshes started_at every 5 s). At most 4 tries, for 15 minutes.
 CREATE OR REPLACE FUNCTION telegram_claim_updates(n int)
 RETURNS TABLE(update_id bigint, body jsonb, attempts int) LANGUAGE sql AS $$
   DELETE FROM telegram_updates WHERE created_at < now() - interval '1 day';
@@ -30,7 +30,7 @@ RETURNS TABLE(update_id bigint, body jsonb, attempts int) LANGUAGE sql AS $$
    WHERE u.update_id IN (
      SELECT x.update_id FROM telegram_updates x
       WHERE x.body IS NOT NULL AND x.attempts < 4 AND x.created_at > now() - interval '15 minutes'
-        AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '30 seconds'))
+        AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '15 seconds'))
       ORDER BY x.created_at LIMIT n FOR UPDATE SKIP LOCKED)
   RETURNING u.update_id, u.body, u.attempts
 $$;
@@ -65,5 +65,5 @@ SELECT cron.schedule('telegram-resume', '15 seconds', $$
     body := '{}'::jsonb, timeout_milliseconds := 60000)
    WHERE EXISTS (SELECT 1 FROM telegram_updates x WHERE x.body IS NOT NULL AND x.attempts < 4
      AND x.created_at > now() - interval '15 minutes'
-     AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '30 seconds')))
+     AND ((x.status = 'waiting' AND x.run_after <= now()) OR (x.status = 'running' AND x.started_at < now() - interval '15 seconds')))
 $$);

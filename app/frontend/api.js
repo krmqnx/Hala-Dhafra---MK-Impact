@@ -25,7 +25,7 @@ async function api(path, opts = {}) {
       credentials: 'include',
       headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(opts.timeout || 12000)
     });
   } catch { return null; }
   if (response.status === 502 || response.status === 503 || response.status === 504) {

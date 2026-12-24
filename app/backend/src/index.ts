@@ -82,7 +82,10 @@ app.use(((error, _req, res, _next)=>{
 }) satisfies express.ErrorRequestHandler);
 // One forgotten error must not close the server for everybody.
 process.on('unhandledRejection',error=>console.error('Unhandled rejection',String(error).slice(0,300)));
-app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=> {
+const server=app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=> {
   console.log('Hala Dhafra listening on port '+(process.env.PORT||3000));
   startBotOutbox();
 });
+// Render's proxy keeps connections open for reuse. If the server closes them first, visitors get a 502 (Node's default is 5 seconds).
+server.keepAliveTimeout=120_000;
+server.headersTimeout=125_000;

@@ -48,6 +48,8 @@ const catalogue=remember(3000,async()=>{
 export const catalogueChanged=()=>catalogue.clear();
 router.get('/products',async(req,res)=>{
   const {owners,view,all,shared}=await catalogue.get(), id=readId(req);
+  // For the store's Cloudflare worker: everyone except these accounts may get the shared list from its short memory.
+  if(!id) res.set('X-Hala-Owners',[...owners].slice(0,200).join(','));
   res.type('json').send(id&&owners.has(id)?view(all.filter(row=>!row.manager_user_id||row.manager_user_id===id)):shared);
 });
 router.get('/products/:id',async(req,res)=>{

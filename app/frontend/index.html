@@ -680,12 +680,20 @@ function openDemoWorkspace(button,role=S.user?.role||'family'){return once('auth
   try {
     let result=null;
     // The free server sleeps when nobody uses it and needs up to a minute to wake.
-    for(let attempt=0;attempt<6&&!result?.user;attempt++){
+    // A visitor doesn't have to wait for it: the shop opens without an account.
+    const attempts=role==='visitor'?2:6;
+    for(let attempt=0;attempt<attempts&&!result?.user;attempt++){
       if(attempt){
-        toast(t('Starting the demo server. This can take up to a minute…','جارٍ تشغيل خادم التجربة، وقد يستغرق ذلك نحو دقيقة…'));
+        if(role!=='visitor')toast(t('Starting the demo server. This can take up to a minute…','جارٍ تشغيل خادم التجربة، وقد يستغرق ذلك نحو دقيقة…'));
         await new Promise(resolve=>setTimeout(resolve,2500));
       }
-      result=await api('/auth/demo',{method:'POST',body:{lang:LANG,role}});
+      result=await api('/auth/demo',{method:'POST',body:{lang:LANG,role},timeout:role==='visitor'?8000:12000})
+        .catch(error=>{if(error.status===429||error.status>=500)return null;throw error;});
+    }
+    if(!result?.user&&role==='visitor'){
+      toast(t('The server is busy, so you can shop without an account.','الخادم مشغول الآن، ويمكنك التسوّق دون حساب.'));
+      location.hash='#shop';
+      void refreshRemote();return;
     }
     if(!result?.user){
       toast(t('The demo account needs a connection to the server.','يتطلّب فتح الحساب التجريبي الاتصال بالخادم.'));return;

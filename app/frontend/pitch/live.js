@@ -89,7 +89,7 @@ async function msg(m){
   if(!(c.seq>a.seq))return;a.seq=c.seq;st.set('ok',ap);
   if(c.k=='go'&&Number.isInteger(c.to)&&D.state().started&&P.className!='v'){var gn=Date.now();if(c.to!=D.state().i&&Math.abs(c.to-D.state().i)==1&&D.state().slide>500&&gn-(msg.lastGo||0)>=3000){msg.lastGo=gn;D.go(c.to)}}
   else if(c.k=='start'&&(H.className=='v'||TY.className=='v'))begin();
-  else if((c.k=='rec'||c.k=='ty')&&D.state().started){record();return}
+  else if((c.k=='rec'||c.k=='ty')&&D.state().started){if(D.state().i<act().length-1||Date.now()-(msg.lastGo||0)<3000||D.state().slide<3000)return;record();return}
   else if(c.k=='reset'){D.stop();TY.className='';H.className='v';closed=true}
   else if(c.k=='vol'&&['ring','voice','demo'].indexOf(c.n)>-1&&c.v>=0&&c.v<=1)D.vol(c.n,c.v);
   state()}}

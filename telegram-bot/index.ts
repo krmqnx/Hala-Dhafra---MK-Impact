@@ -8,6 +8,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { b64encode, BusyError, isArabic, Part, speak, timings, toEnglish } from "./gemini.ts";
 import { classify, draftListing, interpretReply, READY_ANSWERS } from "./brain.ts";
+import { isClearYes, isLatinArabic, readPeriod, readReply, readShortcut, type Shortcut } from "./words.ts";
 
 const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
@@ -69,7 +70,8 @@ const BUTTONS_EN: Record<string, string> = {
 function detectLang(text?: string): string | undefined {
   if (!text || text.startsWith("/")) return undefined;
   const ar = (text.match(/[\u0600-\u06FF]/g) ?? []).length, en = (text.match(/[A-Za-z]/g) ?? []).length;
-  if (en >= 3 && en > ar) return "en";
+  if (/[\u0900-\u0DFF]|[ٹڈںےہھ]/.test(text)) return "en"; // Hindi, Malayalam, Urdu...: simple English
+  if (en >= 3 && en > ar) return isLatinArabic(text) ? "ar" : "en";
   if (ar >= 2) return "ar";
   return undefined;
 }
@@ -231,14 +233,18 @@ const shortName = (s: string) => String(s ?? "").split("·")[0].trim();
 
 const LISTING_FIELDS = [
   "name_ar", "name_en", "category", "description_ar", "description_en", "story_ar", "story_en",
-  "unit_ar", "unit_en", "price_aed", "price_from_seller", "price_reason_ar", "seasonal", "chilled",
+  "unit_ar", "unit_en", "price_aed", "price_from_seller", "price_reason_ar", "seasonal", "chilled", "stock_units",
 ] as const;
+/** How many the seller has, or 0 if they did not say. */
+const units = (l: any) => Number.isInteger(l?.stock_units) && l.stock_units > 0 && l.stock_units <= 100_000 ? l.stock_units as number : 0;
+const okPrice = (l: any) => Number(l?.price_aed) >= 1 && Number(l?.price_aed) <= 100_000;
 const pick = (o: any) => Object.fromEntries(LISTING_FIELDS.map((k) => [k, o?.[k]]));
 
 function draftCaption(l: any, status = "مسودة تنتظر موافقتك") {
   return [
     `🌴 <b>${esc(l.name_ar)}</b> · ${esc(l.unit_ar)}`,
     `💰 <b>${esc(l.price_aed)} درهم</b>${l.price_from_seller ? "" : " (سعر مقترح)"}`,
+    units(l) ? `📦 الكمية المتوفرة: ${units(l)}` : "",
     "",
     esc(l.description_ar),
     l.story_ar ? `\n📖 ${esc(l.story_ar)}` : "",
@@ -388,6 +394,12 @@ async function overLimit(chat: number, p: any): Promise<boolean> {
 }
 
 // ================================================================ listing flow
+/** The photo is here, but the words said nothing about the product. */
+function askWhatIsIt(chat: number) {
+  return say(chat, "صورتك عندي. متى ما تجهز، قول لي شو هالمنتج وكم سعره، وإذا ما تباه قول لي كنسل.", undefined, {},
+    { spoken: "I still have your photo. When you are ready, tell me what it is and the price, or say cancel.",
+      caption: "📸 I still have your photo. Tell me what it is and the price, or say “cancel”." });
+}
 async function makeDraft(chat: number, p: any, photos: string[], text?: string, voiceId?: string) {
   if (await overLimit(chat, p)) return;
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
@@ -400,6 +412,7 @@ async function makeDraft(chat: number, p: any, photos: string[], text?: string, 
     similar: (similar ?? []).map((x: any) => ({ name_ar: x.name_ar, unit_ar: "", price_aed: Number(x.price_aed) })),
   });
   await log(chat, "in", "heard", d.heard_text, p.id);
+  if (d.is_product && d.describes_product === false) return askWhatIsIt(chat); // "wait", a greeting...: the photo stays
   if (!d.is_product) {
     await setState(chat, { pending_photos: [], pending_text: null, awaiting_draft_id: null });
     return say(chat, d.spoken_ar);
@@ -449,6 +462,7 @@ async function publishClaimed(chat: number, p: any, draftId: string, draft: any,
     desc_en: [l.description_en, l.story_en].filter(Boolean).join(" ").slice(0, 600) || l.name_en,
     price_aed: Math.round(Number(l.price_aed) * 100) / 100,
     category: ["dates", "honey", "food", "crafts"].includes(l.category) ? l.category : "food",
+    ...(units(l) ? { stock: units(l) } : {}),
     chilled: !!l.chilled, in_season: !!l.seasonal,
     image: `data:image/jpeg;base64,${b64encode(img)}`,
     approval: { text: approvalText.slice(0, 10000) || "approved", ...(voiceId ? { voice_file_id: voiceId } : {}), approved_at: new Date().toISOString() },
@@ -476,22 +490,60 @@ function publishFailed(chat: number, draftId: string, e: unknown) {
     say(chat, "الموقع بطيء شوي الحين، بس منتجك محفوظ عندي. جرّب تضغط انشر بعد شوي.",
       "⏳ الموقع بطيء الحين، والمنتج محفوظ.\nاضغط «انشر» بعد شوي.", { reply_markup: APPROVE_KB(draftId) }));
 }
-const YES = /^(انشر|انشره|انشرها|نعم|اي|إي|ايوه|أيوه|موافق|موافقة|تمام|زين|اوكي|أوكي|ok|okay|yes|publish)[\s.!،]*$/i;
+/** The shop needs a real price. */
+function askPrice(chat: number) {
+  return say(chat, "قبل ما أنشره، كم تبى سعره؟ لازم يكون من درهم وفوق.", undefined, {},
+    { spoken: "Before I publish it, what price do you want? It must be at least one dirham.", caption: "💰 What price do you want? At least 1 AED." });
+}
 
+/** Returns "ask" when the message is not about the waiting product: then it is answered like any other message. */
 async function handleApprovalReply(chat: number, p: any, state: any, text?: string, voiceId?: string) {
   const { data: draft } = await db.from("telegram_drafts").select("*").eq("id", state.awaiting_draft_id).single();
   if (!draft) {
     await setState(chat, { awaiting_draft_id: null });
     return say(chat, "ما لقيت المسودة. أرسل صورة المنتج مرة ثانية الله يحفظك.");
   }
-  const quickYes = !!text && YES.test(text.trim());
-  if (!quickYes && await overLimit(chat, p)) return;
-  // A plain "yes" needs no AI.
-  const r = quickYes
-    ? { decision: "approve", heard_text: text!, updated: null, spoken_ar: `تم، الله يبارك لك. ${draft.listing.name_ar} صار الحين على موقع هلا ظفرة.` }
-    : await interpretReply(draft.listing, voiceId ? await voicePart(voiceId) : undefined, text);
-  await log(chat, "in", "heard", `${r.decision}: ${r.heard_text}`, p.id);
+  const name = draft.listing.name_ar, nameEn = draft.listing.name_en || name;
+  // A plain "yes", "no" or "later" needs no AI.
+  let reply = text ? readReply(text) : null;
+  let r: any = { decision: reply === "yes" ? "approve" : "unclear", heard_text: text ?? "", updated: null, spoken_ar: `تم، الله يبارك لك. ${name} صار الحين على موقع هلا ظفرة.` };
+  if (!reply) {
+    if (await overLimit(chat, p)) return;
+    r = await interpretReply(draft.listing, voiceId ? await voicePart(voiceId) : undefined, text);
+    if (r.decision === "question") return "ask";
+    // The AI may be too quick to hear a yes. What was said is read again word by word, and a doubt means we ask.
+    const again = readReply(r.heard_text || text || "");
+    if (r.decision !== "edit" && again && again !== "yes") reply = again;
+    else if (r.decision === "approve") {
+      const was = pick(draft.listing), now = pick(r.updated ?? was);
+      if (Number(now.price_aed) !== Number(was.price_aed) || units(now) !== units(was)) r.decision = "edit";
+      else if (!isClearYes(r.heard_text || text || "")) reply = "polite";
+    }
+  }
+  await log(chat, "in", "heard", `${reply && reply !== "yes" ? reply : r.decision}: ${r.heard_text}`, p.id);
+  const buttons = { reply_markup: APPROVE_KB(draft.id) };
+  if (reply === "polite") {
+    return say(chat, `الله يسلمك. للحين ما نشرت ${name}. تباني أنشره؟`, `❓ <b>${esc(name)}</b> ما انتشر للحين. أنشره؟`, buttons,
+      { spoken: `Just to be sure: ${nameEn} is not published yet. Shall I publish it?`, caption: `❓ <b>${esc(nameEn)}</b> is not published yet. Shall I publish it?` });
+  }
+  if (reply === "later") {
+    return say(chat, `على راحتك. ${name} محفوظ عندي وما بنشره لين تقول لي.`, `💾 <b>${esc(name)}</b> محفوظ. متى ما تجهز اضغط «انشر».`, buttons,
+      { spoken: `Take your time. ${nameEn} is saved, and I will not publish it until you tell me.`, caption: `💾 <b>${esc(nameEn)}</b> is saved. Press “Publish” when you are ready.` });
+  }
+  if (reply === "refuse") {
+    return say(chat, "تمام، ما بنشره جي. شو تبى أغير: الاسم ولا السعر ولا الكمية؟ وإذا ما تباه بالمرة، اضغط الغِ.", "✏️ شو أغير؟ الاسم، السعر، الكمية أو الوصف\n❌ ما تباه؟ اضغط «الغِ»", buttons,
+      { spoken: "Okay, I will not publish it like this. What should I change: the name, the price or the quantity? If you don't want it at all, press Cancel.", caption: "✏️ What should I change? The name, price, quantity or description\n❌ Don't want it? Press “Cancel”" });
+  }
+  if (reply === "no") {
+    r.decision = "reject";
+    r.spoken_ar = "تمام، ما بنشره. إذا تبى نسويه من جديد أرسل الصورة مرة ثانية.";
+  }
+  if (r.decision === "edit" && r.allowed === false) {
+    return say(chat, "السموحة، هالكلام ما أقدر أكتبه في المتجر. خلنا نكتب شي زين عن منتجك.", undefined, buttons,
+      { spoken: "Sorry, I can't write that in the store. Let us write something nice about your product.", caption: "🙏 I can't write that in the store. Let us write something nice about your product." });
+  }
   if (r.decision === "approve") {
+    if (!okPrice(draft.listing)) return askPrice(chat);
     let done;
     try { done = await publish(chat, p, draft.id, r.heard_text || text || "", voiceId); }
     catch (e) { return publishFailed(chat, draft.id, e); }
@@ -499,7 +551,8 @@ async function handleApprovalReply(chat: number, p: any, state: any, text?: stri
     return say(chat, r.spoken_ar, `✅ <b>${esc(done?.name ?? draft.listing.name_ar)}</b> صار على موقع هلا ظفرة\n${SITE_URL}/#shop`);
   }
   if (r.decision === "edit") {
-    await db.from("telegram_drafts").update({ listing: pick(r.updated), status: "draft" }).eq("id", draft.id);
+    if (!okPrice(r.updated)) return askPrice(chat);
+    await db.from("telegram_drafts").update({ listing: pick(r.updated) }).eq("id", draft.id).eq("status", "draft");
     await tg("sendPhoto", { chat_id: chat, photo: draft.photo_file_ids[0], caption: draftCaption(r.updated, "بعد التعديل، تنتظر موافقتك"), parse_mode: "HTML" });
     return say(chat, r.spoken_ar, `🎙️ ${esc(r.spoken_ar)}`, { reply_markup: APPROVE_KB(draft.id) });
   }
@@ -507,7 +560,7 @@ async function handleApprovalReply(chat: number, p: any, state: any, text?: stri
     await db.from("telegram_drafts").update({ status: "rejected" }).eq("id", draft.id);
     await setState(chat, { awaiting_draft_id: null });
   }
-  return say(chat, r.spoken_ar);
+  return say(chat, r.spoken_ar, undefined, r.decision === "unclear" ? buttons : {});
 }
 
 // ================================================================ reports (numbers from the database, spoken by template)
@@ -722,8 +775,9 @@ async function chatHistory(chat: number) {
 }
 
 /** What the menu buttons and the plain commands do. No AI is needed for any of them. */
-async function runShortcut(chat: number, p: any, what: string) {
-  if (what === "report") return salesReport(chat, p, 7);
+async function runShortcut(chat: number, p: any, what: string, days = 7) {
+  if (what === "report") return salesReport(chat, p, days);
+  if (what === "prepare") return prepareReport(chat, p);
   if (what === "products") return productsReport(chat, p);
   if (what === "order") return testOrder(chat, p);
   if (what === "lang") {
@@ -731,16 +785,10 @@ async function runShortcut(chat: number, p: any, what: string) {
     return p.demo ? welcomeLinked(chat, p) : say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   }
 }
-/** The two questions everyone copies from the welcome message. */
-const COMMON: [RegExp, string][] = [
-  [/^(كيف|شو|وش)\s+(البيع|المبيعات|مبيعاتي|بيعي)(\s+هالأسبوع|\s+هالاسبوع)?[\s؟?.!]*$/, "report"],
-  [/^(شو|وش|ايش)\s+(عندي|منتجاتي)(\s+(على|في)\s+الموقع)?[\s؟?.!]*$/, "products"],
-];
-
 async function handleMessage(msg: any, retry = false) {
   if (msg.chat?.type !== "private") return;
   const chat = msg.chat.id;
-  const text: string | undefined = msg.text ?? msg.caption;
+  const text: string | undefined = (msg.text ?? msg.caption)?.slice(0, 1500);
   const voiceId: string | undefined = msg.voice?.file_id ?? msg.audio?.file_id;
   const p = await producerOf(chat);
   if (!retry) await log(chat, "in", msg.photo ? "photo" : voiceId ? "voice" : "text", text ?? voiceId ?? "", p?.id);
@@ -777,8 +825,12 @@ async function handleMessage(msg: any, retry = false) {
     }
     if (msg.media_group_id) await new Promise((r) => setTimeout(r, 2500));
     const fresh = await getState(chat);
-    const desc = text || state.pending_text || undefined;
+    // What was said before the photo counts for half an hour; after that it was about something else.
+    const recent = Date.now() - new Date(state.updated_at ?? 0).getTime() < 30 * 60_000;
+    const desc = text || (recent && state.pending_text) || undefined;
     if (desc) return makeDraft(chat, p, fresh.pending_photos, desc);
+    // A new photo is a new product: the next words are about it, not about the one that still waits (that one keeps its buttons).
+    if (state.awaiting_draft_id) await setState(chat, { awaiting_draft_id: null });
     return say(chat,
       "وصلتني الصورة، ما شاء الله. الحين أرسل لي فويس، قول فيه شو هذا المنتج وكم الكمية، والسعر إذا تعرفه، وإذا ما تعرفه أنا أقترح لك سعر زين.",
       "📸 وصلت الصورة.\n🎙️ الحين أرسل فويس: شو المنتج؟ كم الكمية؟ كم السعر (اختياري)؟", {},
@@ -787,11 +839,22 @@ async function handleMessage(msg: any, retry = false) {
   }
 
   if (!text && !voiceId) return say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
-  if (state.awaiting_draft_id) return handleApprovalReply(chat, p, state, text, voiceId);
-  if (state.pending_photos?.length) return makeDraft(chat, p, state.pending_photos, text, voiceId);
+  if ((msg.voice?.duration ?? msg.audio?.duration ?? 0) > 180) {
+    return say(chat, "الفويس طويل عليّ شوي. قول لي المهم في دقيقة الله يحفظك.", undefined, {},
+      { spoken: "That voice note is a little long for me. Please tell me the main thing in one minute.", caption: "🎙️ That voice note is too long for me. Please keep it under a minute." });
+  }
+  const common: Shortcut | null = text ? readShortcut(text) : null;
+  if (common) return runShortcut(chat, p, common.what, common.days);
+  if (state.awaiting_draft_id && await handleApprovalReply(chat, p, state, text, voiceId) !== "ask") return;
+  if (!state.awaiting_draft_id && state.pending_photos?.length) {
+    const reply = text ? readReply(text) : null;
+    if (reply === "no") {
+      await setState(chat, { pending_photos: [], pending_text: null });
+      return say(chat, "تمام، لغيت اللي كنا نسويه. أرسل صورة إذا تبى تضيف منتج جديد.");
+    }
+    return reply ? askWhatIsIt(chat) : makeDraft(chat, p, state.pending_photos, text, voiceId);
+  }
 
-  const common = text && COMMON.find(([words]) => words.test(text.trim()));
-  if (common) return runShortcut(chat, p, common[1]);
   if (await overLimit(chat, p)) return;
   await tg("sendChatAction", { chat_id: chat, action: "typing" });
   const [facts, history] = await Promise.all([sellerFacts(p), chatHistory(chat)]);
@@ -805,20 +868,20 @@ async function handleMessage(msg: any, retry = false) {
   }
   await log(chat, "in", "heard", `${it.intent}: ${it.heard_text}`, p.id);
   if (voiceId) await setLang(chat, it.lang === "en" ? "en" : "ar");
-  if (it.intent === "sales_report") return salesReport(chat, p, it.period_days || 7);
+  if (it.intent === "sales_report") return salesReport(chat, p, readPeriod(it.heard_text ?? "") ?? (it.period_days || 7));
   if (it.intent === "my_products") return productsReport(chat, p);
   if (it.intent === "orders_to_prepare") return prepareReport(chat, p);
   if (it.intent === "change_product") return askProductChange(chat, p, it);
   if (it.intent === "new_product") await setState(chat, { pending_text: it.heard_text });
   if (it.intent === "help") return say(chat, HELP_SPOKEN, HELP_CAPTION, {}, HELP_EN);
   if (it.intent === "question" || it.intent === "other") {
-    return say(chat, it.spoken_ar || HELP_SPOKEN, it.caption_ar ? `💬 ${esc(it.caption_ar)}` : undefined);
+    return say(chat, it.spoken_ar || HELP_SPOKEN, it.caption_ar ? `💬 ${esc(it.caption_ar)}` : undefined,
+      state.awaiting_draft_id ? { reply_markup: APPROVE_KB(state.awaiting_draft_id) } : {}); // the waiting product keeps its buttons
   }
   return say(chat, it.spoken_ar || HELP_SPOKEN);
 }
 
 // ================================================================ change or remove a product (always confirmed by a button)
-const CHANGE_WORDS: Record<string, string> = { remove: "نشيل", restore: "نرجّع", price: "نغيّر سعر", stock: "نغيّر كمية" };
 async function askProductChange(chat: number, p: any, it: any) {
   const action = it.change_action || "";
   const { data: found } = it.product_id
@@ -829,13 +892,20 @@ async function askProductChange(chat: number, p: any, it: any) {
   const value = Number(it.new_value);
   const needsValue = action === "price" || action === "stock";
   const okValue = !needsValue || (Number.isFinite(value) && (action === "price" ? value >= 1 && value <= 100000 : value >= 0 && value <= 100000 && Number.isInteger(value)));
+  // "Lower the price of the maamoul" about one of the demo store's own products: say why not. "I have 20 boxes at 45" is an offer, see below.
+  const offer = /عندي|عندنا|ابيع|أبيع|نبيع|have|sell/i.test(it.heard_text ?? "");
+  if (!prod && p.demo && found && !p.sandbox_user && (action === "remove" || action === "restore" || value === 0 || !offer)) {
+    const n = shortName(found.name_ar);
+    return say(chat, `${n} من منتجات المتجر الأساسية، وفي التجربة ما نغيرها. ضيف منتج من عندك، وتقدر تغير سعره وتشيله على كيفك.`,
+      `🔒 <b>${esc(n)}</b> ثابت في وضع التجربة\n📸 أضف منتجك وغيّر فيه مثل ما تبى`);
+  }
   if (!prod && p.demo) {
     // Demo stores: the store's real products can't be touched, so "I have 20 boxes of X at 45" becomes a new trial product.
     await setState(chat, { pending_text: it.heard_text });
     return say(chat, "تمام، بنضيفه منتج جديد في متجر التجربة. الحين صوّر المنتج وأرسل لي الصورة، وأنا أكتب الوصف وأجهزه لك.",
       "🆕 منتج جديد (تجربة)\n📸 أرسل صورة المنتج الحين");
   }
-  if (!prod || !CHANGE_WORDS[action] || !okValue) {
+  if (!prod || !["remove", "restore", "price", "stock"].includes(action) || !okValue) {
     return say(chat, it.spoken_ar || "أي منتج تقصد؟ قول لي اسمه وشو تبى أغير فيه.");
   }
   const name = shortName(prod.name_ar);
@@ -845,7 +915,8 @@ async function askProductChange(chat: number, p: any, it: any) {
     : `الكمية المتوفرة من ${name} تصير ${value}`;
   const data = action === "remove" ? `rm:${prod.id}` : action === "restore" ? `rs:${prod.id}` : `${action === "price" ? "pr" : "st"}:${prod.id}:${value}`;
   await log(chat, "event", "change_proposed", data, p.id);
-  return say(chat, `أكيد تبى ${CHANGE_WORDS[action]} ${name}؟ اضغط تأكيد تحت.`, `✏️ <b>تأكيد</b>: ${esc(detail)}`,
+  // The change is said in full: a seller who can't read must hear the new price before pressing.
+  return say(chat, `${detail}. أكيد؟ اضغط تأكيد تحت.`, `✏️ <b>تأكيد</b>: ${esc(detail)}`,
     { reply_markup: { inline_keyboard: [[{ text: "✅ تأكيد", callback_data: data }, { text: "❌ لا", callback_data: `no:${prod.id}` }]] } });
 }
 async function applyProductChange(chat: number, p: any, action: string, id: string, raw?: string) {
@@ -899,7 +970,7 @@ async function handleCallback(cb: any) {
     return say(chat, ok ? "الله يعطيك العافية. سجلت إن طلبك جاهز، وشباب الظفرة بيستلمونه للقافلة." : "ما لقيت هالطلب.",
       ok ? "✅ <b>جاهز</b>: سجلناه للقافلة." : "⚠️ ما لقيت الطلب.");
   }
-  const { data: draft } = await db.from("telegram_drafts").select("id, status").eq("id", id).eq("producer_id", p.id).maybeSingle();
+  const { data: draft } = await db.from("telegram_drafts").select("id, status, listing").eq("id", id).eq("producer_id", p.id).maybeSingle();
   if (draft?.status === "publishing") return; // a publish for this draft is already running
   if (!draft || draft.status === "published" || draft.status === "rejected") {
     return say(chat, "هالمنتج خلصنا منه. إذا تبى تضيف شي جديد أرسل صورته.");
@@ -916,6 +987,10 @@ async function handleCallback(cb: any) {
       { reply_markup: APPROVE_KB(id) });
   }
   if (action === "publish") {
+    if (!okPrice(draft.listing)) {
+      await setState(chat, { awaiting_draft_id: id });
+      return askPrice(chat);
+    }
     let done;
     try { done = await publish(chat, p, id, "ضغط زر: انشر"); }
     catch (e) { return publishFailed(chat, id, e); }

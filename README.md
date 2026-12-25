@@ -70,7 +70,7 @@ More charts, real conversations and screenshots: **[DATA-AND-TESTS.md](DATA-AND-
 
 ## 🆕 What improved since 19 December
 
-Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22–24 December 2026.
+Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.dev) and was checked on the live system on 22–24 December 2026, except the bot attack test of 25 December, which ran on a separate copy of the bot.
 
 | What | Why it matters | How to see it |
 |---|---|---|
@@ -79,6 +79,7 @@ Everything below is live on [hala-dhafra.pages.dev](https://hala-dhafra.pages.de
 | **Ask Hala answers the whole question** | A question like "Do you have honey, and how does delivery work?" now gets the matching products with prices *and* the delivery answer. If the AI service is down, it still answers from the store's own data. | Ask Hala button on any page |
 | **Faster first reply** | The free API server used to sleep, so the first answer took about a minute. A job in our database now visits it every 5 minutes to keep it awake; a GitHub workflow is the backup. | [scheduled jobs](telegram-bot/migrations/015_scheduled_jobs.sql) · [keep-warm workflow](.github/workflows/keep-warm.yml) |
 | **Ready for a crowd** | Many people can scan the QR code at the same moment, on free plans. Load tests on 24 December with **simulated** visitors: 300 of 300 signed in to the live store within a 15-second rush (slowest 3.4 s), and 40 simulated people sent 120 messages to a separate copy of the bot in one minute, all answered (9 in 10 within 10.2 s). | [Load tests](DATA-AND-TESTS.md#load-tests-24-december-2026) |
+| **We attacked our own bot** | People do not speak like a script. We sent 235 phrases we wrote ourselves, Emirati first, then other dialects, English, Hindi, Urdu and more, before and after our fixes: **190 → 230 right**, and products published without a clear yes went from **4 to 0**. | [Attack test](evidence/bot-attack-2026-12-25/) |
 | **"Order again"** | A visitor can repeat a past order in one tap; products no longer sold are skipped. | My orders |
 | **A real QR code for every seller** | Every seller, sample or real, gets their own QR code automatically, as soon as they have a product in the store. It is shown on their store page and in their dashboard, with a label to print and stick on a jar, a box or the stall. Scanning it opens that seller's store, so a visitor can order again from home. | Any store page (`#producer-…`), or the seller dashboard |
 | **Better product photos, still real** | When a seller sends a product photo, the bot also offers the same product cut out and placed on an Al Dhafra dunes backdrop. The seller picks that one or keeps their own; the product itself is never redrawn. Tested in Telegram from draft to store. | [@HalaBilDhafrabot](https://t.me/HalaBilDhafrabot): send a product photo |

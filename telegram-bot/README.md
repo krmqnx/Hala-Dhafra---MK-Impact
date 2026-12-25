@@ -22,7 +22,7 @@ Bot: **@HalaBilDhafrabot**. A voice-first assistant for Al Dhafra sellers: elder
 | Store connection | The store's Bot API (`app/backend/src/bot-api.ts`), so the store stays the owner of its data |
 | Scheduled jobs | `pg_cron` every minute: order notifications (outbox) and weekly reports; every 15 s: messages still waiting for an answer |
 
-Files: `index.ts` (Telegram webhook, flows), `brain.ts` (understanding messages, drafting listings), `gemini.ts` (AI calls, voice, fallbacks), `migrations/` (bot tables and functions).
+Files: `index.ts` (Telegram webhook, flows), `brain.ts` (understanding messages, drafting listings), `words.ts` (reads a yes, a no or a "later" word by word, without AI; tests in `words.test.ts`), `gemini.ts` (AI calls, voice, fallbacks), `migrations/` (bot tables and functions).
 
 All keys and tokens are read from environment variables (`TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `BOT_API_KEY`, ...). **No secrets are stored in this repository.**
 
@@ -37,6 +37,10 @@ The bot runs on free plans, so it is built for many phones at the same moment:
 - **The QR works without the store's server**, and a product that could not be published is kept with its Publish button.
 
 Load test, 24 December 2026, on a separate copy of the bot with a simulated Telegram: 40 simulated people sent 120 messages in 60 seconds. All of them were received and none was lost; half were answered within 4.5 s and 9 in 10 within 10.2 s. The slowest waited about a minute for free AI quota.
+
+## Only a clear yes publishes
+
+The AI may be too quick to hear a yes. So the seller's words are read again by plain code: a condition, "later", another price or a polite thank-you never publishes; the bot asks instead. We attacked this with 235 phrases in many dialects and languages: [`../evidence/bot-attack-2026-12-25/`](../evidence/bot-attack-2026-12-25/).
 
 ## Test results
 

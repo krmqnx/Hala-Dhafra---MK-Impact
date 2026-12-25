@@ -52,6 +52,17 @@ Can the free plans carry a hall full of people who scan the QR code together? Al
 
 **Limits:** more than 300 visitors in 15 seconds was not tested, and free services can slow down or stop at any time. What we changed: [`app/backend/src/crowd.ts`](app/backend/src/crowd.ts), [`app/cloudflare/_worker.js`](app/cloudflare/_worker.js) and [`telegram-bot/`](telegram-bot/#ready-for-an-audience).
 
+### Attack test, 25 December 2026
+
+235 phrases written by us (Emirati first, then other dialects, English, Hindi, Urdu and more; 39 of them spoken by a computer voice), sent to the bot's understanding before and after the fixes, on a separate copy of the bot.
+
+| | Before | After |
+|---|---|---|
+| Right outcome | 190 of 235 | **230 of 235** |
+| Published without a clear yes | 4 | **0** |
+
+What we found, what still misses, and the limits of the test: [evidence/bot-attack-2026-12-25](evidence/bot-attack-2026-12-25/).
+
 ## 2. The same results on the live judges page (screenshot, 19 Dec 2026)
 
 ![Live judges page, voice selling and test results](docs/data-and-tests/04-live-judges-voice-selling.png)

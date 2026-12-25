@@ -118,6 +118,11 @@ html[dir=rtl] .hero .van{right:auto;left:18px;animation-name:drivertl}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
+.site{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #e6dcc8;border-radius:18px;padding:14px;margin:18px 0 6px;text-decoration:none;color:inherit}
+.site .ph{flex:none;width:118px;height:236px;border-radius:18px;border:4px solid #1c2a25;overflow:hidden;background:#fcf3e6;box-shadow:0 6px 18px rgba(7,46,37,.18)}
+.site .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.site .tx{flex:1;display:flex;flex-direction:column;gap:6px}.site .tx .t{font-weight:900;font-size:20px;color:#0E4D3C;line-height:1.25}.site .tx .sub{font-size:14px;color:#55635e;line-height:1.5}
+.site .btn{align-self:flex-start;margin-top:6px;background:#0E4D3C;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -169,6 +174,16 @@ html[dir=rtl] .hero .van{right:auto;left:18px;animation-name:drivertl}
   </div>
 
 
+  <a class="site rv" href="./">
+    <div class="ph"><img src="assets/try/site-en.webp" data-src-en="assets/try/site-en.webp" data-src-ar="assets/try/site-ar.webp" alt="The Hala Dhafra website on a phone"></div>
+    <div class="tx">
+      <span class="tag" data-en="The full website" data-ar="الموقع كاملًا">The full website</span>
+      <span class="t" data-en="Open the Hala Dhafra store" data-ar="افتح متجر هلا ظفرة">Open the Hala Dhafra store</span>
+      <span class="sub" data-en="Shop, book a farm visit, follow the Qafila and ask Hala, in Arabic or English." data-ar="تسوّق، واحجز زيارة مزرعة، وتابع القافلة، واسأل هلا، بالعربية أو الإنجليزية.">Shop, book a farm visit, follow the Qafila and ask Hala, in Arabic or English.</span>
+      <span class="btn" data-en="Open the website" data-ar="افتح الموقع">Open the website</span>
+    </div>
+  </a>
+
   <div class="stats rv" id="stats">
     <div class="st"><b data-n="85" data-suf="%">0%</b><span data-en="of each sale goes to the family" data-ar="من كل بيعة للأسرة">of each sale goes to the family</span></div>
     <div class="st"><b data-n="41" data-pre="" data-suf="/41">0/41</b><span data-en="bot tests passed" data-ar="اختبار ناجح للبوت">bot tests passed</span></div>
@@ -216,7 +231,7 @@ html[dir=rtl] .hero .van{right:auto;left:18px;animation-name:drivertl}
   var btn=document.getElementById('lang');
   function set(l){
     document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
-    document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l);});
+    document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=el.getAttribute('data-'+l);});document.querySelectorAll('[data-src-en]').forEach(function(el){el.src=el.getAttribute('data-src-'+l);el.alt=l==='ar'?'موقع هلا ظفرة على الموبايل':'The Hala Dhafra website on a phone';});
     btn.textContent=l==='ar'?'English':'العربية';
     document.title=l==='ar'?'جرّب هلا ظفرة':'Try Hala Dhafra';
     try{localStorage.setItem('hd_lang',l);}catch(e){}

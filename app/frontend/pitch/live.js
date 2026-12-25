@@ -87,7 +87,7 @@ async function msg(m){
  if(m.t=='cmd'&&ap[m.id]){var c;try{c=await LINK.open(await key(m.id),m.x)}catch(e){return}var a=ap[m.id];a.at=Date.now();
   if(c.k=='ping')return;if(c.k=='cfg'){sendCfg(m.id);return}
   if(!(c.seq>a.seq))return;a.seq=c.seq;st.set('ok',ap);
-  if(c.k=='go'&&Number.isInteger(c.to)&&D.state().started&&P.className!='v'){if(c.to!=D.state().i&&D.state().slide>500)D.go(c.to)}
+  if(c.k=='go'&&Number.isInteger(c.to)&&D.state().started&&P.className!='v'){var gn=Date.now();if(c.to!=D.state().i&&Math.abs(c.to-D.state().i)==1&&D.state().slide>500&&gn-(msg.lastGo||0)>=3000){msg.lastGo=gn;D.go(c.to)}}
   else if(c.k=='start'&&(H.className=='v'||TY.className=='v'))begin();
   else if((c.k=='rec'||c.k=='ty')&&D.state().started){record();return}
   else if(c.k=='reset'){D.stop();TY.className='';H.className='v';closed=true}

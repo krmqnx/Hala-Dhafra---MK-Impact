@@ -490,7 +490,7 @@ document.getElementById('vplay').addEventListener('click',function(e){e.stopProp
 document.getElementById('demoVid').addEventListener('click',function(e){e.stopPropagation();this.muted=false;if(this.paused)this.play();else this.pause()});
 // call step: first click answers, second goes next
 var phone=document.getElementById('phone'),answered=false;
-function enterCall(){answered=false;phone.className='scr ring';document.getElementById('callTimer').textContent='00:00';ring();T(function(){if(!answered)answer()},2000)}
+function enterCall(){answered=false;phone.className='scr ring';document.getElementById('callTimer').textContent='00:00';ring();T(function(){if(!answered)answer()},1000)}
 function answer(){answered=true;stopRing();phone.className='scr answered';var sec=0,el=document.getElementById('callTimer');
  timers.push(setInterval(function(){sec++;el.textContent='00:'+(sec<10?'0':'')+sec},1000))}
 function enterVoice(){var au=document.getElementById('vaudio');au.currentTime=0;au.volume=V.voice;T(function(){au.play().catch(function(){})},400);var ty=document.getElementById('typed'),full=ty.getAttribute('data-full')||ty.textContent;ty.setAttribute('data-full',full);ty.textContent='';

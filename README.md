@@ -25,6 +25,14 @@ Tatweer Hackathon Edition 2 (2026) · **Track 2: Community**
 
 </div>
 
+> ## 🏁 Final result (26 December 2026) — project closed
+> - **Top 10 finalist** in Track 2: Community, out of around 1,000 participants. We pitched live in Mezaira'a, Liwa on 26 December 2026.
+> - The organisers told us Hala Dhafra had the **highest score in the judging round after the 19 December submission**. In the live final we did not place in the top 3 (1st Silah, 2nd Dhafra 365, 3rd Moreeb Shots). We received a **1,000 AED** award.
+> - **Judges' feedback** (Abu Dhabi University): the pitch and product were strong; what was missing was a clearer picture of **impact, business model and sustainability**, and our features for **People of Determination** were left out of the pitch.
+> - **Status:** the hackathon is over and this project is **closed**. The repository stays public as a record of what we built. The live store, bot and backend may be switched off at any time.
+>
+> Thank you to the Ruler's Representative Court – Al Dhafra Region, the Tatweer Hackathon team, the judges, our partner Arabiers Holidays, Fatima Al Mansouri (Al Dhafra Youth Council), and everyone who tested Hala Dhafra.
+
 > **Honest status:** a student hackathon project. The store, the seller accounts, orders and the Telegram voice bot **really work**; the sellers you see are **sample accounts** (like Umm Salem). Card payment opens Stripe's payment page in **test mode only** (no real money) for demo accounts and guests; real accounts pay cash on delivery. The Qafila courier contract is not live yet.
 
 ### The problem
